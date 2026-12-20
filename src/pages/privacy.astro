@@ -16,7 +16,7 @@ import { SITE } from '../consts';
         Privacybeleid
       </h1>
       <p data-reveal class="mt-4 max-w-2xl text-lg text-zacht">
-        Laatst bijgewerkt: 14 juni 2026. Dit beleid legt uit hoe
+        Laatst bijgewerkt: 21 december 2026. Dit beleid legt uit hoe
         {SITE.bedrijf} omgaat met je persoonsgegevens in de app en op de website
         Rittenregistratie.app.
       </p>
@@ -27,18 +27,40 @@ import { SITE } from '../consts';
     <div class="max-w-3xl">
       <p class="text-slate-700 leading-relaxed">
         {SITE.bedrijf} (hierna “wij”, “ons” of “Rittenregistratie.app”)
-        respecteert je privacy en verwerkt je persoonsgegevens zorgvuldig en in
-        overeenstemming met de Algemene Verordening Gegevensbescherming
-        (AVG/GDPR). In dit beleid lees je welke gegevens we verwerken, waarom, op
-        welke juridische grondslag, hoe lang we ze bewaren, met welke partijen we
-        ze delen en welke rechten je hebt. Privacy is voor ons een kernprincipe:
-        je gegevens blijven van jou en we verkopen ze nooit.
+        verwerkt je persoonsgegevens zorgvuldig en volgens de Algemene
+        Verordening Gegevensbescherming (AVG/GDPR). In dit beleid lees je welke
+        gegevens we verwerken, waarom, op welke grondslag, hoe lang we ze
+        bewaren, met welke partijen we ze delen en welke rechten je hebt.
       </p>
 
-      <h2 class="mt-10 text-2xl font-bold">1. Verwerkingsverantwoordelijke</h2>
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+        <h2 class="text-lg font-bold">In het kort</h2>
+        <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
+          <li>
+            Je ritten staan op je eigen toestel. Ze komen alleen op onze servers
+            als je zelf een account aanmaakt voor back-up en synchronisatie.
+          </li>
+          <li>
+            De app gebruikt je locatie om ritten automatisch vast te leggen, ook
+            op de achtergrond, en alleen als je dat zelf aanzet.
+          </li>
+          <li>
+            We tonen geen advertenties in de app en we verkopen je gegevens niet.
+          </li>
+          <li>
+            Je kunt je gegevens altijd exporteren en je account met alle
+            gegevens verwijderen.
+          </li>
+          <li>
+            Rittenregistratie.app is een onafhankelijke app en geen dienst van de
+            overheid.
+          </li>
+        </ul>
+      </div>
+
+      <h2 class="mt-10 text-2xl font-bold">1. Wie we zijn</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        De verwerkingsverantwoordelijke voor de in dit beleid beschreven
-        verwerkingen is:
+        De verwerkingsverantwoordelijke voor de verwerkingen in dit beleid is:
       </p>
       <ul class="mt-3 list-none space-y-1 text-slate-700 leading-relaxed">
         <li>{SITE.bedrijf}</li>
@@ -50,220 +72,289 @@ import { SITE } from '../consts';
           </a>
         </li>
       </ul>
+      <p class="mt-3 text-slate-700 leading-relaxed">
+        Rittenregistratie.app is een onafhankelijke app van {SITE.bedrijf}. Wij
+        zijn geen overheidsinstantie en zijn niet verbonden aan, erkend door of
+        goedgekeurd door de Belastingdienst, de RDW, het CBS of een andere
+        overheid. De app deelt je gegevens niet met een overheidsinstantie.
+      </p>
 
       <h2 class="mt-10 text-2xl font-bold">2. Welke gegevens we verwerken</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        We verwerken alleen de gegevens die nodig zijn om de app te laten werken.
-        De meeste gegevens worden lokaal op je toestel opgeslagen; pas wanneer je
-        zelf een (gratis) account aanmaakt voor cloud-back-up en synchronisatie,
-        worden ze ook op onze servers bewaard.
+        We verwerken alleen wat nodig is om de app te laten werken. De meeste
+        gegevens staan lokaal op je toestel. Pas als je zelf een gratis account
+        aanmaakt voor cloud-back-up en synchronisatie, worden ze ook op onze
+        servers bewaard.
       </p>
       <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
         <li>
-          <strong>Account-e-mailadres</strong> — alleen als je een account
-          aanmaakt, om in te loggen en je gegevens veilig te synchroniseren en te
-          back-uppen.
+          <strong>E-mailadres van je account:</strong> alleen als je een account
+          aanmaakt. We gebruiken het om je te laten inloggen, je gegevens te
+          synchroniseren, je het maandrapport te sturen als je dat aanzet, en je
+          een link te sturen als je je wachtwoord bent vergeten.
         </li>
         <li>
-          <strong>Ritgegevens</strong> — datum, begin- en eindtijd, vertrek- en
-          aankomstadres, route, afstand, kilometerstand, voertuig en de
-          classificatie (zakelijk, privé of woon-werkverkeer).
+          <strong>Ritgegevens:</strong> datum, begin- en eindtijd, vertrek- en
+          aankomstadres met postcode, route, afstand, kilometerstand, voertuig,
+          de naam van de klant of het doel van de rit als je die invult, en de
+          indeling (zakelijk, privé of woon-werkverkeer).
         </li>
         <li>
-          <strong>Locatiegegevens (GPS)</strong> — uitsluitend om ritten
-          automatisch te herkennen en de afgelegde afstand en route te bepalen.
-          Locatie wordt alléén verwerkt wanneer je automatische detectie of een
-          handmatige opname zelf inschakelt.
+          <strong>Locatiegegevens (GPS):</strong> om ritten automatisch te
+          herkennen en de afstand en route te bepalen. De app verwerkt je
+          locatie alleen als je automatische detectie of een handmatige opname
+          zelf aanzet. Zie ook onderdeel 3.
         </li>
         <li>
-          <strong>Voertuig- en uitgavengegevens</strong> — die je zelf invoert
-          voor je administratie.
+          <strong>Voertuiggegevens:</strong> kenteken, merk, type, brandstof,
+          kilometerstand, APK-datum en cataloguswaarde. Vul je een Nederlands
+          kenteken in, dan vraagt de app de openbare voertuiggegevens op bij de
+          RDW. Daarbij wordt alleen het kenteken verstuurd.
         </li>
         <li>
-          <strong>Aankoop-/abonnementsstatus</strong> — of je een Premium-
-          abonnement hebt. Je betaalgegevens (kaart, enz.) zien wij nooit; die
-          worden uitsluitend door Apple en Google verwerkt.
+          <strong>E-mailadres van je boekhouder:</strong> alleen als je dat zelf
+          invult om het maandrapport rechtstreeks te laten bezorgen.
         </li>
         <li>
-          <strong>Technische- en foutgegevens</strong> — beperkte, niet aan jou
-          gekoppelde diagnostische gegevens (zoals crashmeldingen en
-          toesteltype) om de app stabiel te houden.
+          <strong>Abonnementsstatus:</strong> of je een Premium-abonnement hebt
+          en tot wanneer. Je betaalgegevens zien wij nooit; die verwerken Google
+          en Apple.
+        </li>
+        <li>
+          <strong>Foutgegevens:</strong> technische gegevens over een storing of
+          crash, zoals het soort fout, het toestelmodel, de versie van het
+          besturingssysteem en de versie van de app.
+        </li>
+        <li>
+          <strong>Gebruiksstatistieken (alleen Android):</strong> tellingen van
+          een paar stappen in de app, bijvoorbeeld dat de installatie is
+          afgerond, dat de eerste rit is herkend, dat het Premium-scherm is
+          geopend of dat een aankoop is gelukt. Daarbij hoort een willekeurig
+          kenmerk van de app op je toestel, algemene toestelgegevens (model,
+          Android-versie, land en taal) en, als je toestel die deelt, de
+          advertentie-ID van Android. Adressen, routes, kentekens en bedragen
+          zitten hier nooit in.
+        </li>
+        <li>
+          <strong>Berichten aan ons:</strong> als je ons mailt, bewaren we je
+          bericht en je e-mailadres om je te kunnen antwoorden.
         </li>
       </ul>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        We verzamelen <strong>geen</strong> advertentie-identifiers, doen
-        <strong>niet</strong> aan tracking en tonen <strong>geen</strong>
-        advertenties.
+        We tonen <strong>geen</strong> advertenties in de app en we verkopen of
+        verhuren je gegevens <strong>niet</strong>. De advertentie-ID wordt
+        alleen gebruikt om te meten of advertenties voor de app tot installaties
+        en aankopen leiden. Je kunt die ID op elk moment resetten of verwijderen
+        in de instellingen van Android (Privacy, Advertenties). De app blijft
+        dan gewoon werken.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">3. Toestemmingen op je toestel</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        De app vraagt alleen toestemmingen die je voor de gekozen functies nodig
-        hebt; je kunt ze altijd weigeren of later intrekken via de
-        instellingen van je toestel:
+        De app vraagt alleen toestemmingen die nodig zijn voor de functies die je
+        kiest. Je kunt ze weigeren of later intrekken in de instellingen van je
+        toestel.
       </p>
       <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
         <li>
-          <strong>Locatie (ook op de achtergrond)</strong> — om ritten
-          automatisch te herkennen, ook als de app gesloten of op de achtergrond
-          is. Zonder deze toestemming werkt automatische detectie niet.
+          <strong>Locatie, ook op de achtergrond:</strong> Rittenregistratie.app
+          verzamelt locatiegegevens om ritten automatisch vast te leggen, ook als
+          de app gesloten is of niet in gebruik. Zonder deze toestemming werkt
+          automatische detectie niet; zelf ritten invoeren kan altijd.
         </li>
         <li>
-          <strong>Beweging</strong> — om zuinig te herkennen wanneer je gaat
-          rijden, zodat de GPS niet onnodig aanstaat.
+          <strong>Lichamelijke activiteit (beweging):</strong> om zuinig te
+          herkennen dat je gaat rijden, zodat de GPS niet onnodig aanstaat.
         </li>
         <li>
-          <strong>Bluetooth</strong> — alleen als je een auto-Bluetooth of
-          iBeacon koppelt om ritten automatisch te starten.
+          <strong>Bluetooth:</strong> alleen als je de Bluetooth van je auto of
+          een iBeacon koppelt om ritten te laten starten bij het instappen.
         </li>
         <li>
-          <strong>Meldingen</strong> — om je te wijzen op herkende ritten of
-          herinneringen.
+          <strong>Meldingen:</strong> om je te wijzen op herkende ritten, een
+          terugblik of een herinnering.
         </li>
       </ul>
 
       <h2 class="mt-10 text-2xl font-bold">4. Doeleinden en grondslagen</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        We verwerken je gegevens voor de volgende doeleinden, telkens op de
-        bijbehorende AVG-grondslag:
+        We verwerken je gegevens voor de volgende doeleinden, elk op de
+        grondslag die erbij hoort:
       </p>
       <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
         <li>
           <strong>De dienst leveren</strong> (rittenregistratie, detectie,
-          synchronisatie, back-up, export) — <em>uitvoering van de overeenkomst</em>.
+          synchronisatie, back-up, export, maandrapport):
+          <em>uitvoering van de overeenkomst</em>.
         </li>
         <li>
-          <strong>Locatieverwerking voor detectie</strong> — op basis van je
-          <em>toestemming</em>, die je per functie geeft en kunt intrekken.
+          <strong>Locatie verwerken voor detectie:</strong> je
+          <em>toestemming</em>, die je op je toestel geeft en weer kunt intrekken.
         </li>
         <li>
-          <strong>Premium-abonnementen beheren</strong> — <em>uitvoering van de
-          overeenkomst</em>.
+          <strong>Premium-abonnementen beheren:</strong>
+          <em>uitvoering van de overeenkomst</em>.
         </li>
         <li>
-          <strong>App stabiel en veilig houden</strong> (foutopsporing) —
+          <strong>De app stabiel en veilig houden</strong> (foutopsporing):
           <em>gerechtvaardigd belang</em>.
         </li>
         <li>
-          <strong>Voldoen aan wettelijke verplichtingen</strong> (bijv. fiscale
-          bewaarplicht) — <em>wettelijke plicht</em>.
+          <strong>Begrijpen hoe de app gebruikt wordt en meten of onze
+          advertenties werken</strong> (gebruiksstatistieken):
+          <em>gerechtvaardigd belang</em>. De advertentie-ID kun je zelf uitzetten
+          in Android.
+        </li>
+        <li>
+          <strong>Je vragen beantwoorden:</strong>
+          <em>gerechtvaardigd belang</em>.
+        </li>
+        <li>
+          <strong>Voldoen aan wettelijke verplichtingen</strong>, zoals de
+          fiscale bewaarplicht voor onze eigen administratie:
+          <em>wettelijke plicht</em>.
         </li>
       </ul>
 
       <h2 class="mt-10 text-2xl font-bold">5. Bewaartermijn</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        Omdat een rittenregistratie fiscale administratie is, kun je je
-        ritgegevens bewaren zolang je dat nodig hebt — in Nederland geldt een
-        fiscale bewaarplicht van 7 jaar. Je bepaalt zelf of en wanneer je
-        gegevens verwijdert. Verwijder je je account in de app, dan wissen wij de
-        bijbehorende gegevens uit onze systemen (behoudens wat we wettelijk
-        moeten bewaren). Diagnostische gegevens bewaren we niet langer dan nodig.
+        Een rittenregistratie is fiscale administratie. Je bewaart je ritten
+        daarom zolang je ze nodig hebt; in Nederland geldt voor ondernemers een
+        bewaarplicht van zeven jaar. Je bepaalt zelf of en wanneer je gegevens
+        verwijdert. Verwijder je je account, dan wissen wij de bijbehorende
+        gegevens van onze servers, behalve wat we wettelijk moeten bewaren.
+        Foutgegevens en gebruiksstatistieken bewaren we niet langer dan nodig is
+        voor het doel waarvoor ze zijn verzameld.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">6. Opslag en doorgifte</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
         Je account- en ritgegevens slaan we op op onze eigen servers binnen de
-        Europese Unie. Een beperkt aantal verwerkers (zie hieronder) kan bepaalde
-        gegevens — zoals je abonnementsstatus, diagnostische gegevens of, bij het
-        opzoeken van een adres, coördinaten — buiten de EU verwerken. In dat
-        geval zorgen we voor passende waarborgen, zoals de
-        EU-modelcontractbepalingen (SCC’s). We dragen niet méér gegevens over dan
-        nodig is om de dienst te leveren.
+        Europese Unie. Een beperkt aantal partijen (zie onderdeel 7) kan
+        bepaalde gegevens buiten de EU verwerken, zoals je abonnementsstatus,
+        foutgegevens, gebruiksstatistieken, e-mail die we je sturen of, bij het
+        opzoeken van een adres, coördinaten. In dat geval gelden passende
+        waarborgen, zoals de modelcontractbepalingen van de Europese Commissie.
+        We dragen niet meer gegevens over dan nodig is om de dienst te leveren.
       </p>
 
-      <h2 class="mt-10 text-2xl font-bold">7. Met wie we gegevens delen (verwerkers)</h2>
+      <h2 class="mt-10 text-2xl font-bold">7. Met wie we gegevens delen</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
         Voor het leveren van de dienst schakelen we de volgende partijen in. Zij
-        verwerken gegevens uitsluitend in onze opdracht of als zelfstandige
-        verantwoordelijke voor hun deel (betalingen):
+        verwerken gegevens in onze opdracht, of als zelfstandig verantwoordelijke
+        voor hun eigen deel (betalingen):
       </p>
       <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
         <li>
-          <strong>Supabase (self-hosted, EU)</strong> — accountbeheer en de
-          opslag/synchronisatie van je gegevens.
+          <strong>Supabase (zelf gehost, EU):</strong> accountbeheer en de opslag
+          en synchronisatie van je gegevens, op onze eigen servers.
         </li>
         <li>
-          <strong>Apple App Store & Google Play</strong> — de afhandeling van
-          betalingen en abonnementen. Wij ontvangen alleen je
-          abonnementsstatus, niet je betaalgegevens.
+          <strong>Google Play en Apple App Store:</strong> de afhandeling van
+          betalingen en abonnementen. Wij ontvangen alleen je abonnementsstatus,
+          niet je betaalgegevens.
         </li>
         <li>
-          <strong>RevenueCat</strong> — het beheren en valideren van
+          <strong>RevenueCat:</strong> het beheren en controleren van
           Premium-abonnementen.
         </li>
         <li>
-          <strong>Sentry</strong> — het opsporen van technische fouten, zodat we
-          de app stabiel houden.
+          <strong>Sentry:</strong> het opsporen van technische fouten.
         </li>
         <li>
-          <strong>Firebase (Google)</strong> — uitsluitend voor het versturen van
-          (push)meldingen, waar van toepassing.
+          <strong>Google Firebase:</strong> het versturen van pushmeldingen
+          (Firebase Cloud Messaging) en, op Android, de gebruiksstatistieken uit
+          onderdeel 2 (Google Analytics voor Firebase).
         </li>
         <li>
-          <strong>OpenStreetMap / Nominatim</strong> — om coördinaten om te zetten
-          naar leesbare adressen en de routekaart te tonen. Hierbij worden
-          coördinaten verzonden, maar geen account- of identiteitsgegevens.
+          <strong>Resend:</strong> het versturen van e-mail, zoals het
+          maandrapport en de link om een nieuw wachtwoord te kiezen.
         </li>
       </ul>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        Met onze verwerkers zijn verwerkersovereenkomsten gesloten. Wij verkopen
-        of verhuren je persoonsgegevens nooit aan derden.
+        Daarnaast raadpleegt de app een paar openbare bronnen. Daarbij gaan geen
+        account- of identiteitsgegevens mee:
+      </p>
+      <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
+        <li>
+          <strong>OpenStreetMap / Nominatim:</strong> om coördinaten om te
+          zetten naar een leesbaar adres en de routekaart te tonen. Alleen de
+          coördinaten worden verstuurd.
+        </li>
+        <li>
+          <strong>RDW (open data):</strong> om bij een kenteken de openbare
+          voertuiggegevens op te halen. Alleen het kenteken wordt verstuurd.
+        </li>
+        <li>
+          <strong>CBS (open data):</strong> voor de landelijk gemiddelde
+          pompprijzen. Hierbij worden geen gegevens over jou verstuurd.
+        </li>
+      </ul>
+      <p class="mt-3 text-slate-700 leading-relaxed">
+        Met onze verwerkers zijn verwerkersovereenkomsten gesloten. We verkopen
+        of verhuren je persoonsgegevens nooit aan derden. We geven gegevens
+        alleen aan een overheidsinstantie als de wet ons daartoe verplicht.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">8. Beveiliging</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
         We nemen passende technische en organisatorische maatregelen om je
         gegevens te beschermen, waaronder versleutelde verbindingen (HTTPS),
-        toegangsbeveiliging en opslag binnen de EU. Geen enkele dienst is 100%
-        veilig, maar we doen er alles aan om je gegevens te beschermen.
+        toegangsbeveiliging en opslag binnen de EU. Geen enkele dienst is
+        volledig veilig, maar we doen wat redelijkerwijs kan om je gegevens te
+        beschermen. Merk je iets op dat niet klopt, laat het ons dan weten.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">9. Jouw rechten</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
         Onder de AVG heb je recht op inzage, correctie, verwijdering, beperking
-        en overdraagbaarheid van je gegevens, en het recht je toestemming in te
-        trekken. In de app kun je:
+        en overdraagbaarheid van je gegevens. Je kunt bezwaar maken tegen een
+        verwerking op grond van gerechtvaardigd belang, en een gegeven
+        toestemming altijd intrekken. In de app kun je:
       </p>
       <ul class="mt-3 list-disc space-y-2 pl-6 text-slate-700 leading-relaxed">
-        <li>je gegevens op elk moment <strong>exporteren</strong> (PDF/Excel);</li>
+        <li>je gegevens op elk moment <strong>exporteren</strong> (PDF, Excel of back-upbestand);</li>
         <li>
           je <strong>account en alle bijbehorende gegevens verwijderen</strong>
-          onder Instellingen → Account;
+          onder Instellingen, Account. Lukt dat niet in de app, kijk dan op
+          <a class="text-merk hover:underline" href="/account-verwijderen/">
+            account verwijderen</a>;
         </li>
-        <li>toestemmingen intrekken via de instellingen van je toestel.</li>
+        <li>toestemmingen intrekken in de instellingen van je toestel.</li>
       </ul>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        Voor overige verzoeken mail je ons via
+        Voor andere verzoeken mail je ons via
         <a class="text-merk hover:underline" href={`mailto:${SITE.email}`}>
-          {SITE.email}</a>. We reageren binnen de wettelijke termijn.
+          {SITE.email}</a>. We reageren binnen de wettelijke termijn van een maand.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">10. Kinderen</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        De app is bedoeld voor zakelijke en particuliere bestuurders en niet
+        De app is bedoeld voor zakelijke en particuliere bestuurders en is niet
         gericht op kinderen onder de 16 jaar. We verzamelen niet bewust gegevens
         van kinderen.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">11. Cookies en de website</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        Deze website gebruikt geen tracking- of advertentiecookies. Eventuele
-        strikt noodzakelijke cookies dienen alleen om de website goed te laten
-        functioneren.
+        Deze website gebruikt geen tracking- of advertentiecookies. Strikt
+        noodzakelijke cookies dienen alleen om de website goed te laten werken.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">12. Klacht indienen</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
         Heb je een klacht over hoe we met je gegevens omgaan? Neem dan eerst
-        contact met ons op. Je hebt ook het recht een klacht in te dienen bij de
-        Autoriteit Persoonsgegevens (autoriteitpersoonsgegevens.nl).
+        contact met ons op, dan zoeken we samen een oplossing. Je hebt ook het
+        recht een klacht in te dienen bij de Autoriteit Persoonsgegevens
+        (autoriteitpersoonsgegevens.nl) of bij de toezichthouder in je eigen
+        land.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">13. Wijzigingen</h2>
       <p class="mt-3 text-slate-700 leading-relaxed">
-        We kunnen dit privacybeleid van tijd tot tijd aanpassen, bijvoorbeeld bij
-        nieuwe functies of gewijzigde regelgeving. De meest recente versie vind
-        je altijd op deze pagina, met de datum van de laatste wijziging bovenaan.
+        We kunnen dit privacybeleid aanpassen, bijvoorbeeld bij nieuwe functies
+        of gewijzigde regelgeving. De meest recente versie staat altijd op deze
+        pagina, met de datum van de laatste wijziging bovenaan.
       </p>
 
       <h2 class="mt-10 text-2xl font-bold">14. Contact</h2>
