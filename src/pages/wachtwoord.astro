@@ -1,0 +1,125 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<!--
+  Nieuw wachtwoord kiezen.
+
+  De app stuurt via "Wachtwoord vergeten?" een mail met een link. Die link komt
+  hier uit, met een eenmalig toegangsbewijs achter het hekje in het adres.
+  supabase-js leest dat zelf uit en meldt PASSWORD_RECOVERY; daarna mag deze
+  pagina precies één ding: het wachtwoord van dat account vervangen.
+
+  Er was geen manier om een vergeten wachtwoord te herstellen. Wie een nieuwe
+  telefoon kreeg en zijn wachtwoord niet meer wist, kon niet bij zijn back-up
+  en schreef support; dat ging met de hand, per mail, en duurde dagen.
+-->
+<Layout
+  title="Nieuw wachtwoord kiezen"
+  description="Kies een nieuw wachtwoord voor je Rittenregistratie.app-account."
+  noindex={true}
+>
+  <main class="mx-auto max-w-md px-4 py-20">
+    <h1 class="text-3xl font-extrabold">Nieuw wachtwoord kiezen</h1>
+
+    <p id="wachten" class="mt-4 text-slate-700">Even geduld, we controleren je link…</p>
+
+    <p id="ongeldig" class="mt-4 hidden rounded-lg bg-red-50 p-4 text-red-800">
+      Deze link is verlopen of al gebruikt. Open de app, ga naar
+      <strong>Instellingen → Account</strong> en kies opnieuw
+      <strong>Wachtwoord vergeten?</strong>
+    </p>
+
+    <form id="formulier" class="mt-6 hidden space-y-3">
+      <p class="text-slate-700">
+        Kies een nieuw wachtwoord van minstens zes tekens. Daarna log je er in
+        de app mee in.
+      </p>
+      <input
+        id="nieuw"
+        type="password"
+        required
+        minlength="6"
+        placeholder="Nieuw wachtwoord"
+        autocomplete="new-password"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2"
+      />
+      <input
+        id="herhaal"
+        type="password"
+        required
+        minlength="6"
+        placeholder="Nog een keer"
+        autocomplete="new-password"
+        class="w-full rounded-lg border border-slate-300 px-3 py-2"
+      />
+      <button type="submit" class="btn-primary w-full">Wachtwoord opslaan</button>
+      <p id="fout" class="hidden text-sm text-red-700"></p>
+    </form>
+
+    <p id="klaar" class="mt-4 hidden rounded-lg bg-green-50 p-4 text-green-900">
+      Je wachtwoord is gewijzigd. Open de app en log in met je nieuwe wachtwoord.
+    </p>
+  </main>
+</Layout>
+
+<script>
+  import { supabase } from '../lib/supabase';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const toon = (id: string) => $(id).classList.remove('hidden');
+  const verberg = (id: string) => $(id).classList.add('hidden');
+
+  let klaarVoorInvoer = false;
+  const openFormulier = () => {
+    if (klaarVoorInvoer) return;
+    klaarVoorInvoer = true;
+    verberg('wachten');
+    toon('formulier');
+  };
+
+  // De link levert een herstelsessie op. supabase-js meldt dat als gebeurtenis;
+  // was de pagina sneller dan de luisteraar, dan staat de sessie er al.
+  supabase.auth.onAuthStateChange((gebeurtenis, sessie) => {
+    if (sessie && (gebeurtenis === 'PASSWORD_RECOVERY' || gebeurtenis === 'SIGNED_IN')) {
+      openFormulier();
+    }
+  });
+
+  const metToken = window.location.hash.includes('access_token');
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session && metToken) openFormulier();
+  });
+
+  // Geen geldig toegangsbewijs in het adres, of de server wees het af.
+  window.setTimeout(() => {
+    if (!klaarVoorInvoer) {
+      verberg('wachten');
+      toon('ongeldig');
+    }
+  }, 4000);
+
+  ($('formulier') as HTMLFormElement).addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nieuw = ($('nieuw') as HTMLInputElement).value;
+    const herhaal = ($('herhaal') as HTMLInputElement).value;
+    const fout = $('fout');
+    fout.classList.add('hidden');
+    if (nieuw !== herhaal) {
+      fout.textContent = 'De twee wachtwoorden zijn niet gelijk.';
+      fout.classList.remove('hidden');
+      return;
+    }
+    const { error } = await supabase.auth.updateUser({ password: nieuw });
+    if (error) {
+      fout.textContent = 'Opslaan is mislukt: ' + error.message;
+      fout.classList.remove('hidden');
+      return;
+    }
+    // De herstelsessie heeft haar werk gedaan; in deze browser hoeft niemand
+    // ingelogd te blijven.
+    await supabase.auth.signOut();
+    verberg('formulier');
+    toon('klaar');
+  });
+</script>
