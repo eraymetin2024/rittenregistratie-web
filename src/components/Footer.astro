@@ -3,33 +3,42 @@ import { SITE, TOPICS } from '../consts';
 import Logo from './Logo.astro';
 const jaar = 2026;
 ---
-<footer class="mt-24 border-t border-slate-100 bg-mist">
+<footer class="mt-20 border-t border-slate-200 bg-mist">
   <div class="container-x grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.1fr_1fr_1fr]">
     <div>
-      <a href="/" class="flex items-center gap-2.5 font-extrabold text-ink">
+      <a href="/" class="flex items-center gap-3" aria-label="Rittenregistratie.app, naar de homepage">
         <Logo />
-        <span>Rittenregistratie<span class="text-merk">.app</span></span>
       </a>
       <p class="mt-4 max-w-xs text-sm leading-relaxed text-zacht">
-        Automatische, Belastingdienst-proof rittenregistratie voor ZZP'ers en
-        ondernemers in Nederland.
+        Rittenregistratie app voor zzp’ers en ondernemers. Onafhankelijk: geen dienst van de
+        Belastingdienst of een andere overheid.
       </p>
     </div>
 
     <div>
-      <h3 class="text-sm font-bold text-ink">Onderwerpen</h3>
+      <h3 class="text-sm font-bold text-ink"><a class="hover:text-merk" href="/kennisbank/">Kennisbank</a></h3>
       <ul class="mt-4 space-y-2.5 text-sm text-zacht">
         {TOPICS.map((i) => (<li><a class="hover:text-merk" href={i.href}>{i.label}</a></li>))}
+        <li><a class="hover:text-merk" href="/voor-zzp/">Rittenregistratie voor zzp’ers</a></li>
       </ul>
     </div>
 
     <div>
-      <h3 class="text-sm font-bold text-ink">Bedrijf</h3>
+      <h3 class="text-sm font-bold text-ink">App en bedrijf</h3>
       <ul class="mt-4 space-y-2.5 text-sm text-zacht">
-        <li><a class="hover:text-merk" href="/over-ons">Over ons</a></li>
-        <li><a class="hover:text-merk" href="/contact">Contact</a></li>
-        <li><a class="hover:text-merk" href="/privacy">Privacybeleid</a></li>
-        <li><a class="hover:text-merk" href="/voorwaarden">Voorwaarden</a></li>
+        <li><a class="hover:text-merk" href="/download/">Download voor Android</a></li>
+        <li><a class="hover:text-merk" href="/functies/">Functies</a></li>
+        <li><a class="hover:text-merk" href="/hoe-het-werkt/">Hoe het werkt</a></li>
+        <li><a class="hover:text-merk" href="/prijzen/">Prijzen</a></li>
+        <li><a class="hover:text-merk" href="/beacon/">Beacon</a></li>
+        <li><a class="hover:text-merk" href="/updates/">Updates</a></li>
+        <li><a class="hover:text-merk" href="/faq/">Veelgestelde vragen</a></li>
+        <li><a class="hover:text-merk" href="/support/">Support</a></li>
+        <li><a class="hover:text-merk" href="/over-ons/">Over ons</a></li>
+        <li><a class="hover:text-merk" href="/contact/">Contact</a></li>
+        <li><a class="hover:text-merk" href="/privacy/">Privacybeleid</a></li>
+        <li><a class="hover:text-merk" href="/voorwaarden/">Voorwaarden</a></li>
+        <li><a class="hover:text-merk" href="/account-verwijderen/">Account verwijderen</a></li>
       </ul>
     </div>
 
@@ -39,6 +48,7 @@ const jaar = 2026;
         <li><a class="hover:text-merk" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
         <li>{SITE.bedrijf}</li>
         <li>KvK {SITE.kvk}</li>
+        <li>Btw {SITE.btw}</li>
         <li>{SITE.adres}</li>
       </ul>
     </div>
@@ -47,7 +57,7 @@ const jaar = 2026;
   <div class="border-t border-slate-200/70">
     <div class="container-x flex flex-col items-center justify-between gap-3 py-6 text-sm text-zacht sm:flex-row">
       <p>© {jaar} {SITE.bedrijf}. Alle rechten voorbehouden.</p>
-      <p>Gemaakt in Nederland 🇳🇱 · AVG-proof</p>
+      <p>Gemaakt in Nederland</p>
     </div>
   </div>
 </footer>

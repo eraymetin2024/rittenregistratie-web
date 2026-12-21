@@ -1,67 +1,88 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Faq from '../components/Faq.astro';
+import Phone from '../components/Phone.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const voordelenApp = [
-  {
-    t: 'Geen abonnement',
-    d: 'Waar een rittenregistratie kastje bijna altijd een maandelijks abonnement vraagt, betaal je bij de app alleen eenmalig voor Premium of gebruik je de gratis versie. Geen verrassingen op je rekening.',
-  },
-  {
-    t: 'Geen installatie',
-    d: 'Je hoeft niets te laten inbouwen. Geen ritregistratie installatie bij een garage, geen OBD-stekker, geen monteur. Je downloadt de app en bent binnen een minuut klaar.',
-  },
-  {
-    t: 'Automatische detectie',
-    d: 'De app detecteert je ritten automatisch via GPS en — op Android — via auto-Bluetooth. Net als een gps tracker kilometerregistratie, maar dan in je broekzak.',
-  },
-  {
-    t: 'Belastingdienst-proof export',
-    d: 'Elke rit krijgt de verplichte velden. In één tik exporteer je een sluitend PDF- of Excel-rapport dat voldoet aan de eisen van de Belastingdienst.',
-  },
-  {
-    t: 'Werkt in elke auto',
-    d: 'Een gps rittenregistratiesysteem zit vast in één voertuig. De app rijdt met je mee in elke auto, bus of zelfs huurwagen. Beheer onbeperkt voertuigen.',
-  },
-  {
-    t: 'iBeacon voor kastje-betrouwbaarheid',
-    d: 'Wil je de zekerheid van een ingebouwd systeem? Plaats een optionele iBeacon in je auto. De app start dan automatisch zodra je instapt — zonder vaste inbouw.',
-  },
-];
+const beaconStand = BEACON_OP_VOORRAAD
+  ? `Onze beacon kost eenmalig ${PRIJZEN.beacon}.`
+  : 'Onze eigen beacon is op dit moment uitverkocht; een baken van een ander merk dat het iBeacon-signaal uitzendt, werkt ook.';
 
-const faq = [
+const vragen: Vraag[] = [
   {
-    v: 'Wat is een rittenregistratie kastje precies?',
-    a: 'Een rittenregistratie kastje is een fysiek apparaatje dat je in je auto plaatst om automatisch je kilometers te registreren. Meestal is het een OBD-dongle die je in de OBD-poort steekt, of een gps tracker die je vast laat inbouwen. Het kastje stuurt je ritten naar een online portaal. In vrijwel alle gevallen hoort daar een maandelijks abonnement bij.',
+    id: 'vraag-wat',
+    groep: 'app',
+    v: 'Wat is een rittenregistratie kastje?',
+    a:
+      'Een apparaatje in de auto met een eigen gps en meestal een eigen simkaart. Het legt elke rit vast en ' +
+      'stuurt die naar een online portaal van de leverancier. Je steekt het in de OBD-poort of laat het vast ' +
+      'inbouwen. Of een rit zakelijk of privé was, geef je daarna zelf aan.',
   },
   {
-    v: 'Heb ik een kastje nodig of kan een app het ook?',
-    a: 'Een app kan exact hetzelfde: automatisch ritten detecteren, classificeren en een sluitend rapport maken dat voldoet aan de eisen van de Belastingdienst. Het grote verschil is dat een app geen installatie en geen abonnement nodig heeft. Wil je de betrouwbaarheid van een ingebouwd systeem, dan voeg je een optionele iBeacon toe.',
+    id: 'vraag-verplicht',
+    groep: 'belasting',
+    v: 'Is een rittenregistratie kastje verplicht voor de Belastingdienst?',
+    a:
+      'Nee. De Belastingdienst schrijft geen vorm voor. Een boekje, een Excel-bestand, een app of een kastje ' +
+      'mag allemaal, zolang de gevraagde gegevens erin staan en de registratie sluitend is.',
   },
   {
-    v: 'Bestaat er kilometer registratie zonder abonnement?',
-    a: 'Ja. De meeste OBD-kastjes en gps-trackers werken op abonnementsbasis, maar met een app houd je je kilometers bij zonder doorlopende kosten. Je gebruikt de gratis versie of betaalt eenmalig voor Premium (' + PRIJZEN.maand + ' per maand of ' + PRIJZEN.jaar + ' per jaar). Er is dus zeker kilometer registratie kastje zonder abonnement als alternatief: de app.',
+    id: 'vraag-abonnement',
+    groep: 'betalen',
+    v: 'Bestaat er een km registratie kastje zonder abonnement?',
+    a:
+      'Dat verschilt per leverancier. Een kastje stuurt zijn ritten door via een simkaart en toont ze in een ' +
+      'portaal, en daar hoort meestal een abonnement bij. Wil je geen hardware en geen vaste kosten, dan is ' +
+      'een app met een gratis versie het alternatief. Bij ons zijn dat tien automatisch vastgelegde ritten per ' +
+      'maand, onbeperkt zelf invoeren en de Excel-export.',
   },
   {
-    v: 'Werkt OBD rittenregistratie zonder abonnement?',
-    a: 'De meeste OBD rittenregistratie-systemen vereisen een abonnement om bij je gegevens in het portaal te komen. Stopt het abonnement, dan vervalt vaak je toegang. Een app slaat je data lokaal en in de cloud (EU/AVG) op, zodat je altijd bij je administratie kunt — ook zonder doorlopend abonnement.',
+    id: 'vraag-beacon',
+    groep: 'app',
+    v: 'Is een beacon hetzelfde als een kastje?',
+    a:
+      'Nee. Een beacon heeft geen gps en geen simkaart en legt zelf niets vast. Het zendt een Bluetooth-signaal ' +
+      'uit waaraan je telefoon de auto herkent. De rit wordt vastgelegd door de app op je telefoon. ' +
+      beaconStand,
   },
   {
-    v: 'Hoe betrouwbaar is een app vergeleken met een gps rittenregistratiesysteem?',
-    a: 'Voor verreweg de meeste rijders is GPS-detectie via de app meer dan nauwkeurig genoeg en voldoet de registratie aan de eisen van de Belastingdienst. Wil je de "altijd raak"-zekerheid van een ingebouwd gps rittenregistratiesysteem, dan combineer je de app met een iBeacon die automatisch herkent dat je in de auto zit.',
+    id: 'vraag-zonder-bluetooth',
+    groep: 'app',
+    v: 'Werkt de app ook in een auto zonder Bluetooth?',
+    a:
+      'Ja. Zonder Bluetooth herkent je telefoon de rit aan beweging en gps. De rit start dan kort nadat je bent ' +
+      'weggereden. Wil je dat hij al bij het instappen start, dan kun je een beacon in de auto leggen.',
   },
   {
-    v: 'Moet ik iets laten inbouwen?',
-    a: 'Nee. Bij een rittenregistratie kastje hoort meestal rittenregistratie inbouwen of een ritregistratie installatie. Bij de app niet: je hoeft niets te laten monteren. De optionele iBeacon plaats je zelf los in de auto, zonder gereedschap en zonder garage.',
+    id: 'vraag-stand',
+    groep: 'app',
+    v: 'Leest de app de kilometerstand uit de auto, zoals een OBD-kastje?',
+    a:
+      'Nee. De app heeft geen verbinding met de auto en werkt zonder OBD-stekker. De kilometerstand loopt in de ' +
+      'app mee met de afstand die met gps is gemeten. Vergelijk hem af en toe met de teller in je dashboard en ' +
+      'zet hem gelijk.',
   },
   {
-    v: 'Kan ik overstappen van een kastje naar de app?',
-    a: 'Ja. Je kunt je oude kastje en abonnement opzeggen en direct met de app verder. Je begint gratis, registreert vanaf dat moment automatisch en bespaart de maandelijkse kosten van je oude ritregistratiesysteem.',
+    id: 'vraag-iphone',
+    groep: 'app',
+    v: 'Kan ik de app op een iPhone gebruiken in plaats van een kastje?',
+    a:
+      'Nog niet. Rittenregistratie.app werkt op Android en staat in Google Play. Een iPhone-versie is in ' +
+      'ontwikkeling, zonder datum. Heb je een iPhone, dan is een kastje of een registratie in Excel op dit ' +
+      'moment de betere keuze.',
   },
   {
-    v: 'Voor wie is de app bedoeld?',
-    a: 'Voor ZZP\'ers, zelfstandigen en werknemers met een auto van de zaak die hun zakelijke kilometers willen onderbouwen — voor de kilometervergoeding of om bijtelling te voorkomen — zonder de kosten en gedoe van een fysiek kastje.',
+    id: 'vraag-naast-elkaar',
+    groep: 'app',
+    v: 'Kan ik een kastje en de app naast elkaar gebruiken?',
+    a:
+      'Ja, bijvoorbeeld een week lang tijdens het overstappen, om de ritten te vergelijken. Kies daarna één van ' +
+      'de twee als je administratie. Twee registraties die van elkaar afwijken, roepen bij een controle alleen ' +
+      'vragen op.',
   },
 ];
 
@@ -69,10 +90,11 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Rittenregistratie kastje of app?',
-    url: SITE.domein + '/rittenregistratie-kastje',
+    name: 'Rittenregistratie kastje of app: de verschillen op een rij',
+    url: SITE.domein + '/rittenregistratie-kastje/',
     description:
-      'Wat is een rittenregistratie kastje en wat is het beste alternatief? Vergelijk OBD/GPS-kastjes met een app: zonder abonnement, zonder installatie.',
+      'Wat een rittenregistratie kastje is, hoe het werkt, hoe de kosten zijn opgebouwd en wanneer een app op je telefoon genoeg is.',
+    dateModified: '2026-12-21',
     inLanguage: 'nl-NL',
     isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
   },
@@ -85,313 +107,331 @@ const jsonld = [
         '@type': 'ListItem',
         position: 2,
         name: 'Rittenregistratie kastje',
-        item: SITE.domein + '/rittenregistratie-kastje',
+        item: SITE.domein + '/rittenregistratie-kastje/',
       },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['wat-is', 'Wat een kastje is'],
+  ['soorten', 'Welke soorten er zijn'],
+  ['werking', 'Hoe het werkt'],
+  ['kosten', 'Wat het kost'],
+  ['vergelijking', 'Kastje of app'],
+  ['wanneer-kastje', 'Wanneer een kastje beter is'],
+  ['wanneer-app', 'Wanneer een app genoeg is'],
+  ['instappen', 'Starten bij het instappen'],
+  ['belastingdienst', 'De Belastingdienst'],
+  ['overstappen', 'Overstappen'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Rittenregistratie kastje of app? (zonder abonnement)"
-  description="Rittenregistratie kastje nodig? Vergelijk OBD/GPS-kastjes met de app: km registratie kastje zonder abonnement, zonder installatie en Belastingdienst-proof."
+  volledigeTitel="Rittenregistratie kastje of app: de verschillen op een rij"
+  description="Rittenregistratie kastje nodig? Lees hoe een km registratie kastje werkt, hoe de kosten zijn opgebouwd en wanneer een app op je telefoon genoeg is."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Kastje vs app</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          <span class="gradient-text">Rittenregistratie kastje</span> of app — wat is slimmer?
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Een rittenregistratie kastje belooft automatische kilometerregistratie, maar
-          kost je vaak een maandelijks abonnement en een installatie. In dit artikel
-          lees je wat zo'n km registratie kastje precies is, wat de voor- en nadelen
-          zijn en waarom een app — zonder abonnement, zonder inbouw — voor de meeste
-          rijders de slimmere keuze is.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/prijzen" class="btn-ghost">Bekijk de prijzen →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ Zonder abonnement</span>
-          <span>✓ Zonder installatie</span>
-          <span>✓ Belastingdienst-proof</span>
-        </div>
-      </div>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Rittenregistratie kastje</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie kastje of app: de verschillen op een rij
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Een rittenregistratie kastje is een apparaatje in je auto dat met een eigen gps elke rit vastlegt en
+        doorstuurt naar een online portaal. Het werkt zonder telefoon, en daar betaal je meestal aanschaf plus een
+        abonnement voor. Voor een wagenpark is dat vaak de juiste keuze. Rijd je alleen in je eigen auto, dan doet
+        een app op je telefoon hetzelfde werk. Deze pagina zet de twee naast elkaar.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 8 minuten</p>
     </div>
   </section>
 
-  <!-- WAT IS EEN KASTJE -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">De basis</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Wat is een rittenregistratie kastje?</h2>
-      <p class="mt-4 text-zacht">
-        Een rittenregistratie kastje is een fysiek apparaat dat je kilometers
-        automatisch vastlegt. Er zijn grofweg twee soorten.
-      </p>
-    </div>
-    <div class="mx-auto mt-10 max-w-3xl space-y-5 text-[15px] leading-relaxed text-slate-700">
-      <p>
-        Het bekendste type is de <strong>OBD-dongle</strong>. Die steek je in de OBD-poort
-        van je auto, vaak onder het dashboard. Het kastje leest je kilometerstand en
-        ritten uit en stuurt die naar een online portaal. Zo'n vorm van
-        <strong>obd kilometerregistratie</strong> werkt prima, maar je betaalt er bijna
-        altijd een doorlopend abonnement voor. Wil je <strong>obd rittenregistratie
-        zonder abonnement</strong>, dan kom je bij de meeste aanbieders bedrogen uit:
-        zonder abonnement verlies je toegang tot je gegevens.
-      </p>
-      <p>
-        Het tweede type is een <strong>gps tracker kilometerregistratie</strong>: een
-        vast ingebouwd kastje met een eigen gps-module. Zo'n
-        <strong>gps rittenregistratiesysteem</strong> registreert je route nauwkeurig,
-        maar vraagt om <strong>rittenregistratie inbouwen</strong> door een monteur. Deze
-        <strong>ritregistratie installatie</strong> kost geld en tijd, en het kastje zit
-        daarna vast in één auto. Rijd je in een andere wagen, dan telt die rit niet mee.
-      </p>
-      <p>
-        Beide soorten <strong>ritregistratiesystemen</strong> doen in de kern hetzelfde
-        als een goede app: ze leggen automatisch je <strong>kilometerregistratie
-        kastje</strong>-waardige gegevens vast. Het verschil zit in de kosten, de
-        installatie en de flexibiliteit. Zoek je een echte <strong>kilometerregistratie
-        kastje zonder abonnement</strong>, dan kom je bij vrijwel alle hardware-aanbieders
-        bedrogen uit — en is een app het slimmere alternatief. Daar komen we zo op terug.
-      </p>
-    </div>
-  </section>
-
-  <!-- KASTJE VS APP -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">De vergelijking</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Kastje vs app: voor- en nadelen</h2>
-        <p class="mt-4 text-zacht">
-          Hieronder zie je hoe een fysiek <strong>kilometer registratie kastje</strong>
-          zich verhoudt tot de app. Beide kunnen voldoen aan de eisen van de
-          Belastingdienst — de praktische verschillen geven de doorslag.
-        </p>
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Een kastje registreert <strong>in de auto</strong>, een app registreert <strong>op je telefoon</strong>.</li>
+          <li>Een kastje is <strong>niet verplicht</strong>. De Belastingdienst schrijft geen vorm voor.</li>
+          <li>Bij een kastje horen meestal <strong>aanschaf en een abonnement</strong>. Een app gebruikt de telefoon die je al hebt.</li>
+          <li>Een kastje past bij een <strong>wagenpark</strong> en bij auto’s met wisselende bestuurders.</li>
+          <li>Een app past bij <strong>één bestuurder</strong> met één of een paar auto’s. Onze app werkt alleen op Android.</li>
+        </ul>
       </div>
-      <div class="mx-auto mt-12 max-w-4xl overflow-x-auto" data-reveal>
-        <table class="w-full min-w-[640px] border-collapse text-left text-[15px]">
+
+      <h2 id="wat-is">Wat is een rittenregistratie kastje?</h2>
+      <p>
+        Een rittenregistratie kastje is hardware voor in de auto. Er zit een gps-ontvanger in en meestal een eigen
+        simkaart. Zodra de auto rijdt, legt het kastje de rit vast en stuurt het de gegevens naar de server van de
+        leverancier. Je ritten zie je terug in een webportaal of in een app van die leverancier.
+      </p>
+      <p>
+        Het heet ook wel km registratie kastje, kilometerregistratie kastje, ritregistratiesysteem of blackbox. Het
+        idee is steeds hetzelfde: de auto registreert, de bestuurder hoeft er niet aan te denken.
+      </p>
+      <p>
+        Een kastje weet waar en wanneer de auto reed. Het weet niet waarom. Of een rit zakelijk of privé was, geef
+        je ook bij een kastje zelf aan, meestal achteraf in het portaal.
+      </p>
+
+      <h2 id="soorten">Welke soorten kastjes zijn er</h2>
+      <h3>De OBD-stekker</h3>
+      <p>
+        Het eenvoudigste type steek je zelf in de OBD-poort. Dat is de diagnoseaansluiting van de auto, die meestal
+        onder het dashboard zit. Het kastje krijgt daar stroom, dus inbouwen is niet nodig. Verhuizen naar een andere
+        auto gaat op dezelfde manier.
+      </p>
+      <h3>Het vast ingebouwde kastje</h3>
+      <p>
+        Het tweede type sluit een monteur aan op de stroomvoorziening van de auto en werkt hij uit het zicht weg.
+        Daar is een afspraak voor nodig, en het kastje blijft bij die auto. Voor een wagenpark is dat geen bezwaar:
+        de auto blijft toch in dienst van het bedrijf.
+      </p>
+      <h3>Een beacon is geen kastje</h3>
+      <p>
+        Soms wordt een beacon ook een kastje genoemd. Dat klopt niet. Een beacon heeft geen gps en geen simkaart en
+        legt zelf niets vast. Het zendt alleen een signaal uit waaraan je telefoon de auto herkent. De registratie
+        doet de app op je telefoon. Hoe dat werkt, lees je op de pagina over de
+        <a href="/beacon/">beacon voor in de auto</a>.
+      </p>
+
+      <h2 id="werking">Hoe een km registratie kastje werkt</h2>
+      <ol>
+        <li><strong>De auto start.</strong> Het kastje krijgt stroom en begint een rit.</li>
+        <li><strong>De gps volgt de route.</strong> Sommige kastjes lezen daarnaast gegevens uit de auto zelf.</li>
+        <li><strong>De rit wordt verstuurd.</strong> Via het mobiele netwerk gaat hij naar de server van de leverancier.</li>
+        <li><strong>Jij werkt de rit af.</strong> In het portaal geef je aan of hij zakelijk of privé was, en daar maak je ook je rapport.</li>
+      </ol>
+      <p>
+        Het sterke punt is dat de eerste stap niet van een mens afhangt. Er is geen telefoon die thuis kan blijven
+        liggen en geen instelling die uit kan staan. Het zwakke punt zit in de laatste stap. Het afwerken blijft
+        handwerk, en wie dat een maand laat liggen, moet bij tientallen ritten achteraf bedenken wat het doel was.
+        Dat is bij een app niet anders.
+      </p>
+
+      <h2 id="kosten">Wat een kilometerregistratie kastje kost</h2>
+      <p>
+        De prijzen verschillen per leverancier, en bedragen van anderen noemen we hier niet. De opbouw is wel bijna
+        altijd dezelfde. Je betaalt voor het kastje zelf, door het te kopen of te huren, en daarnaast een abonnement
+        voor de simkaart en het portaal. Bij een vast ingebouwd kastje komt de inbouw erbij.
+      </p>
+      <p>Vraag bij een offerte naar deze vijf dingen:</p>
+      <ul>
+        <li>de totale kosten over de hele looptijd, met kastje, inbouw en abonnement bij elkaar;</li>
+        <li>de looptijd van het contract en de opzegtermijn;</li>
+        <li>of je na het opzeggen nog bij je ritten kunt, en in welk formaat je ze kunt downloaden;</li>
+        <li>wat het kost om het kastje naar een andere auto te verhuizen;</li>
+        <li>waar de gegevens staan en wie ze kan inzien.</li>
+      </ul>
+      <p>
+        Het derde punt is belangrijk vanwege de bewaarplicht. Je administratie bewaar je zeven jaar, dus je wilt je
+        ritten als bestand in handen hebben, los van een abonnement.
+      </p>
+      <p>
+        Onze eigen prijzen kunnen we wel noemen. Rittenregistratie.app is gratis te gebruiken, met tien automatisch
+        vastgelegde ritten per maand. Premium kost {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar. Hardware is
+        er niet bij nodig. Wat je voor welk bedrag krijgt, staat op de pagina met <a href="/prijzen/">prijzen</a>.
+      </p>
+
+      <h2 id="vergelijking">Kastje of app: de vergelijking</h2>
+      <p>
+        In de rechterkolom staat wat voor Rittenregistratie.app geldt. Andere apps kunnen op punten afwijken.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
           <thead>
-            <tr class="border-b border-slate-300">
-              <th class="py-3 pr-4 font-bold">Kenmerk</th>
-              <th class="py-3 pr-4 font-bold">Rittenregistratie kastje</th>
-              <th class="py-3 font-bold gradient-text">De app</th>
-            </tr>
+            <tr><th></th><th>Kastje in de auto</th><th>App op je telefoon</th></tr>
           </thead>
-          <tbody class="text-slate-700">
-            <tr class="border-b border-slate-200">
-              <td class="py-3 pr-4 font-semibold">Abonnement</td>
-              <td class="py-3 pr-4">Meestal verplicht, maandelijks</td>
-              <td class="py-3">Gratis of eenmalig Premium</td>
-            </tr>
-            <tr class="border-b border-slate-200">
-              <td class="py-3 pr-4 font-semibold">Installatie</td>
-              <td class="py-3 pr-4">Inbouw of OBD-stekker nodig</td>
-              <td class="py-3">Geen installatie, app downloaden</td>
-            </tr>
-            <tr class="border-b border-slate-200">
-              <td class="py-3 pr-4 font-semibold">Meerdere auto's</td>
-              <td class="py-3 pr-4">Eén kastje per auto</td>
-              <td class="py-3">Onbeperkt voertuigen</td>
-            </tr>
-            <tr class="border-b border-slate-200">
-              <td class="py-3 pr-4 font-semibold">Automatische detectie</td>
-              <td class="py-3 pr-4">Ja, via hardware</td>
-              <td class="py-3">Ja, via GPS + auto-Bluetooth</td>
-            </tr>
-            <tr class="border-b border-slate-200">
-              <td class="py-3 pr-4 font-semibold">Belastingdienst-proof</td>
-              <td class="py-3 pr-4">Ja</td>
-              <td class="py-3">Ja, voldoet aan de eisen</td>
-            </tr>
-            <tr class="border-b border-slate-200">
-              <td class="py-3 pr-4 font-semibold">Export</td>
-              <td class="py-3 pr-4">Portaal, soms beperkt</td>
-              <td class="py-3">PDF en Excel in één tik</td>
-            </tr>
-            <tr>
-              <td class="py-3 pr-4 font-semibold">Extra zekerheid</td>
-              <td class="py-3 pr-4">Vaste inbouw</td>
-              <td class="py-3">Optionele iBeacon</td>
-            </tr>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Wie registreert</td><td>De auto</td><td>Je telefoon</td></tr>
+            <tr><td class="font-semibold text-ink">Start van de rit</td><td>Als de auto start</td><td>Bij het instappen met auto-Bluetooth, anders kort na het wegrijden</td></tr>
+            <tr><td class="font-semibold text-ink">Werkt zonder telefoon</td><td>Ja</td><td>Nee</td></tr>
+            <tr><td class="font-semibold text-ink">Telefoon</td><td>Maakt niet uit</td><td>Alleen Android</td></tr>
+            <tr><td class="font-semibold text-ink">Eén auto, wisselende bestuurders</td><td>Geschikt</td><td>Niet voor gemaakt</td></tr>
+            <tr><td class="font-semibold text-ink">Eén bestuurder, wisselende auto’s</td><td>Eén kastje per auto</td><td>Gaat met je mee; meerdere voertuigen in Premium</td></tr>
+            <tr><td class="font-semibold text-ink">Installatie</td><td>Insteken of laten inbouwen</td><td>App installeren</td></tr>
+            <tr><td class="font-semibold text-ink">Kosten</td><td>Meestal aanschaf plus abonnement</td><td>Gratis, of Premium voor {PRIJZEN.maand} per maand</td></tr>
+            <tr><td class="font-semibold text-ink">Webportaal voor een beheerder</td><td>Meestal wel</td><td>Nee</td></tr>
+            <tr><td class="font-semibold text-ink">Zakelijk of privé aangeven</td><td>Doe je zelf</td><td>Doe je zelf</td></tr>
+            <tr><td class="font-semibold text-ink">Rapport</td><td>Via het portaal van de leverancier</td><td>Excel gratis, PDF in Premium</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="mx-auto mt-10 max-w-3xl space-y-4 text-[15px] leading-relaxed text-slate-700" data-reveal>
-        <p>
-          De grootste voordelen van een fysiek kastje zijn de "set it and forget
-          it"-werking en de vaste koppeling aan je auto. De nadelen wegen voor de
-          meeste rijders echter zwaarder: doorlopende abonnementskosten, een
-          installatie en het feit dat het kastje aan één voertuig vastzit. Een app
-          heeft die nadelen niet en blijft toch automatisch.
-        </p>
-        <p>
-          Wil je een bredere afweging maken? Lees ook onze pagina over de
-          <a href="/automatische-rittenregistratie" class="font-semibold text-merk underline-offset-2 hover:underline">automatische rittenregistratie</a>
-          en bekijk waarom dit volgens veel gebruikers de
-          <a href="/beste-rittenregistratie-app" class="font-semibold text-merk underline-offset-2 hover:underline">beste rittenregistratie-app</a>
-          is.
+
+      <h2 id="wanneer-kastje">Wanneer een kastje de betere keuze is</h2>
+      <p>Er zijn situaties waarin je onze app niet moet kiezen. Een kastje past beter als:</p>
+      <ul>
+        <li>
+          <strong>je een wagenpark beheert.</strong> Een beheerder wil alle auto’s in één portaal zien. Onze app heeft
+          geen webportaal en geen functies voor wagenparkbeheer;
+        </li>
+        <li>
+          <strong>in één auto steeds iemand anders rijdt.</strong> De app hoort bij een telefoon en dus bij één
+          persoon;
+        </li>
+        <li>
+          <strong>je een iPhone hebt.</strong> Onze app is er nu alleen voor Android. Waarom dat zo is, staat op de
+          <a href="/download/#iphone">downloadpagina</a>;
+        </li>
+        <li>
+          <strong>je telefoon niet altijd meegaat,</strong> of je de registratie niet op je eigen telefoon wilt
+          hebben;
+        </li>
+        <li>
+          <strong>je werkgever of leasemaatschappij een bepaald systeem voorschrijft,</strong> bijvoorbeeld een
+          systeem met het Keurmerk RitRegistratieSystemen. Onze app heeft dat keurmerk niet.
+        </li>
+      </ul>
+
+      <h2 id="wanneer-app">Wanneer een app genoeg is</h2>
+      <p>Voor veel mensen is een kastje meer dan ze nodig hebben. Een app is genoeg als je:</p>
+      <ul>
+        <li>
+          <strong>zzp’er bent met één of twee auto’s</strong> en zelf de enige bestuurder. Wat je als ondernemer
+          vastlegt, lees je bij <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>;
+        </li>
+        <li>
+          <strong>een auto van de zaak hebt</strong> en wilt aantonen dat je niet meer dan 500 kilometer per jaar
+          privé rijdt. Daarvoor heb je als werknemer ook de
+          <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> nodig;
+        </li>
+        <li>
+          <strong>zakelijke ritten maakt met je eigen auto.</strong> In 2026 is de
+          <a href="/kilometervergoeding/">kilometervergoeding</a> € 0,25 per kilometer, en daarvoor moet je kunnen
+          laten zien welke ritten je reed;
+        </li>
+        <li>
+          <strong>af en toe in een huurauto of leenauto rijdt.</strong> De app gaat mee in je broekzak, een kastje
+          blijft achter in de auto waar het in zit.
+        </li>
+      </ul>
+
+      <h2 id="instappen">Zo start een app net zo vroeg als een kastje</h2>
+      <div class="mt-6 grid items-start gap-8 sm:grid-cols-[220px_1fr]">
+        <Phone
+          src="/screenshots/v14_voertuig.webp"
+          alt="Voertuig kiezen in de app: twee auto’s met hun kenteken, de auto waarin je rijdt is aangevinkt"
+          class="mx-auto w-full max-w-[220px]"
+        />
+        <div>
+          <p class="!mt-0">
+            Het voordeel van een kastje is dat de rit begint zodra de auto start. Een app komt daar dichtbij als je
+            hem vertelt welke auto van jou is.
+          </p>
+          <ul>
+            <li>
+              <strong>Koppel de Bluetooth van je auto.</strong> Maakt je telefoon verbinding met de radio of de
+              carkit, dan start de rit bij het instappen.
+            </li>
+            <li>
+              <strong>Geef elke auto zijn eigen Bluetooth.</strong> De app zet de rit dan vanzelf op het juiste
+              voertuig. Wisselen kan ook met de hand, in de kop van je rittenlijst.
+            </li>
+            <li>
+              <strong>Geen Bluetooth in de auto?</strong> Dan kan een beacon de auto herkenbaar maken. {beaconStand}
+            </li>
+          </ul>
+        </div>
+      </div>
+      <p>
+        Koppel je niets, dan herkent je telefoon de rit aan beweging en gps. De rit start dan kort nadat je bent
+        weggereden. De app hoeft er niet voor open te staan. De locatie moet wel op “Altijd toestaan” staan; de app
+        controleert zelf of dat goed is ingesteld. Hoe het herkennen precies werkt, staat bij
+        <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a>.
+      </p>
+
+      <h2 id="belastingdienst">Is een kastje verplicht voor de Belastingdienst?</h2>
+      <p>
+        Nee. De Belastingdienst schrijft geen vorm voor. Een boekje, een Excel-bestand, een app of een kastje mag
+        allemaal. Wat telt, is wat erin staat. Bij de auto zijn dat het merk, het type, het kenteken en de periode
+        waarin je hem gebruikte. Per rit zijn het de datum, de begin- en eindstand van de kilometerteller, het
+        vertrek- en aankomstadres, de route als die afwijkt van de gebruikelijke, en of de rit zakelijk of privé
+        was. Bij een gemengde rit horen de privékilometers erbij die je omreed. De registratie moet sluitend zijn.
+      </p>
+      <p>
+        Sommige leveranciers voeren het Keurmerk RitRegistratieSystemen. Een keurmerk is geen voorwaarde om een
+        rittenregistratie te mogen gebruiken. Rittenregistratie.app heeft dat keurmerk niet en is niet verbonden aan
+        of goedgekeurd door de Belastingdienst.
+      </p>
+      <p>
+        Met een kastje én met een app blijf je zelf verantwoordelijk voor wat er in je administratie staat. Wat de
+        eisen zijn en wat sluitend betekent, lees je bij
+        <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
+
+      <h2 id="overstappen">Overstappen van een kastje naar een app</h2>
+      <p>Wie overstapt, wil over het hele jaar één registratie die aansluit. Zo pak je het aan:</p>
+      <ol>
+        <li>
+          <strong>Download je ritten uit het portaal</strong> en bewaar het bestand. Voor je administratie geldt een
+          bewaarplicht van zeven jaar.
+        </li>
+        <li>
+          <strong>Kies een overstapdatum,</strong> het liefst de eerste dag van een maand, en noteer de stand van de
+          kilometerteller op die dag.
+        </li>
+        <li>
+          <strong>Installeer de app en voeg je auto toe</strong> met het kenteken. Zet de kilometerstand in de app
+          gelijk aan de teller.
+        </li>
+        <li>
+          <strong>Rijd een week met allebei.</strong> Loopt je abonnement nog, vergelijk dan de ritten uit het kastje
+          met die uit de app.
+        </li>
+        <li>
+          <strong>Zeg het abonnement op</strong> volgens de voorwaarden van je leverancier, en lever het kastje in
+          als dat is afgesproken.
+        </li>
+      </ol>
+      <p>
+        De eindstand uit het kastje is dan de beginstand in de app, en daartussen ontbreekt niets. Twijfel je nog
+        tussen verschillende apps, lees dan eerst de koopgids voor de
+        <a href="/beste-rittenregistratie-app/">beste rittenregistratie app</a>.
+      </p>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf} en heeft geen band met de Belastingdienst. Wat we over kastjes schrijven is algemeen; kijk
+          voor de voorwaarden van een bepaald systeem bij de leverancier zelf.
         </p>
       </div>
-    </div>
-  </section>
 
-  <!-- ZONDER ABONNEMENT -->
-  <section class="container-x py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div data-reveal>
-        <span class="eyebrow">Geen vaste lasten</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Zonder abonnement & zonder installatie</h2>
-        <p class="mt-4 text-zacht">
-          Het grootste bezwaar tegen een rittenregistratie kastje zijn de
-          terugkerende kosten en de inbouw. De app draait dat om: je begint
-          gratis en betaalt — als je wilt — eenmalig voor Premium.
-        </p>
-        <ul class="mt-6 space-y-3">
-          {[
-            'Gratis versie om handmatig of half-automatisch te starten',
-            'Premium voor volledig automatische detectie: ' + PRIJZEN.maand + ' p/m of ' + PRIJZEN.jaar + ' per jaar',
-            'Geen OBD-stekker, geen monteur, geen ritregistratie installatie',
-            'Je data lokaal én in de cloud (EU/AVG) — altijd toegankelijk',
-            'Stop wanneer je wilt zonder je administratie te verliezen',
-          ].map((p) => (
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-              <span class="text-[15px] text-slate-700">{p}</span>
-            </li>
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="not-prose mt-6">
+        <Faq vragen={vragen} />
+      </div>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
           ))}
         </ul>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/prijzen" class="btn-primary">Bekijk prijzen</a>
-          <a href="/functies" class="btn-ghost">Alle functies →</a>
-        </div>
-      </div>
-      <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-        <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-          <p class="text-sm opacity-80">Kosten per jaar</p>
-          <p class="mt-1 text-3xl font-extrabold">{PRIJZEN.jaar} <span class="text-base font-semibold opacity-80">eenmalig</span></p>
-          <div class="mt-5 space-y-2 text-sm">
-            <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Abonnement kastje</span><span class="font-bold line-through">€ 6–12 p/m</span></div>
-            <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Installatie</span><span class="font-bold line-through">€ 0</span></div>
-            <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Voertuigen</span><span class="font-bold">Onbeperkt</span></div>
-            <div class="flex justify-between pt-1"><span class="opacity-80">Belastingdienst</span><span class="font-bold">✓ Proof</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- IBEACON -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Het beste van beide</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">iBeacon: het beste van beide werelden</h2>
-        <p class="mt-4 text-zacht">
-          Mis je de zekerheid van een vast ingebouwd kastje? Combineer de app met
-          een optionele iBeacon en je krijgt kastje-achtige betrouwbaarheid —
-          zonder abonnement en zonder inbouw.
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Eerst proberen zonder kastje</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          De gratis versie legt tien ritten per maand automatisch vast. Voor Android, zonder account.
         </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
       </div>
-      <div class="mt-14 grid gap-6 md:grid-cols-3">
-        <div class="card" data-reveal>
-          <h3 class="text-lg font-bold">Plaats hem zelf</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            De iBeacon ({PRIJZEN.beacon}) leg je los in je auto. Geen gereedschap,
-            geen garage, geen rittenregistratie inbouwen.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:90ms">
-          <h3 class="text-lg font-bold">Start automatisch</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Stap je in, dan herkent de app de iBeacon en start de rit direct — net
-            zo betrouwbaar als een ingebouwd gps rittenregistratiesysteem.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:180ms">
-          <h3 class="text-lg font-bold">Verhuist met je mee</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Andere auto? Leg de iBeacon erin. Geen vaste koppeling aan één
-            voertuig zoals bij een klassiek kastje.
-          </p>
-        </div>
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/beacon" class="btn-primary">Meer over de iBeacon</a>
-      </div>
-    </div>
-  </section>
+    </aside>
+  </div>
 
-  <!-- VOORDELEN APP -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Waarom de app</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Alle voordelen van een kastje, geen nadelen</h2>
-    </div>
-    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {voordelenApp.map((v, i) => (
-        <div class="card" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">✓</div>
-          <h3 class="mt-5 text-lg font-bold">{v.t}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{v.d}</p>
-        </div>
-      ))}
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-      <p>
-        Of je nu zoekt naar een <a href="/kilometerregistratie-app" class="font-semibold text-merk underline-offset-2 hover:underline">kilometerregistratie-app</a>,
-        een gratis startpunt via de <a href="/" class="font-semibold text-merk underline-offset-2 hover:underline">homepage</a>
-        of je app meteen wilt installeren via de <a href="/download" class="font-semibold text-merk underline-offset-2 hover:underline">downloadpagina</a> —
-        je krijgt automatische registratie zonder de lasten van een fysiek kastje.
-      </p>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Veelgestelde vragen</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rittenregistratie kastje — veelgestelde vragen</h2>
-      </div>
-      <div class="mx-auto mt-12 max-w-3xl space-y-4">
-        {faq.map((f, i) => (
-          <details class="card group" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-              {f.v}
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-            </summary>
-            <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-          </details>
-        ))}
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-      </div>
-    </div>
-  </section>
+  <Verder links={verwant(Astro.url.pathname)} />
 
   <CtaBand />
 </Layout>

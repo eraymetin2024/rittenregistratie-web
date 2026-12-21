@@ -1,249 +1,217 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Faq from '../components/Faq.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { vragenVan, faqSchema } from '../data/vragen';
 
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: `${SITE.naam} Premium`,
-  description:
-    'Automatische rittenregistratie met GPS- en Bluetooth-detectie, ' +
-    'Belastingdienst-proof kilometeradministratie, PDF/Excel-export, ' +
-    'cloud-back-up en onbeperkt voertuigen.',
-  brand: { '@type': 'Brand', name: SITE.naam },
-  offers: {
-    '@type': 'Offer',
-    price: '29.99',
-    priceCurrency: 'EUR',
-    availability: 'https://schema.org/InStock',
-    url: `${SITE.domein}/prijzen`,
-    priceSpecification: {
-      '@type': 'UnitPriceSpecification',
-      price: '29.99',
-      priceCurrency: 'EUR',
-      billingDuration: 'P1Y',
-    },
-  },
-};
-
-const gratisFeatures = [
-  'Volledige handmatige rittenregistratie',
-  'Belastingdienst-proof: alle 8 verplichte velden',
-  'Zakelijk, privé én woon-werkverkeer als categorie',
-  'Swipe-classificatie zakelijk/privé',
-  'PDF- en Excel-export voor je administratie',
-  'Eén voertuig',
+// Wat er in welke versie zit. Dezelfde indeling als in de app.
+const rijen: [string, string | boolean, string | boolean][] = [
+  ['Zelf ritten invoeren', 'Onbeperkt', 'Onbeperkt'],
+  ['Automatisch vastgelegde ritten', '10 per maand', 'Onbeperkt'],
+  ['Zakelijk, woon-werk en privé', true, true],
+  ['Controle of je administratie compleet is', true, true],
+  ['Excel-export', true, true],
+  ['PDF-rapport', false, true],
+  ['Maandrapport per mail, ook naar je boekhouder', false, true],
+  ['Bijtelling- en vergoedingsoverzicht', false, true],
+  ['Voertuigen', '1', 'Meerdere'],
+  ['Back-up en synchronisatie met een account', false, true],
 ];
 
-const premiumFeatures = [
-  'Alles uit Gratis, plus:',
-  'Automatische rit-detectie (GPS + auto-Bluetooth)',
-  'Optionele iBeacon-koppeling voor extra nauwkeurigheid',
-  'Cloud-back-up (EU/AVG) — nooit meer ritten kwijt',
-  'Onbeperkt voertuigen',
-  'Werktijden instellen voor slimme classificatie',
-  'Prioriteit bij support',
+const prijsVragen = vragenVan('kosten', 'factuur', 'zakelijk', 'opzeggen', 'geld-terug', 'premium-weg', 'gratis');
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Rittenregistratie Premium',
+    description:
+      'Onbeperkt automatisch ritten vastleggen, PDF-rapport, maandrapport per mail, meerdere voertuigen en back-up.',
+    brand: { '@type': 'Brand', name: SITE.naam },
+    offers: [
+      {
+        '@type': 'Offer',
+        name: 'Premium per jaar',
+        price: '39.99',
+        priceCurrency: 'EUR',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE.domein}/prijzen/`,
+      },
+      {
+        '@type': 'Offer',
+        name: 'Premium per maand',
+        price: '4.99',
+        priceCurrency: 'EUR',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE.domein}/prijzen/`,
+      },
+    ],
+  },
+  faqSchema(prijsVragen),
 ];
 ---
 
 <Layout
-  title="Prijzen"
-  description="Begin gratis met je rittenregistratie en voldoe aan de Belastingdienst. Upgrade naar Premium voor €29,99/jaar: automatische km-detectie, cloud-back-up en onbeperkt voertuigen."
+  title="Prijzen rittenregistratie app: gratis of Premium"
+  description={`Wat kost de rittenregistratie app? Gratis met Excel-export, of Premium voor ${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar. Met uitleg over de factuur.`}
   jsonld={jsonld}
 >
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <span class="eyebrow" data-reveal>Prijzen</span>
-      <h1
-        data-reveal
-        class="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl"
-      >
-        Begin gratis. Upgrade wanneer je
-        <span class="gradient-text">automatisering</span> wilt.
+  <section class="aurora">
+    <div class="container-x py-16 lg:py-20">
+      <p class="eyebrow">Prijzen</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Gratis beginnen. Premium als de app je werk mag overnemen.
       </h1>
-      <p data-reveal class="mt-5 max-w-xl text-lg text-zacht">
-        De gratis versie dekt je volledige wettelijke rittenregistratie-plicht —
-        Belastingdienst-proof, met PDF- en Excel-export. Premium voegt
-        automatische kilometerregistratie, cloud-back-up en onbeperkt voertuigen
-        toe vanaf {PRIJZEN.jaar} per jaar.
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+        Met de gratis versie houd je een volledige rittenregistratie bij en exporteer je naar Excel.
+        Premium legt al je ritten vanzelf vast en stuurt het rapport elke maand naar je boekhouder.
       </p>
     </div>
   </section>
 
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Vergelijk</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Kies wat bij jou past
-      </h2>
-      <p class="mt-4 text-zacht">
-        Geen verborgen kosten. Stop of upgrade wanneer je wilt.
-      </p>
-    </div>
-
-    <div class="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-2">
-      <!-- Gratis -->
-      <div class="card flex flex-col p-8" data-reveal>
-        <h3 class="text-xl font-bold">Gratis</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Voldoe aan de Belastingdienst — voor altijd gratis.
-        </p>
-        <div class="mt-6 flex items-baseline gap-1">
-          <span class="text-4xl font-extrabold">€0</span>
-          <span class="text-zacht">/altijd</span>
-        </div>
-        <a href={SITE.playUrl} class="btn-ghost mt-6">Gratis beginnen</a>
-        <ul class="mt-8 space-y-3 text-sm">
-          {
-            gratisFeatures.map((f) => (
-              <li class="flex items-start gap-3">
-                <svg
-                  class="mt-0.5 h-5 w-5 flex-none text-groen"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M4 10l4 4 8-8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                <span>{f}</span>
-              </li>
-            ))
-          }
+  <section class="container-x py-16">
+    <div class="grid max-w-4xl gap-5 sm:grid-cols-2">
+      <div class="flex flex-col rounded-2xl border border-slate-200 p-8">
+        <h2 class="text-xl font-bold">Gratis</h2>
+        <p class="mt-4"><span class="text-4xl font-extrabold">€ 0</span></p>
+        <p class="mt-1 text-sm text-zacht">Zonder einddatum, zonder betaalgegevens</p>
+        <a href={SITE.playUrl} class="btn-ghost mt-6" target="_blank" rel="noopener">Download in Google Play</a>
+        <ul class="mt-7 space-y-2.5 text-[15px] text-slate-700">
+          <li>✓ Onbeperkt zelf ritten invoeren</li>
+          <li>✓ Tien automatisch vastgelegde ritten per maand</li>
+          <li>✓ Excel-export per maand of per jaar</li>
+          <li>✓ Eén voertuig</li>
+          <li>✓ Controle of je administratie compleet is</li>
         </ul>
       </div>
 
-      <!-- Premium -->
-      <div
-        class="card relative flex flex-col p-8 ring-2 ring-merk/20"
-        data-reveal
-        style="--reveal-delay:120ms"
-      >
-        <span
-          class="absolute -top-3 left-8 rounded-full bg-merk px-3 py-1 text-xs font-semibold text-white"
-        >
-          Populair
-        </span>
-        <h3 class="text-xl font-bold">Premium</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Volledige automatisering, cloud-back-up en onbeperkt voertuigen.
-        </p>
-        <div class="mt-6 flex items-baseline gap-1">
+      <div class="flex flex-col rounded-2xl border-2 border-merk p-8">
+        <h2 class="text-xl font-bold">Premium</h2>
+        <p class="mt-4">
           <span class="text-4xl font-extrabold">{PRIJZEN.jaar}</span>
-          <span class="text-zacht">/jaar</span>
-        </div>
-        <p class="mt-1 text-sm text-zacht">
-          of {PRIJZEN.maand} per maand — jaarlijks is voordeliger
+          <span class="text-zacht"> per jaar</span>
         </p>
-        <a href={SITE.playUrl} class="btn-primary mt-6">Premium proberen</a>
-        <ul class="mt-8 space-y-3 text-sm">
-          {
-            premiumFeatures.map((f, i) => (
-              <li class="flex items-start gap-3">
-                <svg
-                  class="mt-0.5 h-5 w-5 flex-none text-merk"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    d="M4 10l4 4 8-8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                <span class={i === 0 ? 'font-semibold' : ''}>{f}</span>
-              </li>
-            ))
-          }
+        <p class="mt-1 text-sm text-zacht">
+          Dat is {PRIJZEN.jaarPerMaand} per maand. Liever per maand betalen: {PRIJZEN.maand}.
+        </p>
+        <a href={SITE.playUrl} class="btn-primary mt-6" target="_blank" rel="noopener">Download en kies Premium in de app</a>
+        <ul class="mt-7 space-y-2.5 text-[15px] text-slate-700">
+          <li class="font-semibold">Alles uit Gratis, en:</li>
+          <li>✓ Onbeperkt automatisch vastleggen</li>
+          <li>✓ PDF-rapport</li>
+          <li>✓ Maandrapport per mail, ook naar je boekhouder</li>
+          <li>✓ Bijtelling- en vergoedingsoverzicht</li>
+          <li>✓ Meerdere voertuigen</li>
+          <li>✓ Back-up en synchronisatie met een account</li>
+        </ul>
+      </div>
+    </div>
+    <p class="mt-6 max-w-3xl text-sm leading-relaxed text-zacht">
+      Dit zijn de prijzen in Google Play voor Nederland, inclusief btw. In andere landen toont Google Play de prijs
+      in je eigen valuta. De prijs staat altijd in de app voordat je koopt. Zijn de tien gratis automatische ritten
+      van een maand op, dan legt de app nieuwe ritten nog wel vast, maar blijven ze vergrendeld tot je Premium neemt. Een abonnement loopt door tot je het
+      opzegt; opzeggen kan op elk moment in Google Play.
+    </p>
+  </section>
+
+  <!-- Vergelijking -->
+  <section class="bg-mist py-16">
+    <div class="container-x">
+      <h2 class="text-3xl font-extrabold">Gratis en Premium naast elkaar</h2>
+      <div class="mt-8 max-w-3xl overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full text-left text-[15px]">
+          <thead>
+            <tr class="border-b border-slate-200">
+              <th class="px-5 py-4 font-bold"></th>
+              <th class="px-5 py-4 font-bold">Gratis</th>
+              <th class="px-5 py-4 font-bold text-merk">Premium</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rijen.map(([wat, gratis, premium]) => (
+              <tr class="border-b border-slate-100 last:border-0">
+                <td class="px-5 py-3.5 font-semibold text-slate-700">{wat}</td>
+                {[gratis, premium].map((w) => (
+                  <td class="px-5 py-3.5 text-slate-700">
+                    {w === true ? <span class="font-bold text-groen">✓</span> : w === false ? <span class="text-slate-400">Niet</span> : w}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-6 max-w-2xl text-[16px] leading-relaxed text-slate-700">
+        <strong>Welke past bij jou?</strong> Rijd je een paar zakelijke ritten per week, dan kom je met gratis een
+        heel eind. Rijd je dagelijks, heb je meer dan één auto, of wil je dat je boekhouder het rapport vanzelf
+        krijgt, dan verdient Premium zich terug in de tijd die je niet meer aan je administratie kwijt bent.
+      </p>
+    </div>
+  </section>
+
+  <!-- Factuur -->
+  <section id="factuur" class="container-x py-16">
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <p class="eyebrow">Factuur en btw</p>
+        <h2 class="mt-3 text-3xl font-extrabold">Je factuur komt van Google</h2>
+        <p class="mt-4 text-[17px] leading-relaxed text-slate-700">
+          Je sluit het abonnement af in Google Play. Google rekent af, brengt de btw in rekening en draagt die af.
+          Daarom kunnen wij zelf geen factuur maken. Dat hoeft ook niet: bij Google staat alles wat je boekhouder
+          nodig heeft.
+        </p>
+        <ol class="mt-6 space-y-4 text-[16px] leading-relaxed text-slate-700">
+          <li class="flex gap-4"><span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-merk font-bold text-white">1</span><span><strong>Bevestiging per mail.</strong> Direct na je aankoop stuurt Google een bevestiging met je bestelgegevens naar het adres van je Google-account.</span></li>
+          <li class="flex gap-4"><span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-merk font-bold text-white">2</span><span><strong>Btw-factuur downloaden.</strong> Ga naar payments.google.com en log in met het account waarmee je kocht. Klik op de transactie en kies onderaan de optie om de belastingfactuur te downloaden.</span></li>
+          <li class="flex gap-4"><span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-merk font-bold text-white">3</span><span><strong>Bedrijfsgegevens invullen.</strong> Google vraagt soms om je adres of btw-nummer. Vul hier je bedrijfsnaam en btw-nummer in, dan staan die op de factuur.</span></li>
+        </ol>
+        <p class="mt-6 text-[15px] leading-relaxed text-zacht">
+          De factuur van een maand is volgens Google in de eerste dagen van de volgende maand op te vragen, en het
+          aanmaken kan tot 24 uur duren. Kom je er niet uit, <a class="font-semibold text-merk underline underline-offset-2" href="/support/">mail ons</a>
+          dan je bestelnummer (begint met GPA), dan zoeken we het samen uit.
+        </p>
+      </div>
+      <div class="self-start rounded-2xl border border-slate-200 bg-mist p-7">
+        <h3 class="text-lg font-extrabold">Opzeggen en terugbetalen</h3>
+        <ul class="mt-4 space-y-3 text-[15px] leading-relaxed text-slate-700">
+          <li><strong>Opzeggen</strong> doe je in Google Play: profielfoto, Betalingen en abonnementen, Abonnementen. Je houdt Premium tot het einde van de betaalde periode.</li>
+          <li><strong>De app verwijderen</strong> zegt het abonnement niet op.</li>
+          <li><strong>Terugbetaling</strong> vraag je binnen 48 uur aan bij Google Play. Daarna kun je ons mailen.</li>
+          <li><strong>Je ritten</strong> blijven van jou, ook als je stopt met Premium. Exporteren naar Excel kan altijd.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Gratis vs Premium uitleg -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">In het kort</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Wat zit er in Gratis vs Premium?
-      </h2>
-      <p class="mt-4 text-zacht">
-        Gratis is genoeg om aan de wet te voldoen. Premium bespaart je tijd door
-        alles te automatiseren.
-      </p>
-    </div>
-
-    <div class="mx-auto mt-12 grid max-w-3xl gap-6 sm:grid-cols-2">
-      <div class="card p-8" data-reveal>
-        <h3 class="text-lg font-bold">Gratis is voor jou als…</h3>
-        <p class="mt-4 text-zacht">
-          …je een sluitende, Belastingdienst-proof kilometeradministratie wilt
-          bijhouden en het niet erg vindt om ritten zelf in te voeren. Je legt
-          alle 8 verplichte velden vast, classificeert ritten als zakelijk,
-          privé of woon-werkverkeer met een swipe, en exporteert wanneer je wilt
-          naar PDF of Excel voor je boekhouder of de aangifte.
-        </p>
+  <!-- Beacon -->
+  <section class="container-x pb-16">
+    <div class="max-w-4xl rounded-2xl border border-slate-200 p-8">
+      <div class="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div>
+          <h2 class="text-2xl font-extrabold">Beacon voor in de auto</h2>
+          <p class="mt-3 text-[16px] leading-relaxed text-slate-700">
+            Een klein Bluetooth-baken waarmee je telefoon je auto herkent. Handig als je auto zelf geen Bluetooth
+            heeft. De beacon koop je los en hoort niet bij een abonnement.
+          </p>
+        </div>
+        <div class="text-left sm:text-right">
+          <p class="text-2xl font-extrabold">{PRIJZEN.beacon}</p>
+          <p class="text-sm text-zacht">eenmalig</p>
+          <p class:list={['mt-2 inline-block rounded-lg px-3 py-1.5 text-sm font-bold', BEACON_OP_VOORRAAD ? 'bg-groen/10 text-groen' : 'bg-oranje/10 text-oranje']}>
+            {BEACON_OP_VOORRAAD ? 'Op voorraad' : 'Tijdelijk uitverkocht'}
+          </p>
+        </div>
       </div>
-      <div
-        class="card p-8 ring-2 ring-merk/20"
-        data-reveal
-        style="--reveal-delay:120ms"
-      >
-        <h3 class="text-lg font-bold">Premium is voor jou als…</h3>
-        <p class="mt-4 text-zacht">
-          …je geen rit meer wilt missen en geen tijd wilt verspillen aan
-          handmatig invoeren. Ritten worden automatisch gedetecteerd via GPS en
-          auto-Bluetooth (Android), je back-up staat veilig in de EU-cloud, en je
-          beheert onbeperkt voertuigen. Ideaal om de 500 km privé-grens en
-          bijtelling moeiteloos te onderbouwen.
-        </p>
-      </div>
+      <p class="mt-4"><a href="/beacon/" class="font-bold text-merk underline underline-offset-4">Meer over de beacon</a></p>
     </div>
   </section>
 
-  <!-- iBeacon blok -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-4xl" data-reveal>
-      <div class="card overflow-hidden p-8 sm:p-10">
-        <div class="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-          <div>
-            <span class="eyebrow">Optioneel</span>
-            <h2 class="mt-4 text-2xl font-extrabold sm:text-3xl">
-              iBeacon voor automatische detectie zonder gedoe
-            </h2>
-            <p class="mt-4 text-zacht">
-              Wil je gegarandeerde, batterijvriendelijke rit-detectie — ook op
-              iPhone? Met een kleine iBeacon in je auto weet de app precies
-              wanneer je instapt en uitstapt. Geen Bluetooth-koppeling met je
-              auto nodig, geen handmatig starten.
-            </p>
-            <ul class="mt-6 space-y-2 text-sm text-zacht">
-              <li>• Eenmalige aanschaf, geen abonnement op de hardware</li>
-              <li>• Werkt op iOS én Android</li>
-              <li>• Plug-and-play: plaatsen, koppelen, klaar</li>
-            </ul>
-          </div>
-          <div class="rounded-2xl bg-mist p-6 text-center">
-            <p class="text-sm text-zacht">iBeacon</p>
-            <p class="mt-2 text-4xl font-extrabold gradient-text">
-              {PRIJZEN.beacon}
-            </p>
-            <p class="mt-2 text-sm text-zacht">eenmalig</p>
-            <p
-              class="mt-4 rounded-xl bg-groen/10 px-3 py-2 text-sm font-semibold text-groen"
-            >
-              Gratis bij een jaarabonnement
-            </p>
-          </div>
-        </div>
+  <section class="bg-mist py-16">
+    <div class="container-x">
+      <h2 class="text-3xl font-extrabold">Vragen over betalen</h2>
+      <div class="mt-8 max-w-3xl">
+        <Faq vragen={prijsVragen} />
       </div>
     </div>
   </section>

@@ -1,0 +1,497 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import { SITE } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+import { verwant } from '../data/paginas';
+
+const BRON = {
+  verklaring: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-en-vervoer/content/verklaring-geen-privegebruik-auto-aanvragen-wijzigen-intrekken',
+  aanvragen: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-van-de-werkgever/content/hoe-vraag-ik-een-verklaring-geen-privegebruik-auto-aan',
+  km500: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/personeel-en-loon/content/verklaring-geen-privegebruik-auto-500-privekilometers',
+  bestel: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/privegebruik_auto/uitsluitend_zakelijk_gebruik_bestelauto/uitsluitend_zakelijk_gebruik_bestelauto',
+  bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+};
+
+const vragen: Vraag[] = [
+  {
+    id: 'wat',
+    groep: 'belasting',
+    v: 'Wat is een Verklaring geen privégebruik auto?',
+    a:
+      'Een verklaring van de Belastingdienst waarmee je als werknemer aangeeft dat je met je auto van de zaak ' +
+      'niet meer dan 500 kilometer per kalenderjaar privé rijdt. Je werkgever hoeft dan geen bijtelling bij je ' +
+      'loon te tellen. Jij moet wel kunnen bewijzen dat je onder die grens blijft, meestal met een ' +
+      'rittenregistratie.',
+  },
+  {
+    id: 'aanvragen',
+    groep: 'belasting',
+    v: 'Hoe vraag ik de verklaring aan?',
+    a:
+      'Zelf, via Mijn Belastingdienst, met het formulier “Verklaring aanvragen, wijzigen of intrekken”. ' +
+      'Je werkgever kan het niet voor je doen. Online krijg je binnen ongeveer twee weken antwoord; op papier ' +
+      'kan het tot acht weken duren.',
+  },
+  {
+    id: 'geldig',
+    groep: 'belasting',
+    v: 'Hoe lang is de verklaring geldig?',
+    a:
+      'Voor onbepaalde tijd, zolang je situatie niet verandert. Je hoeft hem dus niet elk jaar opnieuw aan te ' +
+      'vragen. Krijg je een andere auto, dan geef je het nieuwe kenteken door; de verklaring blijft geldig.',
+  },
+  {
+    id: 'intrekken',
+    groep: 'belasting',
+    v: 'Wanneer moet ik de verklaring intrekken?',
+    a:
+      'Direct zodra je weet dat je in dit kalenderjaar meer dan 500 kilometer privé gaat rijden, of als je geen ' +
+      'auto van de zaak meer hebt. Je trekt hem in met hetzelfde formulier en meldt het meteen aan je werkgever.',
+  },
+  {
+    id: 'woonwerk',
+    groep: 'belasting',
+    v: 'Tellen ritten tussen huis en werk mee als privé?',
+    a:
+      'Nee. Voor de bijtelling telt woon-werkverkeer als zakelijk. Alleen ritten met een privékarakter tellen ' +
+      'mee voor de 500 kilometer, zoals boodschappen, familiebezoek, vakantie en omrijden voor iets persoonlijks.',
+  },
+  {
+    id: 'bewijs',
+    groep: 'belasting',
+    v: 'Is een rittenregistratie verplicht bij de verklaring?',
+    a:
+      'Je moet kunnen bewijzen dat je niet meer dan 500 kilometer privé reed. De wet schrijft de vorm van dat ' +
+      'bewijs niet voor, maar een sluitende rittenregistratie is de gebruikelijke en veiligste manier. ' +
+      'Zonder bewijs gaat de Belastingdienst ervan uit dat je de auto ook privé gebruikt.',
+  },
+  {
+    id: 'zzp',
+    groep: 'belasting',
+    v: 'Ik ben zzp’er. Moet ik de verklaring ook aanvragen?',
+    a:
+      'Nee. De verklaring is er voor werknemers en loopt via de loonheffingen. Als ondernemer voor de ' +
+      'inkomstenbelasting laat je in je aangifte zien dat je niet meer dan 500 kilometer privé reed, en bewaar ' +
+      'je de rittenregistratie waarmee je dat kunt aantonen.',
+  },
+  {
+    id: 'bestelauto',
+    groep: 'belasting',
+    v: 'Geldt dit ook voor een bestelauto?',
+    a:
+      'Voor een bestelauto bestaat een aparte verklaring: de Verklaring uitsluitend zakelijk gebruik bestelauto. ' +
+      'Daarmee verklaar je dat je de bestelauto helemaal niet privé gebruikt. Je hoeft dan geen ' +
+      'rittenregistratie bij te houden, maar je mag ook geen enkele privékilometer rijden.',
+  },
+  {
+    id: 'te-laat',
+    groep: 'belasting',
+    v: 'Wat gebeurt er als ik over de 500 kilometer ga en niets doe?',
+    a:
+      'Dan had je werkgever de bijtelling over het hele jaar moeten toepassen. De Belastingdienst kan de te ' +
+      'weinig betaalde loonheffingen bij jou naheffen, en je kunt daarbovenop een boete krijgen.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Verklaring geen privégebruik auto: aanvragen, wijzigen, intrekken en bewijzen',
+    description:
+      'Alles over de Verklaring geen privégebruik auto: voor wie, hoe je hem aanvraagt, de grens van 500 kilometer, de rittenregistratie als bewijs en wat er gebeurt als het misgaat.',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/verklaring-geen-privegebruik-auto/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Rittenregistratie en de Belastingdienst', item: SITE.domein + '/rittenregistratie-belastingdienst/' },
+      { '@type': 'ListItem', position: 3, name: 'Verklaring geen privégebruik auto', item: SITE.domein + '/verklaring-geen-privegebruik-auto/' },
+    ],
+  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['wat-is', 'Wat is de verklaring?'],
+  ['voor-wie', 'Voor wie is hij bedoeld?'],
+  ['500', 'De grens van 500 kilometer'],
+  ['aanvragen', 'Aanvragen in vier stappen'],
+  ['bewijs', 'Het bewijs: je rittenregistratie'],
+  ['wijzigen', 'Wijzigen en intrekken'],
+  ['mis', 'Als het misgaat'],
+  ['bestelauto', 'De bestelauto'],
+  ['zzp', 'Zzp’er of dga'],
+  ['fouten', 'Vijf fouten die vaak voorkomen'],
+  ['vragen', 'Veelgestelde vragen'],
+];
+---
+
+<Layout
+  volledigeTitel="Verklaring geen privégebruik auto aanvragen en bewijzen"
+  description="Verklaring geen privégebruik auto aanvragen, wijzigen of intrekken? Lees voor wie hij is, hoe de grens van 500 km werkt en welk bewijs je nodig hebt."
+  ogType="article"
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <a href="/rittenregistratie-belastingdienst/" class="hover:text-merk">Rittenregistratie en de Belastingdienst</a> ›
+        <span class="text-slate-700">Verklaring geen privégebruik auto</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Verklaring geen privégebruik auto: aanvragen, wijzigen, intrekken en bewijzen
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Rijd je in een auto van de zaak en bijna nooit privé? Dan hoef je geen bijtelling te betalen. Daarvoor heb
+        je twee dingen nodig: de verklaring van de Belastingdienst en het bewijs dat je onder de 500 kilometer
+        blijft. Deze pagina legt beide uit, stap voor stap.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>De verklaring is voor <strong>werknemers</strong> met een auto van de zaak die per kalenderjaar niet meer dan <strong>500 kilometer privé</strong> rijden.</li>
+          <li>Je vraagt hem <strong>zelf</strong> aan via Mijn Belastingdienst. Je werkgever kan dat niet voor je doen.</li>
+          <li>Woon-werkverkeer telt als <strong>zakelijk</strong>.</li>
+          <li>Jij moet het kunnen <strong>bewijzen</strong>, in de praktijk met een sluitende rittenregistratie.</li>
+          <li>Ga je over de grens, dan trek je de verklaring <strong>direct</strong> in. Anders volgt een naheffing en mogelijk een boete.</li>
+        </ul>
+      </div>
+
+      <h2 id="wat-is">Wat is de Verklaring geen privégebruik auto?</h2>
+      <p>
+        Wie een auto van de zaak ook privé mag gebruiken, betaalt daar belasting over. Dat heet bijtelling: een
+        percentage van de cataloguswaarde van de auto wordt bij je loon opgeteld, en over dat hogere loon betaal je
+        loonbelasting. In 2026 is dat 22% van de cataloguswaarde, of 18% voor een auto zonder CO2-uitstoot,
+        waarvoor aanvullende voorwaarden gelden. De actuele percentages staan bij de
+        <a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst</a>.
+      </p>
+      <p>
+        Een rekenvoorbeeld. Bij een auto met een cataloguswaarde van € 40.000 en 22% bijtelling komt er € 8.800
+        per jaar bij je loon. Bij een belastingtarief van ongeveer 37% kost dat je netto rond de € 3.250 per jaar,
+        zo’n € 270 per maand. Dat betaal je ook als je de auto alleen gebruikt om naar klanten te rijden, tenzij
+        je kunt laten zien dat je er bijna niet privé mee rijdt.
+      </p>
+      <p>
+        Daarvoor is de Verklaring geen privégebruik auto. Met die verklaring zeg je tegen de Belastingdienst: ik
+        rijd met deze auto niet meer dan 500 kilometer per kalenderjaar privé. Je geeft een kopie aan je werkgever,
+        en die telt vanaf dat moment geen bijtelling meer bij je loon. De verantwoordelijkheid verschuift daarmee
+        van je werkgever naar jou. Klopt het achteraf niet, dan komt de Belastingdienst bij jou.
+      </p>
+
+      <h2 id="voor-wie">Voor wie is de verklaring bedoeld?</h2>
+      <p>
+        Voor werknemers aan wie de werkgever een auto ter beschikking stelt. Dat kan een leaseauto zijn of een auto
+        die eigendom is van het bedrijf. Het maakt niet uit of het een personenauto of een bestelauto is, al is er
+        voor de bestelauto ook een andere route (zie <a href="#bestelauto">verderop</a>).
+      </p>
+      <p>De verklaring heeft zin als je:</p>
+      <ul>
+        <li>de auto vrijwel alleen gebruikt voor je werk en voor de rit van huis naar je werk;</li>
+        <li>privé een eigen auto, fiets of het openbaar vervoer gebruikt;</li>
+        <li>bereid bent om elke rit vast te leggen, het hele jaar door.</li>
+      </ul>
+      <p>
+        Dat laatste is waar het in de praktijk op vastloopt. De verklaring aanvragen kost tien minuten. Twaalf
+        maanden lang elke rit opschrijven is het echte werk.
+      </p>
+
+      <h2 id="500">De grens van 500 kilometer</h2>
+      <p>
+        De grens is 500 privékilometers per kalenderjaar, dus van 1 januari tot en met 31 december. Hoe de
+        Belastingdienst dat ziet, lees je op de pagina over
+        <a href={BRON.km500} target="_blank" rel="noopener">500 privékilometers op kalenderjaarbasis</a>.
+        Drie dingen zijn belangrijk om te weten.
+      </p>
+      <h3>Woon-werkverkeer telt niet mee</h3>
+      <p>
+        De rit tussen je huis en je werk geldt voor de bijtelling als zakelijk. Dat is voor veel mensen een
+        opluchting, want het zijn vaak de meeste kilometers. Let op: voor de btw werkt het precies andersom, daar
+        telt woon-werkverkeer als privé. Voor een werknemer speelt dat niet, voor een ondernemer wel.
+      </p>
+      <h3>Omrijden telt wel mee</h3>
+      <p>
+        Haal je op weg naar een klant je kind van school, dan is het stuk dat je daarvoor omrijdt privé. Een
+        gemengde rit splits je: het zakelijke deel en de privékilometers die je extra reed. Daarom vraagt de
+        Belastingdienst bij een afwijkende route om die route te noteren.
+      </p>
+      <h3>Een deel van het jaar: de grens gaat naar rato</h3>
+      <p>
+        Heb je de auto maar een deel van het jaar, dan geldt de grens naar evenredigheid. Zes maanden een auto van
+        de zaak betekent 250 privékilometers.
+      </p>
+      <table>
+        <thead><tr><th>Rit</th><th>Zakelijk of privé?</th></tr></thead>
+        <tbody>
+          <tr><td>Van huis naar je vaste werkplek</td><td>Zakelijk (woon-werk)</td></tr>
+          <tr><td>Naar een klant of leverancier</td><td>Zakelijk</td></tr>
+          <tr><td>Naar een cursus voor je werk</td><td>Zakelijk</td></tr>
+          <tr><td>Boodschappen op de terugweg, 3 km om</td><td>3 km privé</td></tr>
+          <tr><td>Naar de sportclub of op familiebezoek</td><td>Privé</td></tr>
+          <tr><td>Op vakantie</td><td>Privé</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Vijfhonderd kilometer klinkt als veel, maar het is minder dan tien kilometer per week. Eén weekend weg en
+        je bent er een derde van kwijt. Wie de verklaring heeft, houdt de teller dus het hele jaar in de gaten.
+      </p>
+
+      <h2 id="aanvragen">De verklaring aanvragen in vier stappen</h2>
+      <ol>
+        <li>
+          <strong>Log in op Mijn Belastingdienst</strong> met je DigiD en open het formulier “Verklaring aanvragen,
+          wijzigen of intrekken”. De Belastingdienst legt het uit op
+          <a href={BRON.aanvragen} target="_blank" rel="noopener">Hoe vraag ik een Verklaring geen privégebruik auto aan?</a>
+        </li>
+        <li>
+          <strong>Vul het kenteken in</strong> en de datum vanaf wanneer de verklaring moet gelden.
+        </li>
+        <li>
+          <strong>Wacht op de verklaring.</strong> Online hoor je het meestal binnen twee weken, op papier kan het
+          tot acht weken duren.
+        </li>
+        <li>
+          <strong>Geef een kopie aan je werkgever.</strong> Pas dan stopt de bijtelling op je loonstrook. Je
+          werkgever bewaart de kopie bij de loonadministratie.
+        </li>
+      </ol>
+      <p>
+        Je vraagt de verklaring zelf aan. Je werkgever of leasemaatschappij kan dat niet voor je doen. De verklaring
+        geldt voor onbepaalde tijd, zolang je situatie gelijk blijft. Je hoeft hem dus niet elk jaar te vernieuwen.
+      </p>
+      <p>
+        Begin op hetzelfde moment met je rittenregistratie, het liefst op de dag dat de verklaring ingaat. Wie pas
+        in maart begint met opschrijven, kan januari en februari niet meer bewijzen.
+      </p>
+
+      <h2 id="bewijs">Het bewijs: je rittenregistratie</h2>
+      <p>
+        Met de verklaring neem je de bewijslast op je. Vraagt de Belastingdienst ernaar, dan moet jij laten zien dat
+        je onder de 500 kilometer bleef. Dat mag met elk bewijs, maar in de praktijk is er één vorm die zonder
+        discussie werkt: een sluitende rittenregistratie.
+      </p>
+      <h3>Wat erin moet staan</h3>
+      <p>Bij de auto:</p>
+      <ul>
+        <li>merk en type;</li>
+        <li>het kenteken;</li>
+        <li>de periode waarin je de auto tot je beschikking had.</li>
+      </ul>
+      <p>Per rit:</p>
+      <ul>
+        <li>de datum;</li>
+        <li>de begin- en eindstand van de kilometerteller;</li>
+        <li>het adres van vertrek en het adres van aankomst;</li>
+        <li>de route, als je niet de gebruikelijke weg nam;</li>
+        <li>of de rit zakelijk of privé was;</li>
+        <li>bij een gemengde rit: het aantal privékilometers dat je omreed.</li>
+      </ul>
+      <h3>Wat “sluitend” betekent</h3>
+      <p>
+        Sluitend wil zeggen dat er geen kilometers ontbreken. De eindstand van de ene rit is de beginstand van de
+        volgende, van de eerste dag tot de laatste. Staat je teller op 31 december op 48.200 en tellen je ritten op
+        tot 47.650, dan mist er 550 kilometer. De Belastingdienst mag aannemen dat die privé waren, en dan ben je
+        in één klap over de grens.
+      </p>
+      <p>
+        Een controleur vergelijkt je registratie ook met andere gegevens: facturen van de garage met een
+        kilometerstand, tankbonnen, afspraken in je agenda, bekeuringen. Een rit naar een klant op een dag dat je
+        auto volgens de garage in onderhoud was, valt op.
+      </p>
+      <h3>Boekje, Excel of app</h3>
+      <p>
+        De vorm is vrij. Een schrift mag, een
+        <a href="/rittenregistratie-excel/">rittenregistratie in Excel</a> mag, een app mag. Het verschil zit in
+        hoe lang je het volhoudt. In een boekje en in Excel schrijf je elke rit zelf op en reken je zelf na of de
+        standen aansluiten. Een <a href="/automatische-rittenregistratie/">app die ritten automatisch vastlegt</a>
+        doet dat tijdens het rijden: datum, adressen en afstand staan er al, jij kiest alleen nog zakelijk,
+        woon-werk of privé.
+      </p>
+      <p>
+        In Rittenregistratie.app zie je daarnaast het hele jaar door hoeveel privékilometers je hebt gereden en
+        hoeveel er nog over zijn, en de app wijst aan waar een gat tussen twee kilometerstanden zit. Zo ontdek je
+        een ontbrekende rit in de week zelf, en niet bij de jaarafsluiting. Meer over de eisen staat op
+        <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
+      <h3>Hoe lang bewaren?</h3>
+      <p>
+        Bewaar je rittenregistratie zeven jaar, samen met de stukken die erbij horen. De Belastingdienst kan nog
+        jaren later om het bewijs vragen.
+      </p>
+
+      <h2 id="wijzigen">Wijzigen en intrekken</h2>
+      <p>
+        Alles loopt via hetzelfde formulier in Mijn Belastingdienst, dat de Belastingdienst beschrijft op de pagina
+        <a href={BRON.verklaring} target="_blank" rel="noopener">Verklaring geen privégebruik auto</a>.
+      </p>
+      <h3>Een andere auto</h3>
+      <p>
+        Krijg je een nieuwe leaseauto, dan vraag je geen nieuwe verklaring aan. Je geeft het nieuwe kenteken door
+        en de verklaring blijft geldig. Begin voor de nieuwe auto een nieuwe rittenregistratie, met de beginstand
+        van de dag dat je hem kreeg.
+      </p>
+      <h3>Intrekken</h3>
+      <p>Je trekt de verklaring in als:</p>
+      <ul>
+        <li>je verwacht dat je dit jaar meer dan 500 kilometer privé gaat rijden;</li>
+        <li>je geen auto van de zaak meer hebt, bijvoorbeeld omdat je van baan wisselt;</li>
+        <li>je de registratie niet meer wilt of kunt bijhouden.</li>
+      </ul>
+      <p>
+        Doe dat direct, en dus niet pas op het moment dat je de 500 kilometer bent gepasseerd. Meld het ook
+        meteen aan je werkgever, zodat de bijtelling weer op je loonstrook komt. Hoe eerder je het meldt, hoe
+        kleiner de correctie achteraf.
+      </p>
+
+      <h2 id="mis">Als het misgaat</h2>
+      <p>
+        Bijtelling geldt altijd voor het hele kalenderjaar. Rijd je in november je 501e privékilometer, dan had de
+        bijtelling vanaf januari moeten lopen. Heb je de verklaring op tijd ingetrokken, dan corrigeert je
+        werkgever dat via je loon. Heb je niets gemeld en ontdekt de Belastingdienst het zelf, dan gebeurt er het
+        volgende:
+      </p>
+      <ul>
+        <li>je krijgt een <strong>naheffingsaanslag</strong> voor de loonheffingen die te weinig zijn betaald. Die komt in principe bij jou en niet bij je werkgever;</li>
+        <li>daar kan een <strong>boete</strong> bovenop komen.</li>
+      </ul>
+      <p>
+        Hetzelfde geldt als je wél onder de 500 kilometer bleef maar het niet kunt bewijzen. Zonder bewijs gaat de
+        Belastingdienst ervan uit dat je de auto privé gebruikte. Een rittenregistratie die je achteraf uit je
+        geheugen opbouwt, houdt bij een controle zelden stand.
+      </p>
+
+      <h2 id="bestelauto">De bestelauto: een andere verklaring</h2>
+      <p>
+        Voor een bestelauto zijn er meer mogelijkheden. De belangrijkste is de
+        <a href={BRON.bestel} target="_blank" rel="noopener">Verklaring uitsluitend zakelijk gebruik bestelauto</a>.
+        Het verschil met de gewone verklaring is groot:
+      </p>
+      <table>
+        <thead><tr><th></th><th>Verklaring geen privégebruik auto</th><th>Verklaring uitsluitend zakelijk gebruik bestelauto</th></tr></thead>
+        <tbody>
+          <tr><td class="font-semibold text-ink">Voor</td><td>Personenauto en bestelauto</td><td>Alleen bestelauto</td></tr>
+          <tr><td class="font-semibold text-ink">Privé toegestaan</td><td>Tot 500 km per jaar</td><td>Geen enkele kilometer</td></tr>
+          <tr><td class="font-semibold text-ink">Rittenregistratie</td><td>Nodig als bewijs</td><td>Niet nodig</td></tr>
+          <tr><td class="font-semibold text-ink">Controle</td><td>Op je registratie</td><td>Onder meer met camerabeelden</td></tr>
+        </tbody>
+      </table>
+      <p>
+        De bestelautoverklaring scheelt je de administratie, maar is strenger. Eén rit naar de bouwmarkt voor
+        jezelf is al privégebruik. De Belastingdienst controleert met camerabeelden waar en wanneer een bestelauto
+        reed, en kan je vragen om te laten zien dat een rit op een ongewone plek of tijd zakelijk was. Kun je dat
+        niet, dan gaat de Belastingdienst ervan uit dat je meer dan 500 kilometer privé reed. Verandert het
+        gebruik, dan moet je dat melden; doe je dat niet, dan kun je een boete krijgen.
+      </p>
+      <p>
+        Veel ondernemers met een bestelbus houden daarom toch een rittenregistratie bij, ook al is die niet
+        verplicht. Als de vraag komt wat de bus op zaterdagochtend bij een tuincentrum deed, heb je het antwoord.
+      </p>
+
+      <h2 id="zzp">Zzp’er of dga: hoe zit het dan?</h2>
+      <p>
+        De Verklaring geen privégebruik auto is er voor werknemers. Ben je <strong>dga</strong> en sta je bij je
+        eigen bv op de loonlijst, dan ben je voor de loonheffingen werknemer en vraag je de verklaring gewoon aan.
+      </p>
+      <p>
+        Ben je <strong>zzp’er</strong> of heb je een eenmanszaak, dan val je onder de inkomstenbelasting en vraag je
+        geen verklaring aan. Staat de auto op de zaak, dan tel je in je aangifte een bedrag voor privégebruik bij je
+        winst, tenzij je met een rittenregistratie kunt aantonen dat je niet meer dan 500 kilometer privé reed.
+        De regel is dezelfde, alleen is er geen formulier vooraf: het bewijs moet er zijn op het moment dat de
+        Belastingdienst ernaar vraagt.
+      </p>
+      <p>
+        Rijd je als ondernemer juist in je privéauto, dan werkt het andersom. Dan trek je een vast bedrag per
+        zakelijke kilometer af van je winst: in 2026 is dat € 0,25. Ook daarvoor heb je een overzicht van je
+        zakelijke ritten nodig. Lees verder bij <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a> of reken
+        het uit met de <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>.
+      </p>
+
+      <h2 id="fouten">Vijf fouten die vaak voorkomen</h2>
+      <ol>
+        <li>
+          <strong>Te laat beginnen.</strong> De verklaring gaat in op 1 januari, de eerste rit staat op 14 februari
+          in het boekje. Zes weken zonder bewijs.
+        </li>
+        <li>
+          <strong>Ritten bij elkaar vegen.</strong> “Week 12: diverse klanten, 430 km” is geen rittenregistratie.
+          Elke rit staat er apart in, met datum en adressen.
+        </li>
+        <li>
+          <strong>De kilometerstand vergeten.</strong> Alleen afstanden noteren is niet genoeg. Het zijn de
+          tellerstanden die laten zien dat er niets ontbreekt.
+        </li>
+        <li>
+          <strong>Het omrijden niet noteren.</strong> De boodschappen op de terugweg zijn een paar kilometer, maar
+          vijftig keer per jaar is dat al een flink deel van je 500.
+        </li>
+        <li>
+          <strong>De verklaring laten doorlopen.</strong> Een nieuwe baan, een verhuizing verder van je werk, een
+          tweede auto die de deur uit gaat: je situatie verandert, de verklaring blijft staan. Kijk elk jaar in
+          januari of hij nog klopt.
+        </li>
+      </ol>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf} en heeft geen band met de Belastingdienst. De regels en bedragen kunnen veranderen;
+          de officiële tekst staat altijd op belastingdienst.nl. Voor vragen over je eigen situatie bel je de
+          BelastingTelefoon (0800 0543) of vraag je je boekhouder.
+        </p>
+      </div>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="not-prose mt-6">
+        <Faq vragen={vragen} />
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.verklaring} target="_blank" rel="noopener">Belastingdienst: Verklaring geen privégebruik auto aanvragen, wijzigen of intrekken</a></li>
+        <li><a href={BRON.aanvragen} target="_blank" rel="noopener">Belastingdienst: Hoe vraag ik een Verklaring geen privégebruik auto aan?</a></li>
+        <li><a href={BRON.km500} target="_blank" rel="noopener">Belastingdienst: Wanneer rijd ik niet meer dan 500 privékilometers op kalenderjaarbasis?</a></li>
+        <li><a href={BRON.bestel} target="_blank" rel="noopener">Belastingdienst: Uitsluitend zakelijk gebruik bestelauto</a></li>
+        <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Laat de app je ritten bijhouden</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Ritten worden vanzelf vastgelegd en je ziet het hele jaar hoeveel privékilometers je nog hebt.
+        </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
+      </div>
+    </aside>
+  </div>
+
+  <Verder links={verwant('/verklaring-geen-privegebruik-auto/')} />
+  <CtaBand />
+</Layout>

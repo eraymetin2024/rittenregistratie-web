@@ -6,24 +6,33 @@ import '../styles/global.css';
 
 export interface Props {
   title?: string;
+  /** Volledige <title>, zonder dat de sitenaam erachter wordt gezet. */
+  volledigeTitel?: string;
+  /** Type voor Open Graph: 'website' of 'article'. */
+  ogType?: string;
   description?: string;
   image?: string;
   noindex?: boolean;
   jsonld?: object | object[];
 }
 
+/** Zet de sitenaam erachter zolang de titel daarmee onder de 60 tekens blijft. */
+const metNaam = (t: string) => (`${t} | ${SITE.naam}`.length <= 60 ? `${t} | ${SITE.naam}` : t);
+
 const {
   title,
+  volledigeTitel: eigenTitel,
+  ogType = 'website',
   description = SITE.beschrijving,
   image = '/og.png',
   noindex = false,
   jsonld,
 } = Astro.props;
 
-const volledigeTitel = title
-  ? `${title} · ${SITE.naam}`
-  : `${SITE.naam} — ${SITE.slogan}`;
-const canonical = new URL(Astro.url.pathname, SITE.domein).href;
+const volledigeTitel =
+  eigenTitel ?? metNaam(title ?? SITE.slogan);
+const pad = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
+const canonical = new URL(pad, SITE.domein).href;
 const ogImage = new URL(image, SITE.domein).href;
 
 const jsonldArray = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
@@ -38,7 +47,7 @@ const jsonldArray = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#2F6BFF" />
+    <meta name="theme-color" content="#0B1020" />
     <meta name="generator" content={Astro.generator} />
     <!-- Markeer dat JS beschikbaar is (zo blijft content zichtbaar zonder JS). -->
     <script is:inline>
@@ -46,7 +55,7 @@ const jsonldArray = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
     </script>
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.naam} />
     <meta property="og:title" content={volledigeTitel} />
     <meta property="og:description" content={description} />
@@ -68,7 +77,9 @@ const jsonldArray = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
       rel="stylesheet"
     />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     {

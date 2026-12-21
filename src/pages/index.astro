@@ -3,49 +3,74 @@ import Layout from '../layouts/Layout.astro';
 import Phone from '../components/Phone.astro';
 import CtaBand from '../components/CtaBand.astro';
 import StoreBadges from '../components/StoreBadges.astro';
-import { SITE, PRIJZEN, TOPICS } from '../consts';
+import Faq from '../components/Faq.astro';
+import { SITE, PRIJZEN, TOPICS, RELEASE, BEACON_OP_VOORRAAD } from '../consts';
+import { vragenVan, faqSchema } from '../data/vragen';
 
-const features = [
-  { icon: 'gps', titel: 'Automatische rit-detectie', tekst: 'Zet de app aan en vergeet hem. Ritten worden op de achtergrond herkend en vastgelegd — batterijvriendelijk.' },
-  { icon: 'shield', titel: 'Belastingdienst-proof', tekst: 'Alle verplichte velden, sluitende kilometers, woon-werkverkeer en de 500 km privé-grens. Altijd in orde.' },
-  { icon: 'swipe', titel: 'Slim classificeren', tekst: 'Veeg een rit naar zakelijk of privé. De app leert je adressen en stelt automatisch de juiste categorie voor.' },
-  { icon: 'doc', titel: 'PDF & Excel export', tekst: 'Exporteer een professioneel rapport per maand of jaar. Klaar voor je boekhouder of de Belastingdienst.' },
-  { icon: 'clock', titel: 'Werktijden instellen', tekst: 'Laat de detectie alleen tijdens werkuren lopen. Buiten dat venster slaapt de app — handig én zuinig.' },
-  { icon: 'cloud', titel: 'Veilige cloud-back-up', tekst: 'Je gegevens staan versleuteld in Nederland (EU). Sync tussen apparaten en raak nooit een rit kwijt.' },
+const functies = [
+  { icon: 'gps', titel: 'Ritten worden vanzelf vastgelegd', tekst: 'Je telefoon herkent dat je rijdt en legt de rit vast: datum, tijden, adressen en afstand. De app hoeft niet open te staan.', href: '/automatische-rittenregistratie/' },
+  { icon: 'swipe', titel: 'Zakelijk, woon-werk of privé', tekst: 'Na de rit kies je met één tik de soort. De app onthoudt je vaste adressen en stelt de volgende keer zelf de juiste soort voor.', href: '/kilometers-bijhouden/' },
+  { icon: 'shield', titel: 'Controle op gaten', tekst: 'De app kijkt of je kilometerstanden op elkaar aansluiten en wijst aan waar een rit ontbreekt, vóórdat je boekhouder het ziet.', href: '/rittenregistratie-belastingdienst/' },
+  { icon: 'car', titel: 'Meerdere auto’s', tekst: 'Vul het kenteken in en de app haalt merk, type en APK-datum op bij de RDW. Wisselen doe je in de kop van je rittenlijst.', href: '/functies/' },
+  { icon: 'doc', titel: 'Excel en PDF', tekst: 'Excel is gratis, per maand of per jaar. Het PDF-rapport en het maandrapport per mail naar jou of je boekhouder zitten in Premium.', href: '/rittenregistratie-excel/' },
+  { icon: 'meter', titel: 'Bijtelling in beeld', tekst: 'Zie hoeveel privékilometers je dit jaar reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer.', href: '/verklaring-geen-privegebruik-auto/' },
 ];
 
-const showcase = [
-  { img: '/screenshots/02_overzicht_dashboard.png', titel: 'Helder dashboard', tekst: 'Zakelijke, woon-werk en privékilometers in één oogopslag — met de meter voor de 500 km privé-grens.' },
-  { img: '/screenshots/01_overzicht.png', titel: 'Al je ritten op een rij', tekst: 'Elke rit met datum, echte adressen en kilometerstanden. Netjes geordend en doorzoekbaar.' },
-  { img: '/screenshots/05_achtergrond_setup.png', titel: 'Werkt op de achtergrond', tekst: 'Een heldere wizard zet de toestemmingen goed, zodat ritten ook worden herkend als de app dicht is.' },
-  { img: '/screenshots/06_werktijden.png', titel: 'Alleen tijdens werktijden', tekst: 'Stel je werkdagen en -uren in. Buiten dat venster slaapt de detectie — privé blijft privé, en het spaart accu.' },
-  { img: '/screenshots/03_rapporten.png', titel: 'Exporteer in één tik', tekst: 'PDF of Excel, per maand of per jaar — direct klaar voor je boekhouder of de aangifte.' },
-  { img: '/screenshots/04_instellingen.png', titel: 'Alles overzichtelijk', tekst: 'Voertuigen, cloud-back-up, thema en de Belastingdienst-instellingen — rustig en duidelijk geregeld.' },
+const schermen = [
+  { img: '/screenshots/v14_lijst.webp', titel: 'Al je ritten op een rij', tekst: 'Elke rit met datum, adressen met postcode en kilometerstanden. Bovenaan kies je de auto.' },
+  { img: '/screenshots/v14_overzicht.webp', titel: 'Overzicht van het jaar', tekst: 'Zakelijk, woon-werk en privé naast elkaar, met je vergoeding en de stand voor de bijtelling.' },
+  { img: '/screenshots/v14_rapporten.webp', titel: 'Rapport in één tik', tekst: 'Excel of PDF, per maand of per jaar, klaar om door te sturen.' },
+  { img: '/screenshots/v14_instellingen.webp', titel: 'Rustig ingesteld', tekst: 'Voertuigen, werktijden, back-up en de controle of de detectie op jouw toestel echt werkt.' },
 ];
 
 const stappen = [
-  { n: '1', t: 'Installeren & instellen', d: 'Voeg je auto toe en zet automatische detectie aan. Eénmalig, in een minuut.' },
-  { n: '2', t: 'Gewoon rijden', d: 'De app herkent je ritten op de achtergrond — met route, adressen en kilometers.' },
-  { n: '3', t: 'Bevestigen & exporteren', d: 'Eén tik om zakelijk/privé te bevestigen. Exporteer wanneer je wilt naar PDF of Excel.' },
+  { n: '1', t: 'Installeer de app en voeg je auto toe', d: 'Kenteken invullen is genoeg. Zet daarna de automatische detectie aan; de app loopt de toestemmingen met je door.' },
+  { n: '2', t: 'Rijd zoals altijd', d: 'De rit verschijnt vanzelf in je lijst. Koppel je de Bluetooth van je auto, dan start hij al bij het instappen.' },
+  { n: '3', t: 'Bevestig en exporteer', d: 'Eén tik voor zakelijk, woon-werk of privé. Aan het eind van de maand of het jaar exporteer je naar Excel of PDF.' },
 ];
 
-// Eerlijke vergelijking met de (veelal buitenlandse) concurrentie.
-const vergelijk: [string, true | string, string][] = [
-  ['Gegevens opgeslagen in Nederland (EU)', true, 'Vaak buitenland'],
-  ['Gebouwd op de Nederlandse Belastingdienst-eisen', true, 'Niet altijd'],
-  ['500 km privé-grens (bijtelling) bewaakt', true, 'Zelden'],
-  ['Gratis starten — geen creditcard nodig', true, 'Beperkt'],
-  ['Je gegevens worden nooit verkocht', true, 'Onduidelijk'],
-  ['Nederlandse support', true, 'Vaak Engelstalig'],
-  ['Prijs per jaar', '€29,99', 'Vaak duurder'],
+// Boekje, Excel of app: wat je zelf moet doen.
+const vergelijk: [string, string, string, string][] = [
+  ['Rit vastleggen', 'Na elke rit opschrijven', 'Na elke rit intypen', 'Gaat vanzelf'],
+  ['Adres en postcode', 'Zelf opzoeken', 'Zelf opzoeken', 'Wordt ingevuld'],
+  ['Kilometerstanden sluitend', 'Zelf narekenen', 'Zelf formules maken', 'Wordt gecontroleerd'],
+  ['Privékilometers tellen', 'Met de hand', 'Met een formule', 'Altijd in beeld'],
+  ['Overzicht voor de boekhouder', 'Overtypen of scannen', 'Bestand mailen', 'Excel, PDF of maandrapport'],
+  ['Kwijtraken', 'Boekje weg is alles weg', 'Hangt af van je back-up', 'Back-up met een account'],
 ];
+
+const thuisVragen = vragenVan('android-iphone', 'kosten', 'gratis', 'factuur', 'eisen', 'tweede-auto', 'wachtwoord', 'gegevens');
 
 const jsonld = [
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein, email: SITE.email,
-    address: { '@type': 'PostalAddress', streetAddress: 'Sloestraat 15', postalCode: '4456 AN', addressLocality: 'Lewedorp', addressCountry: 'NL' } },
-  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: SITE.naam, operatingSystem: 'Android, iOS',
-    applicationCategory: 'BusinessApplication', description: SITE.beschrijving,
-    offers: { '@type': 'Offer', price: '29.99', priceCurrency: 'EUR' } },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE.bedrijf,
+    url: SITE.domein,
+    logo: SITE.domein + '/icon-512.png',
+    email: SITE.email,
+    address: { '@type': 'PostalAddress', streetAddress: 'Sloestraat 15', postalCode: '4456 AN', addressLocality: 'Lewedorp', addressCountry: 'NL' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.naam,
+    url: SITE.domein,
+    inLanguage: 'nl-NL',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Rittenregistratie',
+    operatingSystem: 'Android',
+    applicationCategory: 'BusinessApplication',
+    softwareVersion: RELEASE.versie,
+    description: SITE.beschrijving,
+    downloadUrl: SITE.playUrl,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+  },
+  faqSchema(thuisVragen),
 ];
 
 const icons: Record<string, string> = {
@@ -53,239 +78,307 @@ const icons: Record<string, string> = {
   shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   swipe: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round"/></svg>',
-  clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  cloud: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A3.5 3.5 0 0 1 17 18z"/></svg>',
+  car: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16V11l2-5h12l2 5v5M4 16h16M4 16v2M20 16v2M7 13h.01M17 13h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  meter: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17a8 8 0 1 1 16 0" stroke-linecap="round"/><path d="M12 17l4-6" stroke-linecap="round"/></svg>',
 };
-const icon = (k: string) => icons[k] ?? '';
 ---
 
 <Layout
-  description="Automatische rittenregistratie die voldoet aan de eisen van de Belastingdienst. Batterijvriendelijk, met PDF/Excel-export en slim classificeren. Gratis beginnen."
+  volledigeTitel="Rittenregistratie app: automatisch je kilometers bijhouden"
+  description="Rittenregistratie app voor Android die je ritten vanzelf vastlegt, met de gegevens die de Belastingdienst vraagt. Gratis te gebruiken, met Excel-export."
   jsonld={jsonld}
 >
-  <!-- HERO (full-screen, emotioneel, Nederlands) -->
-  <section class="relative flex min-h-[calc(100svh-6.25rem)] items-center overflow-hidden bg-[#0A0F1E] text-white">
-    <!-- Thematische achtergrond: zachte GPS-route-lijnen -->
-    <svg class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 800" fill="none" aria-hidden="true">
-      <path d="M-50 620 C 250 480, 380 700, 640 520 S 1050 360, 1280 470" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M-50 300 C 200 200, 420 360, 700 240 S 1080 120, 1280 220" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-    <!-- Subtiele, koele vignette + warme NL-gloed onderaan -->
-    <div class="pointer-events-none absolute inset-0" style="background:radial-gradient(60% 55% at 50% 0%, rgba(47,107,255,0.10), transparent 70%), radial-gradient(50% 45% at 80% 100%, rgba(255,138,61,0.10), transparent 70%);"></div>
-
-    <!-- Flankerende telefoons met echte schermen (alleen op grote schermen) -->
-    <div class="pointer-events-none absolute left-4 top-1/2 hidden w-[235px] -translate-y-1/2 rotate-[-8deg] xl:block 2xl:left-16" data-reveal style="--reveal-delay:200ms">
-      <div class="relative">
-        <div class="absolute -inset-8 rounded-[3rem] bg-merk/30 blur-3xl"></div>
-        <Phone src="/screenshots/02_overzicht_dashboard.png" alt="Dashboard met zakelijke en privékilometers" class="relative ring-1 ring-white/15" />
+  <!-- HERO: één boodschap, één knop, één beeld -->
+  <section class="border-b border-slate-200 bg-mist">
+    <div class="container-x grid items-center gap-10 py-14 sm:grid-cols-[1fr_auto] lg:gap-20 lg:py-20">
+      <div class="max-w-xl">
+        <a
+          href="#nieuw"
+          class="inline-flex items-center gap-2.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-merk hover:text-merk"
+        >
+          <span class="h-2 w-2 rounded-full bg-oranje"></span>
+          Nieuw: versie {RELEASE.versie} {RELEASE.live ? 'staat in Google Play' : 'komt eraan'}
+        </a>
+        <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+          Je rittenregistratie houdt zichzelf bij
+        </h1>
+        <p class="mt-5 text-lg leading-relaxed text-slate-700">
+          De app legt elke rit vast terwijl je rijdt. Jij kiest alleen nog zakelijk, woon-werk of privé.
+        </p>
+        <div class="mt-8">
+          <StoreBadges />
+        </div>
+        <p class="mt-5 text-[15px] text-zacht">Gratis te gebruiken, zonder account of betaalgegevens.</p>
       </div>
-    </div>
-    <div class="pointer-events-none absolute right-4 top-1/2 hidden w-[235px] -translate-y-1/2 rotate-[8deg] xl:block 2xl:right-16" data-reveal style="--reveal-delay:280ms">
-      <div class="relative">
-        <div class="absolute -inset-8 rounded-[3rem] bg-violet/30 blur-3xl"></div>
-        <Phone src="/screenshots/03_rapporten.png" alt="Rapporten: PDF en Excel export" class="relative" />
+      <div class="mx-auto w-[220px] lg:w-[250px]">
+        <Phone src="/screenshots/v14_ritten.webp" alt="Rittenlijst in de Rittenregistratie app met datum, adressen en kilometerstanden" eager />
       </div>
-    </div>
-
-    <div class="container-x relative z-10 w-full py-16 text-center">
-      <h1 data-reveal style="--reveal-delay:80ms" class="mx-auto max-w-4xl text-[2.8rem] font-extrabold leading-[1.03] tracking-tight sm:text-7xl">
-        Jouw ritten.<br />Jouw land.<br /><span class="text-merk-light">Jouw data.</span>
-      </h1>
-
-      <p data-reveal style="--reveal-delay:160ms" class="mx-auto mt-7 max-w-xl text-lg text-slate-300 sm:text-xl">
-        Automatische rittenregistratie van Nederlandse makelij. Eerlijke prijs,
-        en je gegevens blijven veilig in Nederland — niet bij een buitenlandse gigant.
-      </p>
-
-      <div data-reveal style="--reveal-delay:240ms" class="mt-10 flex flex-col items-center gap-4">
-        <StoreBadges center dark />
-        <a href="/hoe-het-werkt" class="text-sm font-semibold text-slate-300 underline-offset-4 transition hover:text-white hover:underline">Of bekijk eerst hoe het werkt →</a>
-      </div>
-
-      <div data-reveal style="--reveal-delay:320ms" class="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-semibold text-slate-300">
-        <span class="flex items-center gap-2"><span class="text-oranje">●</span> Data blijft in Nederland</span>
-        <span class="flex items-center gap-2"><span class="text-merk-light">●</span> Eerlijke prijs &amp; kwaliteit</span>
-        <span class="flex items-center gap-2"><span class="text-groen">●</span> Voldoet aan de Belastingdienst-eisen</span>
-      </div>
-    </div>
-
-    <!-- scroll-hint -->
-    <div class="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-white/40">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-floaty"><path d="M12 5v14M6 13l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
   </section>
 
-  <!-- SHOWCASE: echte screenshots -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Zo ziet het eruit</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Helder, snel en gemaakt voor de praktijk</h2>
-      <p class="mt-4 text-zacht">Echte schermen uit de app — geen marketingplaatjes.</p>
-    </div>
-    <div class="mt-16 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-      {showcase.map((s, i) => (
-        <div class="flex flex-col items-center text-center" data-reveal style={`--reveal-delay:${(i % 3) * 90}ms`}>
-          <Phone src={s.img} alt={s.titel} class="w-full max-w-[230px]" />
-          <h3 class="mt-7 text-lg font-bold">{s.titel}</h3>
-          <p class="mt-2 max-w-xs text-[15px] leading-relaxed text-zacht">{s.tekst}</p>
+  <!-- NIEUW: de aankondiging van de laatste versie, met de drie vragen die we het vaakst krijgen -->
+  <section id="nieuw" class="container-x scroll-mt-24 py-16">
+    <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <p class="eyebrow">Nieuw</p>
+        <h2 class="mt-3 text-3xl font-extrabold">Versie {RELEASE.versie} {RELEASE.live ? 'is er' : 'komt eraan'}</h2>
+        <p class="mt-3 text-zacht">
+          {RELEASE.live
+            ? 'Sinds ' + RELEASE.maand + ' in Google Play. Je krijgt de update vanzelf.'
+            : 'Ingediend bij Google Play. Na goedkeuring krijg je de update vanzelf.'}
+        </p>
+        <ul class="mt-6 grid gap-x-8 gap-y-3 text-[16px] text-slate-700 sm:grid-cols-2">
+          {RELEASE.punten.map((p) => (
+            <li class="flex gap-2.5"><span class="mt-[10px] h-1.5 w-1.5 flex-none rounded-full bg-merk"></span><span>{p}</span></li>
+          ))}
+        </ul>
+        <p class="mt-7"><a href="/updates/" class="font-bold text-merk underline underline-offset-4">Alles over deze versie</a></p>
+      </div>
+
+      <dl class="divide-y divide-slate-200 self-start rounded-2xl border border-slate-200 text-[15px] leading-relaxed">
+        <div class="p-5">
+          <dt class="font-bold text-ink">Is er een iPhone-versie?</dt>
+          <dd class="mt-1 text-zacht">
+            Nog niet. We brengen hem uit zodra ritten daar net zo betrouwbaar vanzelf worden vastgelegd.
+            <a href="/download/#iphone" class="font-semibold text-merk underline underline-offset-2">Lees waarom</a>
+          </dd>
         </div>
+        {!BEACON_OP_VOORRAAD && (
+          <div class="p-5">
+            <dt class="font-bold text-ink">Kan ik een beacon bestellen?</dt>
+            <dd class="mt-1 text-zacht">
+              Op dit moment niet, hij is uitverkocht. Zodra er voorraad is, staat hij weer op de
+              <a href="/beacon/" class="font-semibold text-merk underline underline-offset-2">beaconpagina</a>.
+            </dd>
+          </div>
+        )}
+        <div class="p-5">
+          <dt class="font-bold text-ink">Waar vind ik mijn factuur?</dt>
+          <dd class="mt-1 text-zacht">
+            De btw-factuur van je abonnement download je bij Google.
+            <a href="/faq/#factuur" class="font-semibold text-merk underline underline-offset-2">Zo werkt het</a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- FUNCTIES -->
+  <section id="functies" class="border-t border-slate-200 bg-white"><div class="container-x py-20">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">Wat de app doet</p>
+      <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Minder werk, en een administratie die klopt</h2>
+      <p class="mt-4 text-lg text-zacht">
+        Een rittenregistratie gaat zelden mis op de regels. Het gaat mis op de rit van dinsdag die je
+        vrijdag nog moest opschrijven. Daarom neemt de app het vastleggen over.
+      </p>
+    </div>
+    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {functies.map((f) => (
+        <a href={f.href} class="group rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-merk" data-reveal>
+          <div class="grid h-11 w-11 place-items-center rounded-xl bg-merk/10 text-merk">
+            <Fragment set:html={icons[f.icon]} />
+          </div>
+          <h3 class="mt-5 text-lg font-bold group-hover:text-merk">{f.titel}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{f.tekst}</p>
+        </a>
       ))}
     </div>
+    <p class="mt-8"><a href="/functies/" class="font-bold text-merk underline underline-offset-4">Alle functies bekijken</a></p>
+    </div>
   </section>
 
-  <!-- FEATURES -->
-  <section id="functies" class="bg-mist/60 py-24">
+  <!-- SCHERMEN -->
+  <section class="bg-mist py-20">
     <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Functies</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Alles wat je nodig hebt — en niets te veel</h2>
-        <p class="mt-4 text-zacht">Gemaakt voor ZZP'ers die hun tijd liever aan hun werk besteden dan aan administratie.</p>
+      <div class="max-w-2xl" data-reveal>
+        <p class="eyebrow">Zo ziet het eruit</p>
+        <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Echte schermen uit de app</h2>
       </div>
-      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {features.map((f, i) => (
-          <div class="card group transition hover:-translate-y-1 hover:shadow-glow" data-reveal style={`--reveal-delay:${(i % 3) * 70}ms`}>
-            <div class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-white">
-              <Fragment set:html={icon(f.icon)} />
-            </div>
-            <h3 class="mt-5 text-lg font-bold">{f.titel}</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-zacht">{f.tekst}</p>
-          </div>
+      <div class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {schermen.map((s) => (
+          <figure data-reveal>
+            <Phone src={s.img} alt={`${s.titel} in de Rittenregistratie app`} class="mx-auto w-full max-w-[220px]" />
+            <figcaption class="mt-6">
+              <h3 class="text-lg font-bold">{s.titel}</h3>
+              <p class="mt-2 text-[15px] leading-relaxed text-zacht">{s.tekst}</p>
+            </figcaption>
+          </figure>
         ))}
       </div>
     </div>
   </section>
 
   <!-- HOE HET WERKT -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">In 3 stappen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Zo simpel werkt het</h2>
+  <section class="container-x py-20">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">In drie stappen</p>
+      <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Zo begin je</h2>
     </div>
-    <div class="mt-16 grid gap-6 md:grid-cols-3">
-      {stappen.map((s, i) => (
-        <div class="card relative" data-reveal style={`--reveal-delay:${i * 90}ms`}>
-          <span class="absolute -top-5 left-7 grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white shadow-glow">{s.n}</span>
-          <h3 class="mt-6 text-lg font-bold">{s.t}</h3>
+    <ol class="mt-10 grid gap-5 md:grid-cols-3">
+      {stappen.map((s) => (
+        <li class="rounded-2xl border border-slate-200 p-6" data-reveal>
+          <span class="text-sm font-extrabold text-merk">Stap {s.n}</span>
+          <h3 class="mt-2 text-lg font-bold">{s.t}</h3>
           <p class="mt-2 text-[15px] leading-relaxed text-zacht">{s.d}</p>
-        </div>
+        </li>
       ))}
-    </div>
+    </ol>
+    <p class="mt-8"><a href="/hoe-het-werkt/" class="font-bold text-merk underline underline-offset-4">Uitgebreide uitleg, stap voor stap</a></p>
   </section>
 
-  <!-- WAAROM WIJ — eerlijke vergelijking -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Waarom Rittenregistratie.app</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Nederlands, eerlijk en privacy-first</h2>
-      <p class="mt-4 text-zacht">De meeste rittenapps komen uit het buitenland. Wij zijn gemaakt voor de Nederlandse ondernemer — en je gegevens blijven hier.</p>
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl overflow-hidden rounded-3xl border border-slate-100 shadow-soft" data-reveal>
-      <div class="grid grid-cols-[1.5fr_0.9fr_0.9fr] items-center border-b border-slate-100 bg-mist/70 text-[13px] font-extrabold sm:text-sm">
-        <div class="p-4"></div>
-        <div class="p-4 text-center text-merk">Rittenregistratie.app</div>
-        <div class="p-4 text-center text-zacht">Buitenlandse apps</div>
-      </div>
-      {vergelijk.map(([label, ons, hun], i) => (
-        <div class:list={['grid grid-cols-[1.5fr_0.9fr_0.9fr] items-center text-[14px]', i % 2 ? 'bg-white' : 'bg-slate-50/50']}>
-          <div class="p-4 font-semibold text-slate-700">{label}</div>
-          <div class="p-4 text-center">
-            {ons === true ? (
-              <span class="inline-grid h-6 w-6 place-items-center rounded-full bg-groen/10 text-sm font-bold text-groen">✓</span>
-            ) : (
-              <span class="font-extrabold text-merk">{ons}</span>
-            )}
-          </div>
-          <div class="p-4 text-center text-[13px] text-zacht">{hun}</div>
-        </div>
-      ))}
-    </div>
-    <p class="mx-auto mt-4 max-w-3xl text-center text-xs text-zacht">Vergelijking op hoofdlijnen; functies en prijzen van andere apps kunnen variëren.</p>
-  </section>
-
-  <!-- COMPLIANCE met echte screenshot -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x grid items-center gap-14 lg:grid-cols-2">
-      <div data-reveal>
-        <span class="eyebrow">100% sluitend</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Voldoet aan de eisen van de Belastingdienst</h2>
-        <p class="mt-4 text-zacht">Een rittenadministratie moet sluitend en compleet zijn. De app bewaakt dat automatisch — zodat je met een gerust hart je <strong>verklaring geen privégebruik</strong> kunt onderbouwen.</p>
-        <ul class="mt-6 space-y-3">
-          {[
-            'Alle 8 verplichte ritgegevens (datum, standen, adressen, doel)',
-            'Woon-werkverkeer als aparte categorie',
-            'Bewaking van de 500 km privé-grens (bijtelling)',
-            'Sluitend-controle: geen gaten tussen kilometerstanden',
-            '7 jaar bewaren — veilig in de cloud (EU)',
-          ].map((p) => (
-            <li class="flex items-start gap-3"><span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span><span class="text-[15px] text-slate-700">{p}</span></li>
-          ))}
+  <!-- KENNIS: lange tekst voor wie wil weten hoe het zit -->
+  <section class="border-y border-slate-200 bg-white py-20">
+    <div class="container-x grid gap-12 lg:grid-cols-[1.6fr_1fr]">
+      <article class="prose-x max-w-none">
+        <p class="eyebrow">Goed om te weten</p>
+        <h2 class="!mt-3">Wat is een rittenregistratie, en wanneer heb je er een nodig?</h2>
+        <p>
+          Een rittenregistratie is een overzicht van alle ritten die je met een auto maakt, zakelijk én
+          privé. Je hebt hem in twee situaties nodig. Rijd je in een auto van de zaak en wil je geen
+          bijtelling betalen, dan moet je kunnen aantonen dat je per jaar niet meer dan 500 kilometer privé
+          rijdt. En rijd je als ondernemer zakelijk met je eigen auto, dan onderbouw je met je
+          kilometeradministratie het bedrag dat je van je winst aftrekt:
+          in 2026 is dat <a href="/kilometervergoeding/">€ 0,25 per kilometer</a>.
+        </p>
+        <h3>Welke gegevens moeten erin staan?</h3>
+        <p>De Belastingdienst vraagt per rit:</p>
+        <ul>
+          <li>de datum;</li>
+          <li>de begin- en eindstand van de kilometerteller;</li>
+          <li>het vertrekadres en het aankomstadres;</li>
+          <li>de route, als je niet de gebruikelijke weg nam;</li>
+          <li>of de rit zakelijk of privé was, en bij een gemengde rit het aantal privékilometers dat je omreed.</li>
         </ul>
-      </div>
-      <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-        <Phone src="/screenshots/06_werktijden.png" alt="Werktijden instellen voor de automatische detectie" class="w-full max-w-[260px]" />
-      </div>
-    </div>
-  </section>
-
-  <!-- BEACON -->
-  <section class="bg-ink py-24 text-white">
-    <div class="container-x grid items-center gap-12 lg:grid-cols-[1fr_0.8fr]">
-      <div data-reveal>
-        <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-bold text-merk-light">Optioneel</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Nog betrouwbaarder met de iBeacon</h2>
-        <p class="mt-4 max-w-lg text-slate-300">Een klein baken in je auto zorgt dat ritten gegarandeerd starten — ook op de iPhone, óók als de app gesloten is. Geen gedoe, jaren batterij.</p>
-        <a href="/beacon" class="btn-primary mt-8">Meer over de beacon →</a>
-      </div>
-      <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-        <div class="animate-floaty grid h-44 w-44 place-items-center rounded-[2.2rem] bg-gradient-to-br from-merk to-violet shadow-glow">
-          <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="2.5"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16" stroke-linecap="round"/></svg>
+        <p>
+          Daarnaast horen merk, type en kenteken van de auto erbij, en de periode waarin je de auto
+          gebruikte. De registratie moet sluitend zijn: de eindstand van de ene rit is de beginstand van de
+          volgende. Een gat van veertig kilometer zonder rit is precies waar een controle op vastloopt.
+          Op de pagina over <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>
+          staat het uitgebreid.
+        </p>
+        <h3>Boekje, Excel of een rittenregistratie app?</h3>
+        <p>
+          Alle drie mogen. De Belastingdienst schrijft geen vorm voor, alleen de inhoud. Het verschil zit
+          in het werk. In een boekje of in <a href="/rittenregistratie-excel/">Excel</a> schrijf je elke
+          rit zelf op, zoek je zelf het adres erbij en reken je zelf na of de standen kloppen. Dat gaat
+          goed zolang je het elke dag doet. Een <a href="/kilometerregistratie-app/">kilometerregistratie app</a>
+          legt de rit vast op het moment dat je rijdt, vult adres en afstand in en waarschuwt als er een
+          rit lijkt te ontbreken. Een <a href="/rittenregistratie-kastje/">kastje in de auto</a> doet dat
+          ook, maar kost meestal aanschaf en een abonnement en zit vast aan één auto.
+        </p>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr><th></th><th>Boekje</th><th>Excel</th><th>Deze app</th></tr>
+            </thead>
+            <tbody>
+              {vergelijk.map(([wat, boek, excel, app]) => (
+                <tr><td class="font-semibold text-ink">{wat}</td><td>{boek}</td><td>{excel}</td><td class="font-semibold text-ink">{app}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </div>
+        <h3>Auto van de zaak: de grens van 500 kilometer</h3>
+        <p>
+          Als werknemer met een auto van de zaak vraag je bij de Belastingdienst een
+          <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> aan. Je werkgever
+          hoeft dan geen bijtelling bij je loon te tellen. De keerzijde: jij moet het bewijs kunnen laten
+          zien, en dat bewijs is je rittenregistratie. Ondernemers voor de inkomstenbelasting vragen geen
+          verklaring aan; zij laten met hun rittenregistratie in de aangifte zien dat ze onder de 500
+          kilometer bleven. De app telt je privékilometers gedurende het jaar op, zodat je in oktober
+          niet voor een verrassing staat.
+        </p>
+        <h3>Zakelijk rijden met je eigen auto</h3>
+        <p>
+          Rijd je als zzp’er met je privéauto naar klanten, dan trek je een vast bedrag per zakelijke
+          kilometer af van je winst. Brandstof, verzekering en onderhoud zitten in dat bedrag; die mag je
+          niet nog eens apart aftrekken. Hoeveel het voor jou is, reken je uit met de
+          <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>. Let op een
+          verschil dat vaak misgaat: voor de inkomstenbelasting telt woon-werkverkeer als zakelijk, voor de
+          btw juist als privé. De app houdt woon-werk daarom als aparte soort rit bij.
+        </p>
+        <h3>Wat de app niet is</h3>
+        <p>
+          Rittenregistratie.app is een onafhankelijke app van {SITE.bedrijf}. Wij zijn geen
+          overheidsinstantie en geven geen belastingadvies. De bedragen en percentages in de app komen van
+          de Belastingdienst, de RDW en het CBS, en de bron staat er in de app bij. Twijfel je over jouw
+          situatie, vraag het dan je boekhouder.
+        </p>
+      </article>
+
+      <aside class="space-y-5 self-start lg:sticky lg:top-24">
+        <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+          <h2 class="text-lg font-extrabold">Cijfers voor 2026</h2>
+          <dl class="mt-4 space-y-3 text-[15px]">
+            <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Kilometervergoeding</dt><dd class="font-bold">€ 0,25 per km</dd></div>
+            <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Grens privé, auto van de zaak</dt><dd class="font-bold">500 km per jaar</dd></div>
+            <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Bijtelling</dt><dd class="font-bold">18% of 22%</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-zacht">Bewaren</dt><dd class="font-bold">7 jaar</dd></div>
+          </dl>
+          <p class="mt-4 text-xs leading-relaxed text-zacht">
+            Bron: <a class="underline" href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026" rel="noopener" target="_blank">Belastingdienst</a>.
+            Het percentage hangt af van de CO2-uitstoot van de auto.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 p-6">
+          <h2 class="text-lg font-extrabold"><a href="/kennisbank/" class="hover:text-merk">Kennisbank</a></h2>
+          <ul class="mt-4 space-y-2.5 text-[15px]">
+            {TOPICS.map((t) => (
+              <li><a href={t.href} class="font-semibold text-slate-700 underline-offset-4 hover:text-merk hover:underline">{t.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <!-- PRIJZEN TEASER -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Prijzen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Eerlijk geprijsd — begin gratis</h2>
-      <p class="mt-4 text-zacht">Gratis dekt je wettelijke plicht. Premium voegt automatisering en cloud-back-up toe.</p>
+  <!-- PRIJZEN -->
+  <section class="container-x py-20">
+    <div class="max-w-2xl" data-reveal>
+      <p class="eyebrow">Prijzen</p>
+      <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Gratis beginnen, Premium als het je tijd scheelt</h2>
     </div>
-    <div class="mx-auto mt-12 grid max-w-3xl gap-6 sm:grid-cols-2">
-      <div class="card" data-reveal>
+    <div class="mt-10 grid max-w-4xl gap-5 sm:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 p-7" data-reveal>
         <h3 class="text-lg font-bold">Gratis</h3>
-        <p class="mt-1 text-3xl font-extrabold">€0</p>
+        <p class="mt-1 text-3xl font-extrabold">€ 0</p>
         <ul class="mt-5 space-y-2 text-[15px] text-slate-700">
-          <li>✓ Handmatige ritten</li>
-          <li>✓ Belastingdienst-proof</li>
-          <li>✓ PDF &amp; Excel-export</li>
+          <li>✓ Onbeperkt zelf ritten invoeren</li>
+          <li>✓ Tien automatische ritten per maand</li>
+          <li>✓ Excel-export</li>
+          <li>✓ Eén voertuig</li>
         </ul>
       </div>
-      <div class="card relative border-merk/30 ring-2 ring-merk/20" data-reveal style="--reveal-delay:90ms">
-        <span class="absolute -top-3 right-6 rounded-full bg-gradient-to-r from-merk to-violet px-3 py-1 text-xs font-bold text-white">Populair</span>
+      <div class="rounded-2xl border-2 border-merk p-7" data-reveal>
         <h3 class="text-lg font-bold">Premium</h3>
-        <p class="mt-1 text-3xl font-extrabold">{PRIJZEN.jaar}<span class="text-base font-semibold text-zacht">/jaar</span></p>
-        <p class="text-sm text-zacht">of {PRIJZEN.maand}/maand</p>
+        <p class="mt-1 text-3xl font-extrabold">{PRIJZEN.jaar}<span class="text-base font-semibold text-zacht"> per jaar</span></p>
+        <p class="text-sm text-zacht">of {PRIJZEN.maand} per maand</p>
         <ul class="mt-5 space-y-2 text-[15px] text-slate-700">
-          <li>✓ Automatische rit-detectie</li>
-          <li>✓ Cloud-back-up &amp; sync</li>
-          <li>✓ Onbeperkt voertuigen</li>
+          <li>✓ Onbeperkt automatisch vastleggen</li>
+          <li>✓ PDF-rapport en maandrapport per mail</li>
+          <li>✓ Meerdere voertuigen</li>
+          <li>✓ Back-up en synchronisatie</li>
         </ul>
       </div>
     </div>
-    <div class="mt-8 text-center"><a href="/prijzen" class="btn-ghost">Volledige vergelijking →</a></div>
+    <p class="mt-6 max-w-2xl text-sm text-zacht">
+      Prijzen zoals in Google Play voor Nederland, inclusief btw. Je betaalt via Google; de btw-factuur download je daar ook.
+      <a href="/prijzen/" class="font-bold text-merk underline underline-offset-4">Alles over prijzen en facturen</a>
+    </p>
   </section>
 
-  <!-- Populaire onderwerpen (interne links voor SEO) -->
-  <section class="container-x pt-4">
-    <div class="rounded-3xl border border-slate-100 bg-mist/60 p-8" data-reveal>
-      <h2 class="text-xl font-extrabold">Populaire onderwerpen</h2>
-      <p class="mt-2 text-sm text-zacht">Alles over rittenregistratie, kilometeradministratie en de Belastingdienst.</p>
-      <div class="mt-5 flex flex-wrap gap-2.5">
-        {TOPICS.map((t) => (
-          <a href={t.href} class="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-merk/40 hover:text-merk">{t.label}</a>
-        ))}
+  <!-- VRAGEN -->
+  <section class="bg-mist py-20">
+    <div class="container-x">
+      <div class="max-w-2xl" data-reveal>
+        <p class="eyebrow">Veelgestelde vragen</p>
+        <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Wat mensen ons het vaakst vragen</h2>
       </div>
+      <div class="mt-10 max-w-3xl">
+        <Faq vragen={thuisVragen} />
+      </div>
+      <p class="mt-6"><a href="/faq/" class="font-bold text-merk underline underline-offset-4">Alle vragen en antwoorden</a></p>
     </div>
   </section>
 

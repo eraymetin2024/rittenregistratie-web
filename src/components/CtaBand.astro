@@ -1,24 +1,25 @@
 ---
 import StoreBadges from './StoreBadges.astro';
 const {
-  titel = 'Begin vandaag — gratis',
-  tekst = 'Voldoe moeiteloos aan de eisen van de Belastingdienst. Upgrade naar Premium voor volledige automatisering.',
+  titel = 'Begin vandaag, gratis',
+  tekst = 'Installeer de app, voeg je auto toe en rijd. Je eerste rit staat er vanzelf in.',
 } = Astro.props;
 ---
-<section class="container-x my-24">
-  <div
-    data-reveal
-    class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-merk to-violet px-8 py-16 text-center shadow-glow sm:px-16"
-  >
-    <div class="grid-mask absolute inset-0 opacity-30"></div>
-    <div class="relative">
-      <h2 class="text-3xl font-extrabold text-white sm:text-4xl">{titel}</h2>
-      <p class="mx-auto mt-4 max-w-xl text-white/85">{tekst}</p>
-      <div class="mt-8 flex flex-col items-center gap-4">
-        <StoreBadges center dark />
-        <a href="/prijzen" class="text-sm font-semibold text-white/80 underline-offset-4 transition hover:text-white hover:underline">
-          Bekijk eerst de prijzen →
-        </a>
+
+<section class="container-x my-20">
+  <div class="rounded-2xl bg-ink px-8 py-14 sm:px-14">
+    <div class="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <h2 class="text-3xl font-extrabold text-white sm:text-4xl">{titel}</h2>
+        <p class="mt-4 max-w-xl text-lg text-slate-300">{tekst}</p>
+      </div>
+      <div class="lg:justify-self-end">
+        <StoreBadges dark />
+        <p class="mt-4 text-sm text-slate-400">
+          <a href="/prijzen/" class="underline underline-offset-4 hover:text-white">Prijzen</a>
+          ·
+          <a href="/faq/" class="underline underline-offset-4 hover:text-white">Veelgestelde vragen</a>
+        </p>
       </div>
     </div>
   </div>

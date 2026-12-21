@@ -20,21 +20,7 @@ export default {
       maxWidth: { content: '1160px' },
       boxShadow: {
         soft: '0 10px 40px -12px rgba(15,16,32,0.18)',
-        glow: '0 16px 50px -10px rgba(47,107,255,0.45)',
-      },
-      keyframes: {
-        floaty: {
-          '0%,100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-14px)' },
-        },
-        shimmer: {
-          '0%': { backgroundPosition: '0% 50%' },
-          '100%': { backgroundPosition: '200% 50%' },
-        },
-      },
-      animation: {
-        floaty: 'floaty 6s ease-in-out infinite',
-        shimmer: 'shimmer 8s linear infinite',
+        glow: '0 8px 24px -10px rgba(15,16,32,0.25)',
       },
     },
   },

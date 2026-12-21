@@ -1,87 +1,119 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Faq from '../components/Faq.astro';
+import Phone from '../components/Phone.astro';
+import StoreBadges from '../components/StoreBadges.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const functies = [
-  {
-    t: 'Automatische rit-detectie',
-    d: 'De kilometerregistratie app herkent zelf wanneer je gaat rijden via GPS en auto-Bluetooth op Android. Je hoeft niets te starten of te stoppen.',
-  },
-  {
-    t: 'Veeg-classificatie',
-    d: 'Veeg elke rit in één beweging naar zakelijk, woon-werk of privé. De app leert je vaste adressen en stelt de juiste categorie voor.',
-  },
-  {
-    t: '8 verplichte velden',
-    d: 'Datum, kilometerstanden, vertrek- en aankomstadres, route en doel worden netjes vastgelegd, zodat je administratie sluitend is.',
-  },
-  {
-    t: 'PDF- en Excel-export',
-    d: 'Exporteer je kilometeradministratie als PDF of Excel — klaar voor je boekhouder of een controle van de Belastingdienst.',
-  },
-  {
-    t: 'Route op de kaart',
-    d: 'Bekijk per rit de gereden route op de kaart. Zo controleer je in één oogopslag of een rit klopt.',
-  },
-  {
-    t: 'Onbeperkt voertuigen',
-    d: 'Beheer met Premium onbeperkt auto\'s, bestelbussen en motoren, elk met een eigen sluitende administratie.',
-  },
-  {
-    t: 'Cloud-back-up (EU/AVG)',
-    d: 'Je data staat veilig in de cloud binnen de EU en voldoet aan de AVG. Wissel van telefoon zonder een rit te verliezen.',
-  },
-  {
-    t: 'Inzichten & vergoeding',
-    d: 'Zie direct hoeveel zakelijke kilometers je reed en welke kilometervergoeding daarbij hoort, tot op de kilometer nauwkeurig.',
-  },
-];
+const BRON = {
+  bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  ondernemer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
+  bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
+};
 
-const faq = [
+const beschrijving =
+  'Kilometerregistratie app voor Android: legt je ritten automatisch vast met datum, adressen en kilometerstand. Gratis met Excel-export, PDF-rapport in Premium.';
+
+const vragen: Vraag[] = [
   {
+    id: 'wat-is',
+    groep: 'app',
     v: 'Wat is een kilometerregistratie app?',
-    a: 'Een kilometerregistratie app is een mobiele app die je zakelijke en privé gereden kilometers vastlegt in een sluitende administratie. De app registreert per rit de datum, kilometerstanden, adressen, route en het doel, zodat je voldoet aan de eisen van de Belastingdienst en je kilometervergoeding kunt onderbouwen of bijtelling kunt voorkomen.',
+    a:
+      'Een app waarmee je per rit bijhoudt wanneer je reed, van waar naar waar, met welke kilometerstand en of ' +
+      'de rit zakelijk of privé was. Het is de digitale vervanger van het rittenboekje. Je gebruikt het ' +
+      'overzicht voor je kilometervergoeding of om aan te tonen dat je weinig privé rijdt in een auto van de zaak.',
   },
   {
-    v: 'Hoe werkt automatische kilometerregistratie?',
-    a: 'De app detecteert via GPS en auto-Bluetooth op Android automatisch wanneer je begint te rijden en wanneer je stopt. Optioneel verhoog je de nauwkeurigheid met een iBeacon in de auto. Na de rit veeg je hem in één beweging naar zakelijk, woon-werk of privé. Zo werkt automatische kilometerregistratie zonder dat je iets hoeft te starten.',
-  },
-  {
+    id: 'gratis',
+    groep: 'betalen',
     v: 'Is de kilometerregistratie app gratis?',
-    a: `Je begint gratis: handmatig ritten vastleggen volgens de eisen van de Belastingdienst, PDF/Excel-export en één voertuig. Premium (${PRIJZEN.maand}/maand of ${PRIJZEN.jaar}/jaar) voegt automatische rit-detectie, cloud-back-up in de EU en onbeperkt voertuigen toe.`,
+    a:
+      'Beginnen is gratis en dat blijft zo. In de gratis versie voer je onbeperkt zelf ritten in, legt de app ' +
+      'tien ritten per maand automatisch vast, exporteer je naar Excel en houd je één voertuig bij. ' +
+      `Premium kost ${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar en voegt onbeperkt automatisch ` +
+      'vastleggen, het PDF-rapport, het maandrapport per mail en meerdere voertuigen toe.',
   },
   {
-    v: 'Voldoet de app aan de eisen van de Belastingdienst?',
-    a: 'Ja, de app helpt je een rittenregistratie te voeren die voldoet aan de eisen van de Belastingdienst: alle 8 verplichte velden, een sluitende administratie en woon-werkverkeer als aparte categorie. Wij claimen geen keurmerk; de app zorgt ervoor dat jouw administratie aan de regels voldoet.',
+    id: 'iphone',
+    groep: 'app',
+    v: 'Werkt de kilometerregistratie app op iPhone?',
+    a:
+      'Nee. De app staat in Google Play en werkt op Android-telefoons. Een iPhone-versie is in ontwikkeling, ' +
+      'maar er is nog geen datum voor.',
   },
   {
-    v: 'Werkt de kilometerregistratie app op iPhone en Android?',
-    a: 'Ja, de app werkt op zowel iPhone als Android. Automatische rit-detectie via auto-Bluetooth zonder extra hardware werkt op Android; op iPhone gebruik je GPS-detectie en eventueel een iBeacon voor extra nauwkeurigheid.',
+    id: 'app-open',
+    groep: 'app',
+    v: 'Moet de app openstaan tijdens het rijden?',
+    a:
+      'Nee. Je zet de detectie één keer aan. Daarna herkent je telefoon dat je rijdt, met bewegingsherkenning ' +
+      'en gps, en legt de rit vast terwijl de app dicht is. Koppel je de Bluetooth van je auto, dan start de ' +
+      'rit bij het instappen.',
   },
   {
-    v: 'Is dit ook een goede km teller app?',
-    a: 'De app houdt per rit de begin- en eindstand bij en telt je zakelijke, woon-werk- en privékilometers automatisch op. Daardoor functioneert hij ook als km teller app, maar dan met een complete, Belastingdienst-proof administratie eromheen in plaats van alleen een losse teller.',
+    id: 'kastje-beacon',
+    groep: 'app',
+    v: 'Heb ik een kastje of een beacon nodig?',
+    a:
+      'Nee. De app werkt met je telefoon alleen. Een beacon is een extra voor auto’s zonder Bluetooth en is ' +
+      'niet nodig om ritten vast te leggen.',
   },
   {
-    v: 'Kan ik naast kilometers ook mijn uren bijhouden?',
-    a: 'Veel ZZP\'ers zoeken een uren en km registratie app om hun werk in één overzicht te houden. Onze app richt zich op een sluitende kilometeradministratie, maar exporteert per rit datum, tijd en doel naar PDF of Excel, zodat je uren en km registratie naadloos aansluit op je eigen urenstaat of boekhoudpakket.',
+    id: 'eisen',
+    groep: 'belasting',
+    v: 'Kan ik hiermee een kilometerregistratie bijhouden volgens de eisen van de Belastingdienst?',
+    a:
+      'De app legt per rit vast wat de Belastingdienst vraagt: datum, begin- en eindstand van de ' +
+      'kilometerteller, vertrek- en aankomstadres, de route als je omrijdt en of de rit zakelijk of privé ' +
+      'was, met merk, type en kenteken van de auto erbij. De app controleert of de kilometerstanden op ' +
+      'elkaar aansluiten. Wij zijn een onafhankelijke app; of jouw administratie wordt geaccepteerd, ' +
+      'beoordeelt de Belastingdienst zelf.',
   },
   {
-    v: 'Werkt de kilometeradministratie via GPS?',
-    a: 'Ja. De kilometeradministratie gps-detectie herkent automatisch wanneer je begint en stopt met rijden en legt de gereden route op de kaart vast. Zo krijg je een digitale kilometerregistratie die nauwkeurig is en die je later eenvoudig kunt controleren.',
+    id: 'export',
+    groep: 'app',
+    v: 'Kan ik mijn kilometers exporteren naar Excel of PDF?',
+    a:
+      'Ja. De Excel-export is gratis, per maand of per jaar. Het PDF-rapport zit in Premium. Met Premium kun ' +
+      'je ook elke maand een rapport laten mailen naar jezelf of je boekhouder, met PDF en Excel als bijlage.',
   },
   {
-    v: 'Is dit online of op mijn telefoon?',
-    a: 'Allebei. Je legt je ritten vast op je telefoon en met Premium synchroniseert de app naar de cloud binnen de EU, zodat je een veilige online kilometerregistratie hebt die je nooit kwijtraakt. Of je het nu een kilometer administratie app, een km administratie app of een kilometer app noemt: het draait om dezelfde digitale kilometer registratie.',
+    id: 'meerdere-autos',
+    groep: 'app',
+    v: 'Kan ik meerdere auto’s bijhouden?',
+    a:
+      'In de gratis versie houd je één voertuig bij. Met Premium voeg je meerdere voertuigen toe en wissel je ' +
+      'in de kop van je rittenlijst. Geef je elke auto een eigen Bluetooth, dan komt een rit vanzelf op het ' +
+      'juiste voertuig.',
   },
   {
-    v: 'Hoe veilig is mijn data in de kilometerregistratie app?',
-    a: 'Je data blijft binnen de EU en wordt verwerkt volgens de AVG. Met Premium staat je back-up versleuteld in de cloud in Nederland. Je kunt je gegevens altijd exporteren of je account verwijderen — jouw kilometers blijven van jou.',
+    id: 'uren',
+    groep: 'app',
+    v: 'Kan ik in de app ook mijn uren bijhouden?',
+    a:
+      'Nee. De app houdt kilometers bij en geen gewerkte uren. De instelling Werktijden bepaalt alleen op ' +
+      'welke dagen en uren ritten automatisch worden vastgelegd.',
   },
   {
-    v: 'Hoelang moet ik mijn kilometeradministratie bewaren?',
-    a: 'De Belastingdienst kan tot 7 jaar terug controleren, dus bewaar je kilometeradministratie zeven jaar. Met cloud-back-up in Premium staat alles automatisch veilig opgeslagen, zodat je nooit een jaar kwijtraakt.',
+    id: 'gegevens',
+    groep: 'privacy',
+    v: 'Waar staan mijn kilometers?',
+    a:
+      'Op je eigen telefoon. Met een account staat er ook een kopie op onze servers in de Europese Unie. ' +
+      'Er staan geen advertenties in de app en je gegevens worden niet verkocht.',
+  },
+  {
+    id: 'bewaren',
+    groep: 'belasting',
+    v: 'Hoe lang moet ik mijn kilometerregistratie bewaren?',
+    a:
+      'Zeven jaar, net als de rest van je administratie. Bewaar daarom aan het eind van elk jaar het ' +
+      'Excel-bestand op een veilige plek, of gebruik in Premium de back-up met een account.',
   },
 ];
 
@@ -90,303 +122,429 @@ const jsonld = [
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Kilometerregistratie app',
-    url: `${SITE.domein}/kilometerregistratie-app`,
-    description:
-      'Kilometerregistratie app die je zakelijke kilometers automatisch vastlegt volgens de eisen van de Belastingdienst, met PDF/Excel-export. Gratis beginnen.',
+    url: `${SITE.domein}/kilometerregistratie-app/`,
+    description: beschrijving,
+    inLanguage: 'nl-NL',
+    dateModified: '2026-12-21',
     isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Kilometerregistratie app',
-        item: `${SITE.domein}/kilometerregistratie-app`,
+        item: `${SITE.domein}/kilometerregistratie-app/`,
       },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['wat', 'Wat is een kilometerregistratie app?'],
+  ['nodig', 'Wanneer heb je hem nodig?'],
+  ['inhoud', 'Wat erin moet staan'],
+  ['vastleggen', 'Hoe de app ritten vastlegt'],
+  ['na-de-rit', 'Zakelijk, woon-werk of privé'],
+  ['controle', 'Controle op volledigheid'],
+  ['export', 'Excel en PDF'],
+  ['voertuigen', 'Eén auto of meerdere'],
+  ['vergelijken', 'App, boekje, Excel of kastje'],
+  ['kiezen', 'Waar je op let bij het kiezen'],
+  ['kosten', 'Wat het kost'],
+  ['gegevens', 'Waar je gegevens staan'],
+  ['android', 'Android en iPhone'],
+  ['beginnen', 'Beginnen in vier stappen'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Kilometerregistratie app — automatisch & Belastingdienst-proof"
-  description="Kilometerregistratie app: leg je zakelijke kilometers automatisch vast volgens de eisen van de Belastingdienst, met PDF/Excel-export. Gratis beginnen."
+  volledigeTitel="Kilometerregistratie app: je km automatisch bijhouden"
+  description={beschrijving}
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Automatisch & sluitend</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          De <span class="gradient-text">kilometerregistratie app</span> die alles automatisch vastlegt
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zacht">
-          Met deze kilometerregistratie app leg je je zakelijke kilometers automatisch
-          vast volgens de eisen van de Belastingdienst, zonder gedoe met spreadsheets.
-          De app herkent je ritten via GPS en auto-Bluetooth, classificeert ze met één
-          veeg en exporteert alles naar PDF of Excel. Je begint gratis.
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Kilometerregistratie app</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Kilometerregistratie app: je zakelijke kilometers automatisch bijhouden
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Een kilometerregistratie app legt je ritten vast op je telefoon: datum, adressen, kilometerstand en of de
+        rit zakelijk of privé was. Rittenregistratie doet dat op Android automatisch, ook als de app dicht is.
+        Zelf ritten invoeren en exporteren naar Excel is gratis. Op deze pagina lees je wat een km registratie app
+        voor je bijhoudt, hoe het vastleggen werkt en waar je op let bij het kiezen.
+      </p>
+      <StoreBadges class="mt-8" />
+      <p class="mt-5 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Een kilometerregistratie app houdt per rit bij wat de Belastingdienst vraagt: datum, kilometerstanden, adressen en zakelijk of privé.</li>
+          <li>Rittenregistratie legt ritten op <strong>Android</strong> automatisch vast met bewegingsherkenning en gps, of met de Bluetooth van je auto.</li>
+          <li><strong>Gratis:</strong> onbeperkt zelf ritten invoeren, tien automatische ritten per maand, Excel-export en één voertuig.</li>
+          <li><strong>Premium</strong> ({PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar): onbeperkt automatisch vastleggen, PDF-rapport, maandrapport per mail en meerdere voertuigen.</li>
+          <li>Er is geen iPhone-versie.</li>
+        </ul>
+      </div>
+
+      <h2 id="wat">Wat is een kilometerregistratie app?</h2>
+      <p>
+        Een kilometerregistratie app is een app waarmee je bijhoudt welke kilometers je met een auto rijdt en
+        waarvoor. Het resultaat is een overzicht per rit dat je kunt laten zien aan je boekhouder, je werkgever of
+        de Belastingdienst. Je komt dezelfde soort app tegen als km registratie app, kilometer registratie app,
+        kilometeradministratie app of rittenregistratie app. Het is steeds hetzelfde: de digitale vervanger van
+        het rittenboekje in het dashboardkastje.
+      </p>
+      <p>
+        Het verschil met een losse kilometerteller zit in de administratie eromheen. Een teller zegt hoeveel je
+        reed. Een kilometerregistratie zegt per rit wanneer je reed, van waar naar waar, met welke kilometerstand
+        en met welk doel.
+      </p>
+
+      <h2 id="nodig">Wanneer heb je een kilometerregistratie nodig?</h2>
+      <h3>Je rijdt in een auto van de zaak en wilt geen bijtelling</h3>
+      <p>
+        Wie een auto van de zaak ook privé gebruikt, betaalt bijtelling: in 2026 is dat 22% van de cataloguswaarde,
+        of 18% voor een auto zonder CO2-uitstoot, waarvoor voorwaarden gelden. Die bijtelling vervalt als je
+        aantoont dat je op jaarbasis niet meer dan 500 kilometer privé rijdt. Dat bewijs is een sluitende
+        kilometerregistratie van alle ritten, zakelijk en privé. Werknemers vragen daarnaast de
+        <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> aan. Ondernemers voor
+        de inkomstenbelasting doen dat niet; zij tonen het aan in hun aangifte. Meer daarover bij
+        <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>.
+      </p>
+      <h3>Je rijdt zakelijk met je privéauto</h3>
+      <p>
+        Dan trek je als ondernemer in 2026 € 0,25 per zakelijke kilometer af van je winst. Daarvoor heb je een
+        overzicht van je zakelijke ritten nodig. Hoe het bedrag werkt, staat op de pagina over de
+        <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>. Wat het je oplevert, reken je uit met de
+        <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>.
+      </p>
+      <h3>Je declareert kilometers bij je werkgever</h3>
+      <p>
+        Een werkgever mag in 2026 tot € 0,25 per kilometer onbelast vergoeden. Vraagt je werkgever om een
+        overzicht per rit, dan levert de app dat met datum, adressen en afstand.
+      </p>
+      <h3>Je rijdt in een bestelauto</h3>
+      <p>
+        Voor een bestelauto die je helemaal niet privé gebruikt, bestaat de Verklaring uitsluitend zakelijk
+        gebruik bestelauto. Een rittenregistratie is dan niet verplicht. Je mag dan ook geen enkele kilometer
+        privé rijden, en de Belastingdienst controleert dat onder meer met camerabeelden.
+      </p>
+
+      <h2 id="inhoud">Wat moet er in een kilometerregistratie staan?</h2>
+      <p>Bij de auto:</p>
+      <ul>
+        <li>merk en type;</li>
+        <li>het kenteken;</li>
+        <li>de periode waarin je de auto gebruikte.</li>
+      </ul>
+      <p>Per rit:</p>
+      <ul>
+        <li>de datum;</li>
+        <li>de begin- en eindstand van de kilometerteller;</li>
+        <li>het adres van vertrek en het adres van aankomst;</li>
+        <li>de route, als je niet de gebruikelijke weg nam;</li>
+        <li>of de rit zakelijk of privé was;</li>
+        <li>bij een gemengde rit: het aantal privékilometers dat je omreed.</li>
+      </ul>
+      <p>
+        De registratie moet sluitend zijn. Dat betekent dat er geen kilometers ontbreken: de eindstand van de ene
+        rit is de beginstand van de volgende. De Belastingdienst schrijft geen vorm voor. Een boekje, Excel of een
+        app mag allemaal. De hele uitleg staat bij
+        <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
+
+      <h2 id="vastleggen">Hoe de app je ritten vastlegt</h2>
+      <p>
+        Je zet de detectie één keer aan. Daarna komt een rit op een van deze manieren in je administratie.
+      </p>
+      <h3>Bewegingsherkenning en gps</h3>
+      <p>
+        Je telefoon herkent dat je rijdt en start de rit kort na het wegrijden. De app hoeft daarvoor niet open te
+        staan. De rit wordt vastgelegd met datum, tijden, adressen en afstand.
+      </p>
+      <h3>De Bluetooth van je auto</h3>
+      <p>
+        Koppel je de Bluetooth van je auto in de app, dan start de rit bij het instappen. Heb je twee auto’s met
+        elk een eigen Bluetooth, dan komt de rit vanzelf op het juiste voertuig.
+      </p>
+      <h3>Een beacon, voor auto’s zonder Bluetooth</h3>
+      <p>
+        Een beacon is een zendertje dat je in de auto legt. Je hebt hem niet nodig: hij is bedoeld voor auto’s
+        zonder Bluetooth. De beacon kost {PRIJZEN.beacon} eenmalig{BEACON_OP_VOORRAAD ? '.' : ' en is op dit moment uitverkocht.'}
+        Een baken van een ander merk dat het iBeacon-signaal uitzendt, kun je ook koppelen. Meer staat op de
+        <a href="/beacon/">beaconpagina</a>.
+      </p>
+      <h3>Zelf invoeren</h3>
+      <p>
+        Een rit die gemist is of die je achteraf wilt toevoegen, voer je zelf in met dezelfde gegevens. Dat kan
+        onbeperkt, ook in de gratis versie.
+      </p>
+      <h3>Werktijden</h3>
+      <p>
+        Wil je alleen op werkdagen ritten laten vastleggen, stel dan werktijden in. Buiten die dagen en uren legt
+        de app niets vast. Let op bij een auto van de zaak: daar horen ook de privéritten in je registratie.
+      </p>
+      <h3>De instellingen van je telefoon</h3>
+      <p>
+        Automatisch vastleggen werkt alleen als de telefoon het toelaat. De app controleert daarom zelf of locatie
+        op “Altijd toestaan” staat, of de batterij-instelling goed staat en of meldingen aan staan, en zegt wat er
+        nog ontbreekt. De techniek erachter staat bij
+        <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a> en in
+        <a href="/hoe-het-werkt/">hoe het werkt</a>.
+      </p>
+
+      <h2 id="na-de-rit">Na de rit: zakelijk, woon-werk of privé</h2>
+      <p>
+        Na elke rit kies je met één tik de soort: zakelijk, woon-werk of privé. Woon-werk is een aparte soort
+        omdat de regels verschillen. Voor de bijtelling telt woon-werkverkeer als zakelijk, voor de btw als privé.
+        Staat het apart, dan kan je boekhouder beide kanten uitrekenen.
+      </p>
+      <p>
+        Bij een nieuwe rit staan de adressen met postcode en een schets van de route. Je kunt de naam van de klant
+        of het doel van de rit erbij zetten. Doe dat bij zakelijke ritten: zo kun je later laten zien waarvoor je
+        reed. Hoe je de drie soorten uit elkaar houdt, lees je bij
+        <a href="/kilometers-bijhouden/">kilometers bijhouden</a>.
+      </p>
+
+      <h2 id="controle">Zien of je administratie compleet is</h2>
+      <div class="mt-6 grid items-center gap-8 rounded-2xl border border-slate-200 p-6 sm:grid-cols-[200px_1fr]">
+        <Phone
+          src="/screenshots/v14_overzicht.webp"
+          alt="Overzicht in de Rittenregistratie app met de controle-klaar-score en het aantal privékilometers tot de grens van 500 kilometer"
+          class="mx-auto w-full max-w-[200px]"
+        />
+        <div>
+          <p class="!mt-0">
+            De app geeft je administratie een controle-klaar-score. Die laat zien of er iets ontbreekt, zoals een
+            gat tussen twee kilometerstanden. Zo vind je een ontbrekende rit in de week zelf en niet bij de
+            jaarafsluiting.
+          </p>
+          <p>
+            Rijd je in een auto van de zaak, dan zie je hoeveel privékilometers je dit jaar hebt gereden en
+            hoeveel er nog over zijn tot de 500. Het bijtellingoverzicht met het bedrag zit in Premium.
+          </p>
+          <p>
+            De score is een hulpmiddel van de app en geen oordeel van de Belastingdienst.
+          </p>
+        </div>
+      </div>
+
+      <h2 id="export">Exporteren naar Excel en PDF</h2>
+      <p>
+        De Excel-export is gratis en kan per maand of per jaar. Het bestand kun je aan je boekhouder geven of bij
+        je eigen administratie bewaren. Het PDF-rapport zit in Premium. Met Premium kun je ook elke maand een
+        rapport laten mailen, naar jezelf of rechtstreeks naar je boekhouder, met PDF en Excel als bijlage en per
+        voertuig.
+      </p>
+      <p>
+        Een koppeling met een boekhoudpakket is er niet. Je werkt met het Excel-bestand of het PDF-rapport.
+      </p>
+
+      <h2 id="voertuigen">Eén auto of meerdere</h2>
+      <p>
+        Vul je het kenteken in, dan haalt de app merk, type, brandstof en APK-datum op bij de RDW. Dat zijn meteen
+        de gegevens van de auto die in je registratie horen. In de gratis versie houd je één voertuig bij. Met
+        Premium voeg je meerdere voertuigen toe en wissel je in de kop van je rittenlijst.
+      </p>
+
+      <h2 id="vergelijken">App, boekje, Excel of kastje</h2>
+      <p>
+        Alle vier mogen. Het verschil zit in het werk dat je er zelf aan hebt, en in wat er misgaat als je een
+        week niet oplet.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th></th><th>Boekje</th><th>Excel</th><th>Kastje in de auto</th><th>App op je telefoon</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="font-semibold text-ink">Rit vastleggen</td>
+              <td>Zelf opschrijven</td>
+              <td>Zelf intypen</td>
+              <td>Automatisch</td>
+              <td>Automatisch of zelf invoeren</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Kilometerstanden laten aansluiten</td>
+              <td>Zelf narekenen</td>
+              <td>Zelf formules maken</td>
+              <td>Verschilt per systeem</td>
+              <td>De app controleert het</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Wat je nodig hebt</td>
+              <td>Pen en discipline</td>
+              <td>Een computer of telefoon</td>
+              <td>Een apparaat in de auto, vaak met een abonnement</td>
+              <td>Een Android-telefoon</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Zwakke plek</td>
+              <td>Achterstand en vergeten ritten</td>
+              <td>Achterstand en fouten in formules</td>
+              <td>Vast aan één auto</td>
+              <td>De telefoon moet mee en goed zijn ingesteld</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Meer over elke vorm lees je bij <a href="/rittenregistratie-excel/">rittenregistratie in Excel</a>,
+        <a href="/rittenregistratie-kastje/">rittenregistratie met een kastje</a> en
+        <a href="/rittenregistratie-software/">rittenregistratie software</a>.
+      </p>
+
+      <h2 id="kiezen">Waar let je op bij een km registratie app?</h2>
+      <p>Zes vragen om aan elke app te stellen, met het antwoord voor deze app erbij.</p>
+      <ol>
+        <li>
+          <strong>Legt hij ritten vast als de app dicht is?</strong> Een app die je bij elke rit zelf moet
+          starten, vergeet je. Rittenregistratie legt ritten vast op de achtergrond.
+        </li>
+        <li>
+          <strong>Staan de kilometerstanden erin?</strong> Alleen afstanden zijn niet genoeg voor een sluitende
+          registratie. De app legt de begin- en eindstand per rit vast.
+        </li>
+        <li>
+          <strong>Kun je je gegevens eruit halen zonder te betalen?</strong> De Excel-export is gratis.
+        </li>
+        <li>
+          <strong>Wat kost het na de eerste maand?</strong> De gratis versie blijft gratis. Premium is een keuze,
+          geen verplichting na een proefperiode.
+        </li>
+        <li>
+          <strong>Waar staan je gegevens?</strong> Op je telefoon, en met een account ook op servers in de EU.
+        </li>
+        <li>
+          <strong>Werkt hij op jouw telefoon?</strong> Deze app werkt op Android en niet op iPhone.
+        </li>
+      </ol>
+      <p>
+        Een uitgebreidere lijst staat bij de
+        <a href="/beste-rittenregistratie-app/">beste rittenregistratie app</a>.
+      </p>
+
+      <h2 id="kosten">Wat kost de kilometerregistratie app?</h2>
+      <p>
+        Beginnen is gratis en dat blijft zo. Je hebt er geen account en geen betaalgegevens voor nodig. Premium
+        kost {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar; per jaar komt dat neer op
+        {PRIJZEN.jaarPerMaand} per maand. Dat zijn de prijzen in Google Play voor Nederland, inclusief btw.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th></th><th>Gratis</th><th>Premium</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Zelf ritten invoeren</td><td>Onbeperkt</td><td>Onbeperkt</td></tr>
+            <tr><td class="font-semibold text-ink">Automatisch vastgelegde ritten</td><td>Tien per maand</td><td>Onbeperkt</td></tr>
+            <tr><td class="font-semibold text-ink">Export</td><td>Excel</td><td>Excel en PDF-rapport</td></tr>
+            <tr><td class="font-semibold text-ink">Voertuigen</td><td>Eén</td><td>Meerdere</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        De volledige vergelijking staat bij de
+        <a href="/gratis-rittenregistratie-app/">gratis rittenregistratie app</a> en op de pagina met
+        <a href="/prijzen/">prijzen</a>. Betalen gaat via Google Play. De btw-factuur download je bij Google; hoe
+        dat gaat, staat bij <a href="/prijzen/#factuur">je factuur komt van Google</a>.
+      </p>
+
+      <h2 id="gegevens">Waar staan je kilometers?</h2>
+      <p>
+        Je ritten staan op je telefoon. Een account is niet verplicht. Met een account staat er ook een kopie op
+        onze servers in de Europese Unie; back-up en synchronisatie met een account horen bij Premium. Er staan
+        geen advertenties in de app en je gegevens worden niet verkocht. De app houdt wel gebruiksstatistieken bij
+        met Google Analytics voor Firebase. Wat er precies wordt verwerkt, staat in het
+        <a href="/privacy/">privacybeleid</a>.
+      </p>
+      <h2 id="android">Voor Android, nog niet voor iPhone</h2>
+      <p>
+        De app staat in Google Play en werkt op Android-telefoons. Een iPhone-versie is er niet. Er wordt aan
+        gewerkt, maar een datum is er niet. Waarom dat zo is, staat op de
+        <a href="/download/#iphone">downloadpagina</a>.
+      </p>
+
+      <h2 id="beginnen">Beginnen in vier stappen</h2>
+      <ol>
+        <li>
+          <strong>Installeer de app</strong> vanuit Google Play. Een account of betaalgegevens zijn niet nodig.
+        </li>
+        <li>
+          <strong>Vul het kenteken in.</strong> De app haalt merk, type en brandstof op bij de RDW.
+        </li>
+        <li>
+          <strong>Zet de detectie aan</strong> en geef de toestemmingen waar de app om vraagt. Koppel de Bluetooth
+          van je auto als die dat heeft.
+        </li>
+        <li>
+          <strong>Rijd een rit</strong> en kies daarna zakelijk, woon-werk of privé.
+        </li>
+      </ol>
+      <p>
+        De app vind je op de <a href="/download/">downloadpagina</a>. Alle functies staan op een rij bij
+        <a href="/functies/">functies</a>.
+      </p>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf} en heeft geen band met de Belastingdienst, de RDW of het CBS. Of een administratie wordt
+          geaccepteerd, beoordeelt de Belastingdienst zelf. De regels en bedragen kunnen veranderen; de officiële
+          tekst staat op belastingdienst.nl.
         </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis downloaden</a>
-          <a href="/functies" class="btn-ghost">Bekijk functies →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ Automatische rit-detectie</span>
-          <span>✓ PDF & Excel</span>
-          <span>✓ Belastingdienst-proof</span>
-        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- WAT IS HET -->
-  <section class="container-x py-20">
-    <div class="mx-auto max-w-3xl" data-reveal>
-      <span class="eyebrow">Uitgelegd</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Wat is een kilometerregistratie app?</h2>
-      <p class="mt-5 text-lg leading-relaxed text-slate-700">
-        Een kilometerregistratie app is een mobiele app waarmee je je gereden kilometers
-        netjes bijhoudt in een sluitende administratie. Waar je vroeger een schriftje of
-        een spreadsheet bijhield, doet een moderne km registratie app dit digitaal en
-        grotendeels automatisch. Per rit legt de app de datum vast, de begin- en
-        eindstand van de teller, het vertrek- en aankomstadres, de gereden route en het
-        doel. Daarmee voldoet je administratie aan de eisen van de Belastingdienst en kun
-        je je onbelaste kilometervergoeding onderbouwen of bijtelling voorkomen.
-      </p>
-      <p class="mt-5 text-lg leading-relaxed text-slate-700">
-        De termen lopen door elkaar: de een zoekt een kilometer registratie app, de ander
-        een kilometeradministratie app of een kmadministratie app, en weer een ander een
-        app voor kilometerregistratie of gewoon een app km registratie. Het komt allemaal
-        op hetzelfde neer — een betrouwbaar kilometerregistratiesysteem dat je zakelijke
-        en privé kilometers scheidt en bewaart. Onze app is precies zo'n
-        kilometerregistratie tool: compleet, eerlijk en zonder verborgen kosten om te
-        beginnen. Of je het nu "kilometerregistratie bijhouden" noemt of "bijhouden kilometerregistratie"
-        voor de Belastingdienst: de app neemt je het handwerk uit handen.
-      </p>
-    </div>
-  </section>
+      <h2 id="vragen">Veelgestelde vragen over de kilometerregistratie app</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
 
-  <!-- HOE WERKT HET -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Automatisch</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Hoe werkt automatische kilometerregistratie?</h2>
-        <p class="mt-4 text-zacht">
-          Geen knop om in te drukken, geen rit meer vergeten. De app doet het zware werk,
-          jij houdt de controle.
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+        <li><a href={BRON.ondernemer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
+        <li><a href={BRON.bewaren} target="_blank" rel="noopener">Belastingdienst: Administratie bewaren</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Gratis beginnen op Android</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Onbeperkt zelf ritten invoeren, tien automatische ritten per maand en export naar Excel.
         </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
       </div>
-      <div class="mt-14 grid gap-6 md:grid-cols-3">
-        <div class="card" data-reveal>
-          <p class="text-3xl font-extrabold gradient-text">1</p>
-          <h3 class="mt-3 text-lg font-bold">Detecteren</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            De app merkt via GPS en auto-Bluetooth op Android dat je gaat rijden en start
-            de registratie automatisch. Een iBeacon in de auto kan dit nog nauwkeuriger maken.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:90ms">
-          <p class="text-3xl font-extrabold gradient-text">2</p>
-          <h3 class="mt-3 text-lg font-bold">Classificeren</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Na de rit veeg je hem naar zakelijk, woon-werk of privé. De app leert je vaste
-            adressen en stelt de juiste categorie automatisch voor.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:180ms">
-          <p class="text-3xl font-extrabold gradient-text">3</p>
-          <h3 class="mt-3 text-lg font-bold">Exporteren</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Met één tik maak je een sluitend PDF- of Excel-rapport voor je boekhouder of een
-            controle van de Belastingdienst. Alles staat klaar.
-          </p>
-        </div>
-      </div>
-      <p class="mx-auto mt-12 max-w-2xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-        Wil je dieper ingaan op de techniek achter het automatisch herkennen van ritten?
-        Lees dan onze pagina over
-        <a href="/automatische-rittenregistratie" class="font-semibold text-merk underline">automatische rittenregistratie</a>
-        of vergelijk gerust met een traditioneel
-        <a href="/rittenregistratie-kastje" class="font-semibold text-merk underline">rittenregistratie kastje</a>.
-      </p>
-    </div>
-  </section>
+    </aside>
+  </div>
 
-  <!-- FUNCTIES -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Compleet</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Functies van de kilometerregistratie app</h2>
-      <p class="mt-4 text-zacht">
-        Alles wat een goed kilometerregistratiesysteem nodig heeft, in één app — van
-        automatische detectie tot een sluitend rapport.
-      </p>
-    </div>
-    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {functies.map((f, i) => (
-        <div class="card" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">✓</div>
-          <h3 class="mt-5 text-lg font-bold">{f.t}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{f.d}</p>
-        </div>
-      ))}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a href="/prijzen" class="btn-ghost">Bekijk prijzen →</a>
-    </div>
-  </section>
-
-  <!-- BESTE APP -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal>
-          <span class="eyebrow">Waarom kiezen</span>
-          <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Wat maakt dit de beste kilometerregistratie app?</h2>
-          <p class="mt-4 text-zacht">
-            Er zijn veel apps, maar weinig zijn zowel automatisch, eerlijk geprijsd én
-            volledig Belastingdienst-proof. Onze app combineert dat alles, met je privacy
-            voorop.
-          </p>
-          <ul class="mt-6 space-y-3">
-            {[
-              'Begin gratis — geen creditcard, geen abonnement',
-              'Automatische detectie zonder extra hardware op Android',
-              'Sluitende administratie met alle 8 verplichte velden',
-              'Data in Nederland (EU/AVG), versleutelde cloud-back-up',
-              'Eerlijke taal: voldoet aan de eisen, geen vals keurmerk',
-              'Werkt als km teller app én complete administratie',
-            ].map((p) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-                <span class="text-[15px] text-slate-700">{p}</span>
-              </li>
-            ))}
-          </ul>
-          <p class="mt-6 text-[15px] leading-relaxed text-zacht">
-            Of je nu een eenvoudige kilometer teller app zoekt of een volwaardig
-            kilometerregistratie systeem: deze app groeit met je mee. Vergelijk gerust
-            verder op onze pagina
-            <a href="/beste-rittenregistratie-app" class="font-semibold text-merk underline">beste rittenregistratie app</a>.
-          </p>
-        </div>
-        <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-          <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-            <p class="text-sm opacity-80">Deze maand · automatisch</p>
-            <p class="mt-1 text-3xl font-extrabold">1.480 km <span class="text-base font-semibold opacity-80">zakelijk</span></p>
-            <div class="mt-5 space-y-2 text-sm">
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Ritten herkend</span><span class="font-bold">42</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Woon-werk</span><span class="font-bold">260 km</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Privé</span><span class="font-bold">190 km</span></div>
-              <div class="flex justify-between pt-1"><span class="opacity-80">Sluitend</span><span class="font-bold">✓ Ja</span></div>
-            </div>
-            <div class="mt-6 flex gap-2">
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">PDF</span>
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">Excel</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VOOR ZZP & ZAKELIJK -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-3xl" data-reveal>
-      <span class="eyebrow">Voor wie</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Voor ZZP en zakelijke rijders</h2>
-      <p class="mt-5 text-lg leading-relaxed text-slate-700">
-        Een kilometerregistratie app is onmisbaar voor iedereen die zakelijk rijdt. Als
-        ZZP'er gebruik je een sluitende administratie om de onbelaste kilometervergoeding
-        van €0,23 per zakelijke kilometer te onderbouwen. Rijd je in een auto van de zaak,
-        dan bewaakt de app de grens van 500 privékilometers per jaar, zodat je bijtelling
-        kunt voorkomen. Voor werknemers met een eigen auto en een vergoeding per kilometer
-        is de app de eenvoudigste manier om elke kilometer netjes te declareren.
-      </p>
-      <p class="mt-5 text-lg leading-relaxed text-slate-700">
-        Ook voor kleine bedrijven met meerdere voertuigen is de app geschikt: met Premium
-        beheer je onbeperkt auto's en bestelbussen, elk met een eigen sluitende
-        kilometeradministratie. Woon-werkverkeer wordt als aparte categorie bijgehouden,
-        precies zoals de Belastingdienst het wil zien. En omdat je je administratie 7 jaar
-        moet bewaren, staat met cloud-back-up alles automatisch veilig opgeslagen binnen de
-        EU. Meer over de fiscale kant lees je op onze pagina over
-        <a href="/kilometervergoeding" class="font-semibold text-merk underline">kilometervergoeding</a>,
-        en de bredere uitleg vind je op
-        <a href="/kilometerregistratie-app" class="font-semibold text-merk underline">kilometers bijhouden</a>.
-      </p>
-    </div>
-  </section>
-
-  <!-- GRATIS BEGINNEN -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-3xl" data-reveal>
-        <span class="eyebrow">Zonder drempel</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Gratis beginnen, upgraden wanneer jij wilt</h2>
-        <p class="mt-5 text-lg leading-relaxed text-slate-700">
-          Je hoeft niets te betalen om te starten. In de gratis versie leg je onbeperkt
-          ritten handmatig vast volgens de eisen van de Belastingdienst, exporteer je naar
-          PDF of Excel en beheer je één voertuig. Wil je nooit meer een rit vergeten, dan
-          stap je over naar Premium voor {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per
-          jaar. Daarmee krijg je automatische rit-detectie via GPS en auto-Bluetooth op
-          Android, optionele iBeacon, cloud-back-up in de EU en onbeperkt voertuigen.
-        </p>
-        <p class="mt-5 text-lg leading-relaxed text-slate-700">
-          Zo bepaal jij het tempo. Test eerst gratis of een app voor km registratie bij je
-          past, en upgrade pas als je het gemak van automatisering wilt. Geen
-          proefperiode die stilletjes doorloopt, geen verplicht abonnement — gewoon een
-          eerlijke kilometerregistratie app. Liever eerst handmatig? Bekijk dan onze
-          <a href="/gratis-rittenregistratie-app" class="font-semibold text-merk underline">gratis rittenregistratie app</a>.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/download" class="btn-primary">Gratis downloaden</a>
-          <a href="/prijzen" class="btn-ghost">Gratis vs Premium →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Veelgestelde vragen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Kilometerregistratie app — veelgestelde vragen</h2>
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl space-y-4">
-      {faq.map((f, i) => (
-        <details class="card group" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-            {f.v}
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-        </details>
-      ))}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a href="/" class="btn-ghost">Terug naar home →</a>
-    </div>
-  </section>
+  <Verder links={verwant(Astro.url.pathname)} />
 
   <CtaBand />
 </Layout>

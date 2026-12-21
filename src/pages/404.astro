@@ -1,19 +1,56 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { TOPICS } from '../consts';
+
+const snel = [
+  { label: 'Home', tekst: 'Wat de app doet, in het kort', href: '/' },
+  { label: 'Veelgestelde vragen', tekst: 'Factuur, tweede auto, wachtwoord, iPhone', href: '/faq/' },
+  { label: 'Download', tekst: 'De app voor Android, in Google Play', href: '/download/' },
+  { label: 'Prijzen', tekst: 'Gratis en Premium naast elkaar', href: '/prijzen/' },
+  { label: 'Functies', tekst: 'Alles wat de app doet, per onderdeel', href: '/functies/' },
+  { label: 'Hoe het werkt', tekst: 'Instellen in zes stappen', href: '/hoe-het-werkt/' },
+];
 ---
-<Layout title="Pagina niet gevonden" description="Deze pagina bestaat niet." noindex={true}>
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x grid place-items-center py-32 text-center">
-      <p class="text-7xl font-extrabold gradient-text">404</p>
-      <h1 class="mt-4 text-3xl font-extrabold sm:text-4xl">Pagina niet gevonden</h1>
-      <p class="mt-4 max-w-md text-zacht">
-        Deze pagina bestaat niet (meer). Ga terug naar de homepage of bekijk de functies.
+
+<Layout title="Pagina niet gevonden" description="Deze pagina bestaat niet of is verplaatst. Ga verder naar de homepage, de veelgestelde vragen, de download of de prijzen." noindex={true}>
+  <section class="aurora">
+    <div class="container-x py-16 lg:py-20">
+      <p class="eyebrow">Fout 404</p>
+      <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Pagina niet gevonden</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+        Deze pagina bestaat niet, of is verplaatst. Controleer het adres, of ga verder via een van de
+        pagina’s hieronder.
       </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href="/" class="btn-primary">Naar home</a>
-        <a href="/functies" class="btn-ghost">Bekijk functies</a>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/" class="btn-primary">Naar de homepage</a>
+        <a href="/faq/" class="btn-ghost">Veelgestelde vragen</a>
       </div>
     </div>
+  </section>
+
+  <section class="container-x py-16">
+    <h2 class="text-2xl font-extrabold">Waar je waarschijnlijk naar zocht</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {snel.map((s) => (
+        <li>
+          <a href={s.href} class="group block h-full rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-merk">
+            <span class="block text-[17px] font-bold text-ink group-hover:text-merk">{s.label}</span>
+            <span class="mt-1 block text-[15px] leading-relaxed text-zacht">{s.tekst}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="mt-14 text-2xl font-extrabold">Uitleg over rittenregistratie</h2>
+    <ul class="mt-6 grid gap-x-8 gap-y-3 text-[16px] sm:grid-cols-2 lg:grid-cols-3">
+      {TOPICS.map((t) => (
+        <li><a href={t.href} class="font-semibold text-slate-700 underline-offset-4 hover:text-merk hover:underline">{t.label}</a></li>
+      ))}
+    </ul>
+
+    <p class="mt-12 max-w-2xl text-[16px] leading-relaxed text-slate-700">
+      Kwam je hier via een link op onze site of in de app, laat het ons dan weten via
+      <a href="/support/" class="font-semibold text-merk underline underline-offset-2">support</a>. Dan herstellen we de link.
+    </p>
   </section>
 </Layout>

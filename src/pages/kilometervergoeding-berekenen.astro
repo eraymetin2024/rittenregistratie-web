@@ -1,0 +1,374 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import { SITE, KM_TARIEF } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+import { verwant } from '../data/paginas';
+
+const BRON = {
+  ondernemer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
+  prive: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/inkomstenbelasting_voor_ondernemers/gebruik_privevervoermiddel',
+  loon: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/berichten/nieuws/verhoging-onbelaste-kilometervergoeding-hoe-verwerkt-u-dit-in-de-loonaangifte',
+  rijk: 'https://www.rijksoverheid.nl/vraag-en-antwoord/inkomstenbelasting/wat-is-de-maximale-kilometervergoeding-die-ik-van-mijn-werkgever-kan-ontvangen',
+};
+
+const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const voorbeelden = [2500, 5000, 10000, 15000, 20000, 30000].map((km) => ({
+  km: km.toLocaleString('nl-NL'),
+  a: euro(km * KM_TARIEF[2025]),
+  b: euro(km * KM_TARIEF[2026]),
+  v: euro(km * (KM_TARIEF[2026] - KM_TARIEF[2025])),
+}));
+
+const vragen: Vraag[] = [
+  {
+    id: 'hoeveel',
+    groep: 'belasting',
+    v: 'Hoeveel is de kilometervergoeding in 2026?',
+    a:
+      'In 2026 is de onbelaste kilometervergoeding € 0,25 per kilometer. In 2024 en 2025 was dat € 0,23. ' +
+      'De verhoging geldt met terugwerkende kracht vanaf 1 januari 2026.',
+  },
+  {
+    id: 'formule',
+    groep: 'belasting',
+    v: 'Hoe bereken je de kilometervergoeding?',
+    a:
+      'Vermenigvuldig het aantal zakelijke kilometers met het bedrag per kilometer. Bij 12.000 zakelijke ' +
+      'kilometers in 2026 is dat 12.000 × € 0,25 = € 3.000. Voor woon-werkverkeer reken je de enkele reisafstand ' +
+      'keer twee, keer het aantal dagen dat je reist.',
+  },
+  {
+    id: 'zzp',
+    groep: 'belasting',
+    v: 'Geldt de kilometervergoeding ook voor zzp’ers?',
+    a:
+      'Ja, maar het heet dan geen vergoeding. Rijd je als ondernemer zakelijk met je privéauto, dan trek je ' +
+      '€ 0,25 per zakelijke kilometer af van je winst. Brandstof, verzekering en onderhoud zitten in dat bedrag ' +
+      'en trek je niet nog eens apart af.',
+  },
+  {
+    id: 'meer',
+    groep: 'belasting',
+    v: 'Mag mijn werkgever meer dan € 0,25 per kilometer vergoeden?',
+    a:
+      'Dat mag, maar het deel boven de € 0,25 is loon waarover belasting wordt betaald, tenzij je werkgever het ' +
+      'onderbrengt in de vrije ruimte van de werkkostenregeling. De € 0,25 is een maximum voor de onbelaste ' +
+      'vergoeding en geen recht: een werkgever mag ook minder of niets vergoeden, afhankelijk van je cao of contract.',
+  },
+  {
+    id: 'woonwerk',
+    groep: 'belasting',
+    v: 'Telt woon-werkverkeer mee?',
+    a:
+      'Voor de onbelaste vergoeding van een werkgever en voor de aftrek van een ondernemer telt woon-werkverkeer ' +
+      'mee als zakelijk. Voor de btw telt het juist als privé. Houd woon-werkritten daarom apart bij.',
+  },
+  {
+    id: 'fiets',
+    groep: 'belasting',
+    v: 'Geldt hetzelfde bedrag voor de fiets en de motor?',
+    a:
+      'Ja. Het bedrag per kilometer is hetzelfde voor een auto, een motor en een fiets waarmee je zakelijk rijdt, ' +
+      'en het maakt niet uit hoeveel kilometer je rijdt of op welke brandstof.',
+  },
+  {
+    id: 'bewijs',
+    groep: 'belasting',
+    v: 'Wat moet ik bijhouden om het bedrag te onderbouwen?',
+    a:
+      'Een overzicht van je zakelijke ritten: per rit de datum, het vertrek- en aankomstadres en het aantal ' +
+      'kilometers. Als ondernemer bewaar je dat zeven jaar bij je administratie. Een app die ritten vanzelf ' +
+      'vastlegt, levert dat overzicht zonder dat je iets hoeft op te schrijven.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Kilometervergoeding berekenen 2026: rekenhulp en uitleg',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/kilometervergoeding-berekenen/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Rekenhulp kilometervergoeding',
+    url: `${SITE.domein}/kilometervergoeding-berekenen/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Kilometervergoeding 2026', item: SITE.domein + '/kilometervergoeding/' },
+      { '@type': 'ListItem', position: 3, name: 'Kilometervergoeding berekenen', item: SITE.domein + '/kilometervergoeding-berekenen/' },
+    ],
+  },
+  faqSchema(vragen),
+];
+---
+
+<Layout
+  volledigeTitel="Kilometervergoeding berekenen 2026: rekenhulp (€ 0,25 per km)"
+  description="Bereken je kilometervergoeding voor 2026: zakelijke kilometers of woon-werkverkeer, € 0,25 per km. Met formule en voorbeelden voor zzp’ers en werknemers."
+  ogType="article"
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <a href="/kilometervergoeding/" class="hover:text-merk">Kilometervergoeding 2026</a> ›
+        <span class="text-slate-700">Berekenen</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Kilometervergoeding berekenen voor 2026
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Vul je kilometers in en je ziet direct het bedrag. De rekenhulp werkt met de bedragen van de
+        Belastingdienst: € 0,25 per kilometer in 2026, € 0,23 in 2024 en 2025.
+      </p>
+    </div>
+  </section>
+
+  <!-- Rekenhulp -->
+  <section class="container-x py-12">
+    <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr]" id="rekenhulp">
+      <form class="rounded-2xl border border-slate-200 p-6 sm:p-8" onsubmit="return false">
+        <h2 class="text-2xl font-extrabold">Rekenhulp</h2>
+        <fieldset class="mt-5">
+          <legend class="text-sm font-bold text-slate-700">Wat wil je berekenen?</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-300 px-4 py-3 text-[15px] font-semibold has-[:checked]:border-merk has-[:checked]:bg-merk/5">
+              <input type="radio" name="soort" value="zakelijk" checked class="accent-[#2F6BFF]" /> Zakelijke kilometers
+            </label>
+            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-300 px-4 py-3 text-[15px] font-semibold has-[:checked]:border-merk has-[:checked]:bg-merk/5">
+              <input type="radio" name="soort" value="woonwerk" class="accent-[#2F6BFF]" /> Woon-werkverkeer
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <label class="block text-sm font-bold text-slate-700">
+            Jaar
+            <select id="jaar" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[16px] font-semibold">
+              <option value="2026" selected>2026 (€ 0,25 per km)</option>
+              <option value="2025">2025 (€ 0,23 per km)</option>
+              <option value="2024">2024 (€ 0,23 per km)</option>
+            </select>
+          </label>
+
+          <label class="block text-sm font-bold text-slate-700" data-toon="zakelijk">
+            Zakelijke kilometers per jaar
+            <input id="km" type="number" inputmode="numeric" min="0" step="1" value="12000" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 text-[16px] font-semibold" />
+          </label>
+
+          <label class="block text-sm font-bold text-slate-700" data-toon="woonwerk" hidden>
+            Enkele reisafstand in km
+            <input id="enkel" type="number" inputmode="decimal" min="0" step="0.1" value="25" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 text-[16px] font-semibold" />
+          </label>
+          <label class="block text-sm font-bold text-slate-700" data-toon="woonwerk" hidden>
+            Reisdagen per jaar
+            <input id="dagen" type="number" inputmode="numeric" min="0" max="366" step="1" value="214" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 text-[16px] font-semibold" />
+            <span class="mt-1 block text-xs font-normal text-zacht">214 dagen is de vuistregel bij vijf dagen per week.</span>
+          </label>
+        </div>
+      </form>
+
+      <div class="rounded-2xl bg-ink p-6 text-white sm:p-8" aria-live="polite">
+        <p class="text-sm font-bold uppercase tracking-wide text-merk-light">Uitkomst</p>
+        <p class="mt-3 text-5xl font-extrabold tracking-tight" id="uit-jaar">€ 3.000,00</p>
+        <p class="mt-1 text-slate-300">per jaar</p>
+        <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-[15px]">
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">Per maand</dt><dd class="font-bold" id="uit-maand">€ 250,00</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">Kilometers</dt><dd class="font-bold" id="uit-km">12.000 km</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">Bedrag per km</dt><dd class="font-bold" id="uit-tarief">€ 0,25</dd></div>
+        </dl>
+        <p class="mt-6 text-[13px] leading-relaxed text-slate-400">
+          Rekenvoorbeeld, geen advies. De uitkomst is het bedrag dat onbelast vergoed mag worden of dat je als
+          ondernemer van je winst mag aftrekken.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x pb-6">
+    <article class="prose-x max-w-3xl">
+      <h2>De formule</h2>
+      <p>
+        De berekening is eenvoudig. Er is één bedrag per kilometer, ongeacht hoeveel je rijdt, in welke auto of op
+        welke brandstof:
+      </p>
+      <p class="rounded-xl border border-slate-200 bg-mist px-5 py-4 !text-[18px] font-bold text-ink">
+        zakelijke kilometers × € 0,25 = kilometervergoeding 2026
+      </p>
+      <p>Voor woon-werkverkeer reken je eerst het aantal kilometers uit:</p>
+      <p class="rounded-xl border border-slate-200 bg-mist px-5 py-4 !text-[18px] font-bold text-ink">
+        enkele reisafstand × 2 × aantal reisdagen × € 0,25
+      </p>
+      <p>
+        Woon je 25 kilometer van je werk en reis je 214 dagen per jaar, dan is dat 25 × 2 × 214 = 10.700 kilometer,
+        ofwel € 2.675 per jaar. Werk je twee dagen per week thuis, reken dan met de dagen dat je echt reist.
+      </p>
+
+      <h2>Voorbeelden: wat levert het op?</h2>
+      <p>
+        De verhoging van € 0,23 naar € 0,25 lijkt klein, maar loopt op. De laatste kolom laat zien wat je er in
+        2026 bij krijgt ten opzichte van 2025.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th>Zakelijke km per jaar</th><th>2025 (€ 0,23)</th><th>2026 (€ 0,25)</th><th>Verschil</th></tr>
+          </thead>
+          <tbody>
+            {voorbeelden.map((r) => (
+              <tr><td class="font-semibold text-ink">{r.km} km</td><td>{r.a}</td><td class="font-semibold text-ink">{r.b}</td><td>{r.v}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Voor wie geldt welk bedrag?</h2>
+      <h3>Zzp’er of eenmanszaak met een privéauto</h3>
+      <p>
+        Rijd je zakelijk met je eigen auto, dan trek je in 2026 voor elke zakelijke kilometer € 0,25 af van je
+        winst. Dat is geen vergoeding die je ontvangt, maar een kostenpost in je administratie. In dat bedrag
+        zitten alle autokosten, zoals brandstof, verzekering en onderhoud. Je mag die
+        kosten dus niet daarnaast nog eens opvoeren. De Belastingdienst beschrijft dit bij
+        <a href={BRON.ondernemer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
+      </p>
+      <p>
+        Staat de auto juist op de zaak, dan werkt het andersom: je trekt de werkelijke autokosten af en telt een
+        bedrag voor privégebruik bij, tenzij je met een rittenregistratie aantoont dat je niet meer dan 500
+        kilometer privé reed. Daarover lees je meer bij de
+        <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>.
+      </p>
+      <h3>Werknemer met een eigen auto</h3>
+      <p>
+        Je werkgever mag je in 2026 tot € 0,25 per kilometer onbelast vergoeden, voor zakelijke ritten en voor
+        woon-werkverkeer. Dat is een maximum en geen recht: wat je krijgt, staat in je cao of arbeidscontract.
+        Vergoedt je werkgever meer, dan is het meerdere loon, tenzij het in de vrije ruimte van de
+        werkkostenregeling past. De Rijksoverheid legt het uit bij
+        <a href={BRON.rijk} target="_blank" rel="noopener">de maximale kilometervergoeding van je werkgever</a>.
+      </p>
+      <h3>Werknemer met een auto van de zaak</h3>
+      <p>
+        Dan krijg je geen kilometervergoeding, want de werkgever betaalt de auto al. Hier gaat het om de
+        bijtelling, en om de vraag of je onder de 500 privékilometers blijft.
+      </p>
+
+      <h2>De verhoging van 2026 en de terugwerkende kracht</h2>
+      <p>
+        De verhoging naar € 0,25 is in de loop van 2026 bekendgemaakt en geldt met terugwerkende kracht vanaf
+        1 januari 2026. Dat heeft twee gevolgen:
+      </p>
+      <ul>
+        <li>
+          <strong>Ondernemers</strong> rekenen over heel 2026 met € 0,25, ook voor ritten uit januari. Heb je je
+          administratie tot de zomer met € 0,23 bijgehouden, reken het jaar dan opnieuw door.
+        </li>
+        <li>
+          <strong>Werkgevers</strong> mogen de twee cent per kilometer over de eerdere maanden alsnog onbelast
+          nabetalen. Hoe dat in de loonaangifte gaat, staat in het
+          <a href={BRON.loon} target="_blank" rel="noopener">nieuwsbericht van de Belastingdienst</a>.
+        </li>
+      </ul>
+      <p>
+        Doe je in 2026 aangifte over 2025, dan reken je voor dat jaar gewoon met € 0,23. Het bedrag hoort bij het
+        jaar waarin je reed. In Rittenregistratie.app gaat dat vanzelf: de app rekent per jaar met het bedrag dat
+        toen gold.
+      </p>
+
+      <h2>Waar het in de praktijk misgaat</h2>
+      <ul>
+        <li>
+          <strong>Schatten in plaats van bijhouden.</strong> “Ongeveer 10.000 kilometer” is geen onderbouwing.
+          Bij een controle telt alleen wat je per rit kunt laten zien.
+        </li>
+        <li>
+          <strong>Dubbel aftrekken.</strong> De € 0,25 én de tankbonnen opvoeren mag niet. Het is het één of
+          het ander.
+        </li>
+        <li>
+          <strong>Woon-werk en btw door elkaar.</strong> Voor de inkomstenbelasting is woon-werkverkeer zakelijk,
+          voor de btw is het privé. Houd het als aparte soort rit bij, dan kan je boekhouder beide kanten uitrekenen.
+        </li>
+        <li>
+          <strong>Het verkeerde jaar.</strong> Ritten uit 2025 met € 0,25 doorrekenen, of andersom.
+        </li>
+      </ul>
+
+      <h2>Zo houd je de kilometers bij</h2>
+      <p>
+        De rekenhulp hierboven werkt met een schatting. Voor je aangifte heb je de echte kilometers nodig, met per
+        rit de datum, het vertrek- en aankomstadres en de afstand. Dat kan in een schrift of in
+        <a href="/rittenregistratie-excel/">Excel</a>, als je het elke dag bijhoudt.
+      </p>
+      <p>
+        Met een <a href="/kilometerregistratie-app/">kilometerregistratie app</a> gaat het vanzelf. Je telefoon
+        legt de rit vast terwijl je rijdt, jij kiest na afloop zakelijk, woon-werk of privé. Bovenaan je rittenlijst
+        staat het bedrag dat je tot nu toe hebt opgebouwd, en aan het eind van het jaar exporteer je het overzicht
+        naar Excel. Lees hoe dat werkt bij <a href="/kilometers-bijhouden/">kilometers bijhouden</a>, of bekijk de
+        achtergrond op de pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>.
+      </p>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze rekenhulp geeft een rekenvoorbeeld en geen belastingadvies. Rittenregistratie.app is een
+          onafhankelijke app van {SITE.bedrijf} en heeft geen band met de Belastingdienst. De bedragen komen van
+          de Belastingdienst en de Rijksoverheid; de bronnen staan hieronder. Vraag bij twijfel je boekhouder.
+        </p>
+      </div>
+
+      <h2>Veelgestelde vragen</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.ondernemer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
+        <li><a href={BRON.prive} target="_blank" rel="noopener">Belastingdienst: Gebruik privévervoermiddel</a></li>
+        <li><a href={BRON.loon} target="_blank" rel="noopener">Belastingdienst: Verhoging onbelaste kilometervergoeding in de loonaangifte</a></li>
+        <li><a href={BRON.rijk} target="_blank" rel="noopener">Rijksoverheid: Maximale kilometervergoeding van je werkgever</a></li>
+      </ul>
+    </article>
+  </div>
+
+  <Verder links={verwant('/kilometervergoeding-berekenen/')} />
+  <CtaBand />
+</Layout>
+
+<script is:inline define:vars={{ tarieven: KM_TARIEF }}>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const geld = (n) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const getal = (el) => Math.max(0, parseFloat(String(el.value).replace(',', '.')) || 0);
+    const reken = () => {
+      const soort = document.querySelector('input[name="soort"]:checked').value;
+      document.querySelectorAll('[data-toon]').forEach((el) => (el.hidden = el.dataset.toon !== soort));
+      const tarief = tarieven[$('jaar').value];
+      const km = soort === 'zakelijk' ? getal($('km')) : getal($('enkel')) * 2 * getal($('dagen'));
+      const bedrag = km * tarief;
+      $('uit-jaar').textContent = geld(bedrag);
+      $('uit-maand').textContent = geld(bedrag / 12);
+      $('uit-km').textContent = Math.round(km).toLocaleString('nl-NL') + ' km';
+      $('uit-tarief').textContent = geld(tarief);
+    };
+    document.querySelectorAll('#rekenhulp input, #rekenhulp select').forEach((el) => el.addEventListener('input', reken));
+    reken();
+  })();
+</script>

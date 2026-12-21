@@ -9,7 +9,7 @@ export default defineConfig({
   integrations: [
     tailwind(),
     // /admin is het interne beheerpaneel: noindex én niet in de sitemap.
-    sitemap({ filter: (page) => !page.includes('/admin') }),
+    sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/wachtwoord') }),
   ],
   build: { inlineStylesheets: 'auto' },
   compressHTML: true,

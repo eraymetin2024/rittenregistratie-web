@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { SITE } from '../consts';
+import { PAGINAS } from '../data/paginas';
+
+const groepen = [
+  {
+    titel: 'De regels',
+    tekst: 'Wat de Belastingdienst van een rittenregistratie vraagt, en wanneer je er een nodig hebt.',
+    sleutels: ['belastingdienst', 'verklaring', 'zzp'],
+  },
+  {
+    titel: 'Kilometervergoeding',
+    tekst: 'Het bedrag per kilometer in 2026, uitrekenen wat het oplevert en hoe je het onderbouwt.',
+    sleutels: ['vergoeding', 'berekenen', 'bijhouden'],
+  },
+  {
+    titel: 'Een app kiezen',
+    tekst: 'Hoe een app ritten vastlegt, wat gratis kan en waar je op let bij het vergelijken.',
+    sleutels: ['app', 'automatisch', 'gratis', 'beste'],
+  },
+  {
+    titel: 'Andere manieren',
+    tekst: 'Een formulier in Excel, een kastje in de auto of software voor meerdere rijders.',
+    sleutels: ['excel', 'kastje', 'software'],
+  },
+];
+
+const cijfers = [
+  ['€ 0,25', 'per zakelijke kilometer in 2026', '/kilometervergoeding/'],
+  ['500 km', 'privé per jaar is de grens voor de bijtelling', '/verklaring-geen-privegebruik-auto/'],
+  ['22%', 'bijtelling, of 18% zonder CO2-uitstoot', '/rittenregistratie-belastingdienst/'],
+  ['7 jaar', 'bewaar je de administratie', '/rittenregistratie-belastingdienst/'],
+];
+
+const alle = groepen.flatMap((g) => g.sleutels.map((k) => PAGINAS[k]));
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Kennisbank rittenregistratie',
+    url: `${SITE.domein}/kennisbank/`,
+    inLanguage: 'nl-NL',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: alle.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: p.titel,
+        url: SITE.domein + p.href,
+      })),
+    },
+  },
+];
+---
+
+<Layout
+  title="Kennisbank rittenregistratie"
+  description="Alles over rittenregistratie op één plek: de eisen van de Belastingdienst, de verklaring geen privégebruik, de kilometervergoeding van 2026 en apps."
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <p class="eyebrow">Kennisbank</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie, uitgelegd in gewone taal
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Dertien artikelen over de regels, de kilometervergoeding en de manieren om je ritten bij te houden.
+        Geschreven voor zzp’ers en werknemers met een auto van de zaak, met de bedragen van 2026 en een
+        verwijzing naar de bron bij de overheid.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-x py-12">
+    <h2 class="text-2xl font-extrabold">De cijfers van 2026</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cijfers.map(([getal, tekst, href]) => (
+        <a href={href} class="group rounded-2xl border border-slate-200 p-6 transition-colors hover:border-merk">
+          <p class="text-3xl font-extrabold text-ink group-hover:text-merk">{getal}</p>
+          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{tekst}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {groepen.map((g) => (
+    <section class="container-x border-t border-slate-200 py-12">
+      <div class="grid gap-8 lg:grid-cols-[280px_1fr]">
+        <div>
+          <h2 class="text-2xl font-extrabold">{g.titel}</h2>
+          <p class="mt-3 text-[15px] leading-relaxed text-zacht">{g.tekst}</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {g.sleutels.map((k) => (
+            <a href={PAGINAS[k].href} class="group rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-merk">
+              <h3 class="text-[17px] font-bold text-ink group-hover:text-merk">{PAGINAS[k].titel}</h3>
+              <p class="mt-2 text-[15px] leading-relaxed text-zacht">{PAGINAS[k].tekst}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="container-x border-t border-slate-200 py-12">
+    <div class="grid gap-8 lg:grid-cols-[280px_1fr]">
+      <div>
+        <h2 class="text-2xl font-extrabold">Over de app</h2>
+        <p class="mt-3 text-[15px] leading-relaxed text-zacht">Praktische vragen over installeren, betalen en je account.</p>
+      </div>
+      <ul class="grid gap-x-8 gap-y-3 text-[16px] font-semibold sm:grid-cols-2">
+        <li><a class="text-merk underline underline-offset-4" href="/hoe-het-werkt/">Hoe de app werkt, stap voor stap</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/functies/">Alle functies op een rij</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/prijzen/#factuur">Waar je de factuur vindt</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/faq/#tweede-auto">Een tweede auto toevoegen</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/faq/#wachtwoord">Wachtwoord vergeten</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/download/#iphone">Waarom er nog geen iPhone-versie is</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/beacon/">De beacon voor auto’s zonder Bluetooth</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/updates/">Wat er nieuw is in de app</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="container-x pb-4">
+    <p class="max-w-3xl rounded-2xl border border-slate-200 bg-mist p-6 text-[15px] leading-relaxed text-slate-700">
+      Deze artikelen zijn een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+      {SITE.bedrijf} en heeft geen band met de Belastingdienst. De officiële regels staan op belastingdienst.nl.
+    </p>
+  </section>
+
+  <CtaBand />
+</Layout>

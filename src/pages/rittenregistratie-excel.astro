@@ -1,377 +1,678 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
 import { SITE, PRIJZEN } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const kolommen = [
-  {
-    n: '1. Datum',
-    d: 'De datum van de rit. In een kilometerregistratie Excel zet je deze kolom vooraan, zodat je ritten chronologisch op volgorde staan.',
-  },
-  {
-    n: '2. Beginstand kilometerteller',
-    d: 'De kilometerstand bij vertrek. Samen met de eindstand maakt dit je rittenregistratie belastingdienst Excel sluitend.',
-  },
-  {
-    n: '3. Eindstand kilometerteller',
-    d: 'De kilometerstand bij aankomst. Het verschil met de beginstand is het aantal gereden kilometers.',
-  },
-  {
-    n: '4. Vertrekadres',
-    d: 'Het volledige adres waar de rit begon. Een postcode of plaatsnaam alleen is niet sluitend genoeg.',
-  },
-  {
-    n: '5. Aankomstadres',
-    d: 'Het volledige adres van de bestemming. Bij een retourrit registreer je de terugrit als aparte regel.',
-  },
-  {
-    n: '6. Gereden route',
-    d: 'De afgelegde route, vooral als je bent afgeweken van de kortste weg. Dit voorkomt discussie over het aantal kilometers.',
-  },
-  {
-    n: '7. Doel / karakter van de rit',
-    d: 'Het doel én of de rit zakelijk, woon-werk of privé is. Dit onderscheid is cruciaal voor je kilometervergoeding en bijtelling.',
-  },
-  {
-    n: '8. Aantal kilometers',
-    d: 'Het aantal kilometers van de rit (eindstand min beginstand). Handig als losse kolom om snel te kunnen optellen.',
-  },
+const BRON = {
+  bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  privevervoer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
+  bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
+};
+
+// Het ingevulde voorbeeld. De standen sluiten op elkaar aan en de totalen
+// onder de tabel worden hieruit berekend, zodat tekst en tabel gelijk blijven.
+const thuis = 'Sloestraat 15, Lewedorp';
+const ritten = [
+  { datum: '02-03-2026', km: 51, van: thuis, naar: 'Stationsplein 9, Bergen op Zoom', route: '', soort: 'Zakelijk', prive: 0, opm: 'Klantbezoek' },
+  { datum: '02-03-2026', km: 57, van: 'Stationsplein 9, Bergen op Zoom', naar: thuis, route: 'Via Goes, 6 km om voor een pakket', soort: 'Zakelijk', prive: 6, opm: 'Terugrit' },
+  { datum: '03-03-2026', km: 10, van: thuis, naar: 'Stationsplein 1, Goes', route: '', soort: 'Woon-werk', prive: 0, opm: '' },
+  { datum: '03-03-2026', km: 10, van: 'Stationsplein 1, Goes', naar: thuis, route: '', soort: 'Woon-werk', prive: 0, opm: '' },
+  { datum: '05-03-2026', km: 13, van: thuis, naar: 'Markt 1, Middelburg', route: '', soort: 'Zakelijk', prive: 0, opm: 'Overleg leverancier' },
+  { datum: '05-03-2026', km: 13, van: 'Markt 1, Middelburg', naar: thuis, route: '', soort: 'Zakelijk', prive: 0, opm: 'Terugrit' },
+  { datum: '07-03-2026', km: 10, van: thuis, naar: 'Grote Markt 1, Goes', route: '', soort: 'Privé', prive: 10, opm: '' },
+  { datum: '07-03-2026', km: 10, van: 'Grote Markt 1, Goes', naar: thuis, route: '', soort: 'Privé', prive: 10, opm: '' },
 ];
+const START = 48210;
+let stand = START;
+const regels = ritten.map((r) => {
+  const begin = stand;
+  stand += r.km;
+  return { ...r, begin, eind: stand };
+});
+const totaal = stand - START;
+const priveKm = ritten.reduce((s, r) => s + r.prive, 0);
+const woonwerkKm = ritten.filter((r) => r.soort === 'Woon-werk').reduce((s, r) => s + r.km, 0);
+const zakelijkKm = totaal - priveKm - woonwerkKm;
 
-const faq = [
+const formulierKolommen = [
+  'Datum',
+  'Beginstand',
+  'Eindstand',
+  'Km',
+  'Vertrekadres',
+  'Aankomstadres',
+  'Route (als die afwijkt)',
+  'Zakelijk, woon-werk of privé',
+  'Privé-km',
+];
+const kop = '!border !border-slate-400 !bg-white !px-2 !py-2 text-left !text-[12px] !font-bold !text-ink';
+const cel = '!border !border-slate-400 !px-2 !py-0 h-8';
+
+const vragen: Vraag[] = [
   {
-    v: 'Is een rittenregistratie in Excel toegestaan door de Belastingdienst?',
-    a: 'Ja, een rittenregistratie belastingdienst Excel is toegestaan, mits de administratie sluitend is en alle verplichte velden bevat. Het probleem is in de praktijk niet dat Excel verboden is, maar dat een handmatige kilometerregistratie Excel vaak fouten of gaten bevat — en dan is hij niet meer sluitend.',
+    id: 'officieel',
+    groep: 'belasting',
+    v: 'Moet ik een bepaald rittenregistratie formulier van de Belastingdienst gebruiken?',
+    a:
+      'Nee. De Belastingdienst schrijft geen vorm voor. Je mag je eigen formulier gebruiken, op papier, in Excel ' +
+      'of in een app, zolang de gegevens erin staan die de Belastingdienst vraagt en de kilometerstanden op ' +
+      'elkaar aansluiten.',
   },
   {
-    v: 'Waar vind ik een gratis rittenregistratie formulier of sjabloon?',
-    a: 'Je kunt eenvoudig zelf een gratis rittenregistratie formulier maken in Excel: zet de acht verplichte kolommen bovenaan en vul per rit een regel in. Hieronder beschrijven we precies welke kolommen je nodig hebt voor een sluitende km registratie formulier gratis opzet.',
+    id: 'excel-mag',
+    groep: 'belasting',
+    v: 'Mag ik mijn rittenregistratie in Excel bijhouden?',
+    a:
+      'Ja. Een rittenregistratie in Excel is toegestaan. Het bestand moet wel elke rit bevatten, met datum, ' +
+      'begin- en eindstand, vertrek- en aankomstadres en zakelijk of privé, en de standen moeten aansluiten.',
   },
   {
-    v: 'Welke kolommen moet mijn kilometer registratie Excel bevatten?',
-    a: 'Een sluitende ritregistratie Excel bevat: datum, beginstand, eindstand, vertrekadres, aankomstadres, gereden route, het doel/karakter (zakelijk, woon-werk of privé) en het aantal kilometers. Mis je een van deze velden, dan is je administratie mogelijk niet sluitend.',
+    id: 'kolommen',
+    groep: 'belasting',
+    v: 'Welke kolommen heeft een rittenregistratie formulier?',
+    a:
+      'Datum, beginstand, eindstand, vertrekadres, aankomstadres, de route als die afwijkt van de gebruikelijke, ' +
+      'zakelijk of privé, en het aantal privékilometers bij een gemengde rit. Boven het formulier staan merk, ' +
+      'type en kenteken van de auto en de periode waarin je hem gebruikte. Een kolom met het aantal kilometers ' +
+      'en een kolom voor een opmerking zijn handig, maar hoeven niet.',
   },
   {
-    v: 'Wat is het verschil tussen kilometers bijhouden in Excel en een app?',
-    a: 'Kilometers bijhouden in Excel doe je volledig handmatig: elke rit tik je zelf in. Een app legt ritten automatisch vast via GPS en Bluetooth, vult adressen en kilometerstanden zelf in en is daardoor sluitender en veel minder foutgevoelig dan een ritregistratie Excel.',
+    id: 'pdf',
+    groep: 'app',
+    v: 'Hoe krijg ik het rittenregistratie formulier als pdf?',
+    a:
+      'Klik op deze pagina op de knop bij het lege formulier en kies in het afdrukvenster “Opslaan als pdf”. ' +
+      'Je kunt het formulier ook direct afdrukken. Vanuit Excel maak je een pdf via Bestand, Opslaan als, en ' +
+      'dan pdf als bestandstype.',
   },
   {
-    v: 'Is Excel of een app sluitender voor de Belastingdienst?',
-    a: 'Een app is doorgaans sluitender. Bij km registratie zzp Excel is de kans groot dat je een rit vergeet of een kilometerstand verkeerd overtikt. Een app registreert automatisch en consequent, waardoor je administratie completer is en beter voldoet aan de eisen van de Belastingdienst.',
+    id: 'boekje',
+    groep: 'belasting',
+    v: 'Is een rittenregistratie boekje op papier nog toegestaan?',
+    a:
+      'Ja. Een boekje of een afgedrukt formulier mag, zolang je elke rit noteert met de kilometerstanden en de ' +
+      'adressen. Bewaar de ingevulde bladen zeven jaar en maak er voor de zekerheid een scan of foto van.',
   },
   {
-    v: 'Kan ik vanuit de app alsnog naar Excel exporteren?',
-    a: 'Ja. Je houdt je ritten automatisch bij in de app en exporteert ze met één tik naar Excel of PDF. Zo krijg je het beste van twee werelden: het gemak van automatisch registreren én een vertrouwd Excel-bestand voor je boekhouder.',
+    id: 'heen-terug',
+    groep: 'belasting',
+    v: 'Moet ik de heenrit en de terugrit apart invullen?',
+    a:
+      'Ja. Elke rit krijgt een eigen regel, met een eigen beginstand, eindstand, vertrekadres en aankomstadres. ' +
+      'Zo sluit elke regel aan op de volgende en is te zien dat je tussendoor niet ergens anders bent geweest.',
   },
   {
-    v: 'Hoe lang moet ik mijn rittenadministratie bewaren?',
-    a: 'De Belastingdienst kan tot zeven jaar terug controleren, dus je bewaart je rittenadministratie Excel of app-export minimaal zeven jaar. In de app staat je administratie veilig in de cloud (EU/AVG), zodat je niets kwijtraakt bij een nieuwe telefoon.',
+    id: 'priveauto',
+    groep: 'belasting',
+    v: 'Welk formulier gebruik ik voor de kilometervergoeding met mijn privéauto?',
+    a:
+      'Dan volstaat een eenvoudiger km registratie formulier: per zakelijke rit de datum, het vertrek- en ' +
+      'aankomstadres, het aantal kilometers en het doel. Het bedrag is in 2026 € 0,25 per zakelijke kilometer.',
   },
   {
-    v: 'Heb je een kilometerregistratie voorbeeld?',
-    a: 'Het kilometerregistratie voorbeeld hieronder toont een ingevulde regel met alle acht kolommen. Gebruik het als blauwdruk voor je eigen formulier rittenregistratie, of stap over op de app die deze regels automatisch voor je invult.',
+    id: 'app-export',
+    groep: 'app',
+    v: 'Kan ik vanuit de app naar Excel exporteren?',
+    a:
+      'Ja. In Rittenregistratie.app exporteer je je ritten per maand of per jaar naar Excel, ook in de gratis ' +
+      'versie. Het PDF-rapport zit in Premium. De app is er voor Android; een iPhone-versie is er nog niet.',
+  },
+  {
+    id: 'bewaren',
+    groep: 'belasting',
+    v: 'Hoe lang bewaar ik het ingevulde formulier?',
+    a:
+      'Zeven jaar, net als de rest van je administratie. Dat geldt voor een papieren boekje, een Excel-bestand ' +
+      'en een export uit een app.',
   },
 ];
 
 const jsonld = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Rittenregistratie Excel',
-    description:
-      'Gratis rittenregistratie Excel-sjabloon: welke kolommen je moet bijhouden voor de Belastingdienst en waarom een app sluitender is dan Excel.',
-    url: SITE.domein + '/rittenregistratie-excel',
-    inLanguage: 'nl-NL',
-    isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
-  },
-  {
-    '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Rittenregistratie Excel: gratis sjabloon en de verplichte kolommen',
+    headline: 'Rittenregistratie formulier: gratis voorbeeld voor Excel, pdf of boekje',
+    description:
+      'Een ingevuld voorbeeld van een rittenregistratie met de kolommen die de Belastingdienst vraagt, een leeg formulier om af te drukken en uitleg om het in Excel op te zetten.',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
     inLanguage: 'nl-NL',
-    author: { '@type': 'Organization', name: SITE.bedrijf },
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
-    mainEntityOfPage: SITE.domein + '/rittenregistratie-excel',
+    mainEntityOfPage: `${SITE.domein}/rittenregistratie-excel/`,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Rittenregistratie Excel',
-        item: SITE.domein + '/rittenregistratie-excel',
-      },
+      { '@type': 'ListItem', position: 2, name: 'Rittenregistratie en de Belastingdienst', item: SITE.domein + '/rittenregistratie-belastingdienst/' },
+      { '@type': 'ListItem', position: 3, name: 'Rittenregistratie formulier en Excel', item: SITE.domein + '/rittenregistratie-excel/' },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['voorbeeld', 'Ingevuld voorbeeld'],
+  ['formulier', 'Leeg formulier (pdf of print)'],
+  ['kolommen', 'De kolommen uitgelegd'],
+  ['excel', 'Opzetten in Excel'],
+  ['boekje', 'Een boekje op papier'],
+  ['kilometerregistratie', 'Formulier voor een privéauto'],
+  ['valkuilen', 'Waar het in Excel misgaat'],
+  ['vergelijk', 'Boekje, Excel of app'],
+  ['app', 'Bijhouden in de app, export naar Excel'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Rittenregistratie Excel — gratis sjabloon & kolommen"
-  description="Rittenregistratie Excel: gratis sjabloon, welke kolommen je moet bijhouden voor de Belastingdienst en waarom een app sluitender en minder foutgevoelig is dan Excel."
+  volledigeTitel="Rittenregistratie formulier: gratis voorbeeld, Excel en pdf"
+  description="Gratis rittenregistratie formulier met ingevuld voorbeeld. Neem de kolommen over in Excel of druk het lege formulier af als pdf of boekje, zonder aanmelden."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Gratis sjabloon + eerlijke uitleg</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          <span class="gradient-text">Rittenregistratie Excel</span>: gratis sjabloon en alle verplichte kolommen
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Een rittenregistratie in Excel is een prima start: hieronder vind je een gratis
-          sjabloon en precies welke kolommen je nodig hebt om sluitend te zijn voor de
-          Belastingdienst. We laten ook eerlijk zien waar een kilometerregistratie Excel
-          tekortschiet — en waarom een app vaak sluitender en minder foutgevoelig is.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="#sjabloon" class="btn-primary">Naar het sjabloon</a>
-          <a href="/download" class="btn-ghost">Liever automatisch? →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ 8 verplichte velden</span>
-          <span>✓ Voldoet aan de eisen van de Belastingdienst</span>
-          <span>✓ Gratis</span>
-        </div>
-      </div>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <a href="/rittenregistratie-belastingdienst/" class="hover:text-merk">Rittenregistratie en de Belastingdienst</a> ›
+        <span class="text-slate-700">Formulier en Excel</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie formulier: gratis voorbeeld voor Excel, pdf of boekje
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Een rittenregistratie mag je in Excel, op een afgedrukt formulier of in een boekje bijhouden. De
+        Belastingdienst schrijft geen vorm voor, wel de gegevens. Hieronder staat een ingevuld voorbeeld dat je
+        kunt overnemen, een leeg formulier dat je afdrukt of opslaat als pdf, en de formules om het in Excel
+        sluitend te houden.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
     </div>
   </section>
 
-  <!-- GRATIS SJABLOON -->
-  <section id="sjabloon" class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Begin hier</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Gratis rittenregistratie Excel-sjabloon</h2>
-      <p class="mt-4 text-zacht">
-        Je hebt geen duur programma nodig om te beginnen. Wil je gewoon je kilometers bijhouden
-        Excel-gewijs, dan maak je in een paar minuten je eigen rittenregistratie formulier gratis
-        in Excel met onderstaande opzet. Maak één werkblad per voertuig en één regel per rit.
-      </p>
-    </div>
-
-    <!-- Sjabloon-tabel -->
-    <div class="mx-auto mt-12 max-w-4xl card overflow-x-auto" data-reveal>
-      <p class="eyebrow">Kilometerregistratie voorbeeld</p>
-      <h3 class="mt-2 text-lg font-bold">Zo ziet een ingevulde regel eruit</h3>
-      <table class="mt-5 w-full min-w-[640px] border-collapse text-left text-[14px]">
-        <thead>
-          <tr class="border-b-2 border-slate-200 text-zacht">
-            <th class="py-2 pr-4 font-bold">Datum</th>
-            <th class="py-2 pr-4 font-bold">Beginstand</th>
-            <th class="py-2 pr-4 font-bold">Eindstand</th>
-            <th class="py-2 pr-4 font-bold">Vertrekadres</th>
-            <th class="py-2 pr-4 font-bold">Aankomstadres</th>
-            <th class="py-2 pr-4 font-bold">Doel / karakter</th>
-            <th class="py-2 font-bold">Km</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="border-b border-slate-100">
-            <td class="py-2 pr-4">14-06-2026</td>
-            <td class="py-2 pr-4">52.140</td>
-            <td class="py-2 pr-4">52.187</td>
-            <td class="py-2 pr-4">Sloestraat 15, Lewedorp</td>
-            <td class="py-2 pr-4">Coolsingel 40, Rotterdam</td>
-            <td class="py-2 pr-4">Klantbezoek · zakelijk</td>
-            <td class="py-2 font-bold">47</td>
-          </tr>
-          <tr class="border-b border-slate-100">
-            <td class="py-2 pr-4">14-06-2026</td>
-            <td class="py-2 pr-4">52.187</td>
-            <td class="py-2 pr-4">52.234</td>
-            <td class="py-2 pr-4">Coolsingel 40, Rotterdam</td>
-            <td class="py-2 pr-4">Sloestraat 15, Lewedorp</td>
-            <td class="py-2 pr-4">Retour · zakelijk</td>
-            <td class="py-2 font-bold">47</td>
-          </tr>
-          <tr>
-            <td class="py-2 pr-4">15-06-2026</td>
-            <td class="py-2 pr-4">52.234</td>
-            <td class="py-2 pr-4">52.252</td>
-            <td class="py-2 pr-4">Sloestraat 15, Lewedorp</td>
-            <td class="py-2 pr-4">Stationsplein 1, Goes</td>
-            <td class="py-2 pr-4">Woon-werk</td>
-            <td class="py-2 font-bold">18</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="mt-5 text-[13px] leading-relaxed text-zacht">
-        Tip: maak van "Doel / karakter" twee aparte kolommen (doel én zakelijk/woon-werk/privé) als
-        je het overzichtelijker wilt. Tel onderaan per categorie de kilometers op met een SOM-formule.
-      </p>
-    </div>
-
-    <p class="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-      Wil je liever helemaal niet zelf bijhouden? Bekijk dan onze
-      <a href="/gratis-rittenregistratie-app" class="font-semibold text-merk underline">gratis rittenregistratie app</a>
-      die deze kolommen automatisch voor je invult.
-    </p>
-  </section>
-
-  <!-- WELKE KOLOMMEN -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">De acht verplichte velden</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Welke kolommen moet je bijhouden?</h2>
-        <p class="mt-4 text-zacht">
-          Voor een sluitende rittenregistratie belastingdienst Excel zijn er acht velden die je
-          per rit moet vastleggen. Mis je er één, dan loop je het risico dat je administratie niet
-          sluitend is bij een controle.
-        </p>
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Boven het formulier: <strong>merk, type en kenteken</strong> van de auto en de <strong>periode</strong> waarin je hem gebruikte.</li>
+          <li>Per rit een eigen regel met <strong>datum, beginstand, eindstand, vertrekadres en aankomstadres</strong>.</li>
+          <li>Daarbij: de <strong>route</strong> als je omreed, <strong>zakelijk of privé</strong>, en de privékilometers bij een gemengde rit.</li>
+          <li>De eindstand van elke regel is de <strong>beginstand van de volgende</strong>. Dan is de registratie sluitend.</li>
+          <li>Het formulier en het voorbeeld op deze pagina zijn <strong>gratis</strong>, zonder aanmelden.</li>
+        </ul>
       </div>
-      <div class="mt-14 grid gap-6 sm:grid-cols-2">
-        {kolommen.map((k, i) => (
-          <div class="card" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-            <h3 class="text-lg font-bold">{k.n}</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-zacht">{k.d}</p>
+
+      <h2 id="voorbeeld">Ingevuld voorbeeld van een rittenregistratie</h2>
+      <p>
+        Dit is een week uit een rittenregistratie zoals hij hoort te zijn. Alle gegevens die de Belastingdienst
+        vraagt staan erin. De kolommen Km en Opmerking zijn een aanvulling: handig, maar niet verplicht.
+      </p>
+      <div class="mt-6 rounded-2xl border border-slate-200 p-5">
+        <dl id="voorbeeld-auto" class="grid gap-x-8 gap-y-1 text-[15px] sm:grid-cols-3">
+          <div><dt class="font-bold text-ink">Merk en type</dt><dd class="text-slate-700">Volkswagen Golf</dd></div>
+          <div><dt class="font-bold text-ink">Kenteken</dt><dd class="text-slate-700">XX-123-X</dd></div>
+          <div><dt class="font-bold text-ink">Periode</dt><dd class="text-slate-700">01-01-2026 t/m 31-12-2026</dd></div>
+        </dl>
+        <div class="overflow-x-auto">
+          <table id="voorbeeld-tabel" class="min-w-[1040px] !text-[14px]">
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Beginstand</th>
+                <th>Eindstand</th>
+                <th>Km</th>
+                <th>Vertrekadres</th>
+                <th>Aankomstadres</th>
+                <th>Route</th>
+                <th>Soort</th>
+                <th>Privé-km</th>
+                <th>Opmerking</th>
+              </tr>
+            </thead>
+            <tbody>
+              {regels.map((r) => (
+                <tr>
+                  <td class="whitespace-nowrap">{r.datum}</td>
+                  <td>{r.begin}</td>
+                  <td>{r.eind}</td>
+                  <td class="font-semibold text-ink">{r.km}</td>
+                  <td>{r.van}</td>
+                  <td>{r.naar}</td>
+                  <td>{r.route}</td>
+                  <td class="whitespace-nowrap">{r.soort}</td>
+                  <td>{r.prive}</td>
+                  <td>{r.opm}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="!text-[15px]">
+          Totaal deze week: {totaal} km, waarvan {zakelijkKm} km zakelijk, {woonwerkKm} km woon-werk en {priveKm} km privé.
+          De teller ging van {START} naar {stand}: dat is ook {totaal} km, dus de week sluit.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" id="kopieer" class="btn-ghost !px-4 !py-2.5 text-sm">Kopieer het voorbeeld voor Excel</button>
+          <span id="kopieer-status" class="text-[14px] text-zacht" role="status"></span>
+        </div>
+      </div>
+      <p>
+        De knop zet het voorbeeld op je klembord. Open een leeg werkblad in Excel, klik op cel A1 en plak. De
+        gegevens van de auto komen in de eerste drie regels, de kolomkoppen in regel 5 en de ritten vanaf regel
+        6. Vervang daarna de voorbeeldritten door je eigen ritten.
+      </p>
+      <h3>Wat je aan dit voorbeeld ziet</h3>
+      <ul>
+        <li>
+          <strong>Elke rit een eigen regel.</strong> De rit naar Bergen op Zoom en de rit terug staan apart, elk
+          met een eigen begin- en eindstand.
+        </li>
+        <li>
+          <strong>De standen lopen door.</strong> De eindstand van elke regel is de beginstand van de volgende.
+          Er zit geen gat tussen twee ritten.
+        </li>
+        <li>
+          <strong>Volledige adressen.</strong> Straat, huisnummer en plaats. Zo kan iemand anders de afstand
+          narekenen.
+        </li>
+        <li>
+          <strong>Omrijden staat apart.</strong> Op de terugweg van 2 maart is 6 kilometer omgereden voor iets
+          persoonlijks. De rit blijft zakelijk, de 6 kilometer tellen als privé.
+        </li>
+        <li>
+          <strong>Woon-werk is een eigen soort.</strong> Voor de bijtelling telt woon-werkverkeer als zakelijk,
+          voor de btw als privé. Door het apart te noteren kun je beide kanten op rekenen.
+        </li>
+      </ul>
+
+      <h2 id="formulier">Leeg rittenregistratie formulier: afdrukken of opslaan als pdf</h2>
+      <p>
+        Houd je de ritten liever op papier bij, of wil je het formulier als pdf bewaren, gebruik dan het lege
+        formulier hieronder. De knop opent het afdrukvenster van je browser met alleen het formulier, liggend op
+        A4 en met vijftien regels per blad. Kies daar je printer, of kies “Opslaan als pdf”. Staat het blad toch
+        staand, zet de afdrukstand dan op liggend.
+      </p>
+      <div class="mt-6 rounded-2xl border border-slate-200 p-5">
+        <div id="formulier-leeg">
+          <p class="!mt-0 !text-[18px] font-extrabold !text-ink">Rittenregistratie</p>
+          <div class="mt-3 grid gap-x-8 gap-y-3 text-[13px] text-ink sm:grid-cols-3">
+            <div class="border-b border-slate-400 pb-1">Merk en type:</div>
+            <div class="border-b border-slate-400 pb-1">Kenteken:</div>
+            <div class="border-b border-slate-400 pb-1">Periode: van &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; t/m</div>
           </div>
-        ))}
-      </div>
-      <p class="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-        Deze acht kolommen vormen samen het minimum voor een sluitend km registratie formulier gratis.
-        Meer weten over wat de fiscus precies eist? Lees
-        <a href="/rittenregistratie-belastingdienst" class="font-semibold text-merk underline">rittenregistratie en de Belastingdienst</a>.
-      </p>
-    </div>
-  </section>
-
-  <!-- EXCEL VS APP -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Eerlijk vergeleken</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Excel vs een app: wat is sluitender?</h2>
-      <p class="mt-4 text-zacht">
-        Een ritregistratie Excel is gratis en vertrouwd, maar heeft duidelijke nadelen. Hieronder
-        zetten we kilometers bijhouden in Excel eerlijk naast een automatische app. Steeds meer
-        ondernemers kiezen daarom voor online rittenregistratie, waarbij een online ritregistratie
-        in de cloud automatisch sluitend blijft.
-      </p>
-    </div>
-    <div class="mt-14 grid gap-6 md:grid-cols-2">
-      <div class="card" data-reveal>
-        <h3 class="text-lg font-bold">Kilometers bijhouden in Excel</h3>
-        <ul class="mt-4 space-y-3 text-[15px] text-slate-700">
-          <li class="flex items-start gap-3"><span class="mt-0.5 text-groen">✓</span><span>Gratis en vertrouwd</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5 text-groen">✓</span><span>Volledig zelf in te richten</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5 text-rose-500">✕</span><span>Volledig handmatig — elke rit zelf intikken</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5 text-rose-500">✕</span><span>Foutgevoelig: vergeten ritten en typefouten</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5 text-rose-500">✕</span><span>Geen automatische adressen of kilometerstanden</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5 text-rose-500">✕</span><span>Snel niet meer sluitend bij een gat in de reeks</span></li>
-        </ul>
-      </div>
-      <div class="card bg-gradient-to-br from-merk to-violet text-white" data-reveal style="--reveal-delay:90ms">
-        <h3 class="text-lg font-bold">Automatische app</h3>
-        <ul class="mt-4 space-y-3 text-[15px] opacity-95">
-          <li class="flex items-start gap-3"><span class="mt-0.5">✓</span><span>Automatische detectie via GPS, auto-Bluetooth en optioneel iBeacon</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5">✓</span><span>Adressen en kilometerstanden worden zelf ingevuld</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5">✓</span><span>Sluitend: alle 8 velden, geen gaten in de reeks</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5">✓</span><span>Woon-werk apart en bewaking van de 500 km-grens</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5">✓</span><span>Export naar PDF én Excel met één tik</span></li>
-          <li class="flex items-start gap-3"><span class="mt-0.5">✓</span><span>Veilige cloud-back-up (EU/AVG) — 7 jaar bewaard</span></li>
-        </ul>
-      </div>
-    </div>
-    <p class="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-      Conclusie: een rittenadministratie Excel is een goede start, maar een app is doorgaans
-      sluitender en kost je veel minder tijd. Je begint gratis; voor automatische detectie en
-      cloud-back-up kies je Premium voor {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar.
-      Vergelijk gerust met een losse
-      <a href="/kilometerregistratie-app" class="font-semibold text-merk underline">kilometerregistratie app</a>.
-    </p>
-  </section>
-
-  <!-- HET BESTE VAN TWEE WERELDEN -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal>
-          <span class="eyebrow">Toch je vertrouwde Excel</span>
-          <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Automatisch bijhouden, exporteren naar Excel</h2>
-          <p class="mt-4 text-zacht">
-            Je hoeft niet te kiezen tussen het gemak van een app en je vertrouwde Excel. De app houdt
-            je ritten automatisch bij en zet ze met één tik om in een Excel- of PDF-bestand. Zo lever
-            je bij een controle een sluitend rapport aan en kun je de data gebruiken voor je facturatie.
+          <div class="mt-4 overflow-x-auto">
+            <table class="!mt-0 w-full min-w-[720px] border-collapse">
+              <thead>
+                <tr>
+                  {formulierKolommen.map((k) => <th class={kop}>{k}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {[0, 1, 2, 3].map(() => (
+                  <tr>
+                    {formulierKolommen.map(() => <td class={cel}></td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="!mt-3 !text-[12px] !leading-snug !text-zacht">
+            Eén regel per rit. De eindstand van een regel is de beginstand van de volgende. Bewaar ingevulde
+            bladen zeven jaar.
           </p>
-          <ul class="mt-6 space-y-3">
-            {[
-              'Ritten automatisch geregistreerd — geen formulier rittenregistratie meer overtypen',
-              'Export naar Excel of PDF, klaar voor je boekhouder',
-              'Alle 8 verplichte velden altijd compleet',
-              'Voldoet aan de eisen van de Belastingdienst',
-            ].map((p) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-                <span class="text-[15px] text-slate-700">{p}</span>
-              </li>
-            ))}
-          </ul>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/download" class="btn-primary">Gratis beginnen</a>
-            <a href="/functies" class="btn-ghost">Bekijk de functies →</a>
-          </div>
         </div>
-        <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-          <div class="card w-full max-w-sm">
-            <p class="eyebrow">Export · 2 formaten</p>
-            <h3 class="mt-2 text-2xl font-extrabold">Eén tik naar Excel of PDF</h3>
-            <div class="mt-5 space-y-2 text-sm">
-              <div class="flex justify-between border-b border-slate-200 pb-2"><span class="text-zacht">Zakelijk</span><span class="font-bold">112 km</span></div>
-              <div class="flex justify-between border-b border-slate-200 pb-2"><span class="text-zacht">Woon-werk</span><span class="font-bold">36 km</span></div>
-              <div class="flex justify-between border-b border-slate-200 pb-2"><span class="text-zacht">Privé</span><span class="font-bold">14 km</span></div>
-              <div class="flex justify-between pt-1"><span class="text-zacht">Sluitend</span><span class="font-bold text-groen">✓ Ja</span></div>
-            </div>
-            <div class="mt-6 flex gap-2">
-              <span class="rounded-lg bg-merk/10 px-3 py-1.5 text-xs font-bold text-merk">Excel</span>
-              <span class="rounded-lg bg-merk/10 px-3 py-1.5 text-xs font-bold text-merk">PDF</span>
-            </div>
-            <a href="/prijzen" class="btn-ghost mt-6 w-full text-center">Bekijk de prijzen →</a>
-          </div>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" id="druk-af" class="btn-primary !px-4 !py-2.5 text-sm">Formulier afdrukken of opslaan als pdf</button>
+          <span class="text-[14px] text-zacht">Gratis, zonder aanmelden</span>
         </div>
       </div>
-    </div>
-  </section>
+      <p>
+        Leg een paar bladen met een pen in het dashboardkastje en vul de regel in zodra je de auto parkeert. Het
+        afgedrukte formulier werkt dan als een rittenregistratie boekje. Nummer de bladen, zodat te zien is dat
+        er geen blad ontbreekt.
+      </p>
 
-  <!-- FAQ -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Veelgestelde vragen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rittenregistratie Excel — veelgestelde vragen</h2>
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl space-y-4">
-      {faq.map((f, i) => (
-        <details class="card group" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-            {f.v}
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-        </details>
-      ))}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-    </div>
-  </section>
+      <h2 id="kolommen">De kolommen één voor één</h2>
+      <p>
+        De Belastingdienst noemt de gegevens die in een rittenregistratie horen. De volledige uitleg staat op de
+        pagina over de <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+        Voor het formulier komt het hierop neer.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Kolom</th><th>Wat je invult</th><th>Nodig?</th></tr></thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Datum</td><td>De dag van de rit</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Beginstand</td><td>De stand van de kilometerteller bij vertrek</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Eindstand</td><td>De stand van de kilometerteller bij aankomst</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Km</td><td>Eindstand min beginstand</td><td>Handig, volgt uit de standen</td></tr>
+            <tr><td class="font-semibold text-ink">Vertrekadres</td><td>Straat, huisnummer en plaats</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Aankomstadres</td><td>Straat, huisnummer en plaats</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Route</td><td>Hoe je reed, als dat niet de gebruikelijke weg was</td><td>Alleen bij een afwijkende route</td></tr>
+            <tr><td class="font-semibold text-ink">Soort</td><td>Zakelijk, woon-werk of privé</td><td>Ja, zakelijk of privé</td></tr>
+            <tr><td class="font-semibold text-ink">Privé-km</td><td>De kilometers die je privé reed of omreed</td><td>Ja, bij een gemengde rit</td></tr>
+            <tr><td class="font-semibold text-ink">Opmerking</td><td>Klant, project of reden van de rit</td><td>Handig bij vragen achteraf</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Boven het formulier, en dus niet per rit, staan het merk, het type en het kenteken van de auto en de
+        periode waarin je hem tot je beschikking had. Krijg je halverwege het jaar een andere auto, begin dan een
+        nieuw formulier met de beginstand van die auto.
+      </p>
 
+      <h2 id="excel">Het formulier opzetten in Excel</h2>
+      <p>
+        In Excel kan het formulier voor je rekenen en controleren. Dat is het voordeel boven papier. Zo zet je
+        het op, uitgaande van de indeling van het voorbeeld: kolomkoppen in regel 5, de eerste rit in regel 6.
+      </p>
+      <ol>
+        <li>
+          <strong>Eén tabblad per auto en per jaar.</strong> Noem het bijvoorbeeld “Golf 2026”. Zet merk, type,
+          kenteken en periode in de bovenste regels.
+        </li>
+        <li>
+          <strong>Laat Excel de kilometers uitrekenen.</strong> Zet in D6 de formule <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=C6-B6</code> en trek
+          die naar beneden. Je typt dan alleen de standen over van de teller.
+        </li>
+        <li>
+          <strong>Voeg een controlekolom toe.</strong> Zet in K7 de formule <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=ALS(B7=C6;"";"gat")</code> en
+          trek die mee naar beneden tot je laatste rit. Sluit een beginstand niet aan op de vorige eindstand, dan staat er “gat” achter
+          de regel.
+        </li>
+        <li>
+          <strong>Maak van Soort een keuzelijst.</strong> Selecteer kolom H, kies Gegevens, Gegevensvalidatie,
+          Lijst, en vul in: <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">Zakelijk;Woon-werk;Privé</code>. Zo voorkom je schrijfvarianten die de
+          optelling in de war sturen.
+        </li>
+        <li>
+          <strong>Tel per soort op.</strong> Zet de totalen naast de tabel, bijvoorbeeld in kolom M:
+          <ul>
+            <li>privé: <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=SOM(I:I)</code></li>
+            <li>woon-werk: <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=SOM.ALS(H:H;"Woon-werk";D:D)</code></li>
+            <li>zakelijk: <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=SOM.ALS(H:H;"Zakelijk";D:D)-SOM.ALS(H:H;"Zakelijk";I:I)</code></li>
+          </ul>
+        </li>
+        <li>
+          <strong>Controleer of het jaar sluit.</strong> <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=MAX(C:C)-MIN(B:B)</code> geeft het verschil
+          tussen de laatste en de eerste tellerstand. Dat getal moet gelijk zijn aan <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">=SOM(D:D)</code>.
+        </li>
+      </ol>
+      <p>
+        Vul bij een privérit in de kolom Privé-km het hele aantal kilometers van de rit in, en bij een gemengde
+        rit alleen de kilometers die je omreed. Dan klopt de optelling hierboven. Rijd je in een auto van de zaak,
+        dan is het privétotaal het getal dat onder de 500 kilometer per jaar moet blijven. Hoe die grens werkt,
+        staat bij de <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>.
+      </p>
+      <p>
+        De formules werken ook in andere rekenbladen met een Nederlandse instelling. Gebruik je een Engelstalige
+        versie, dan heten de functies <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">IF</code> en <code class="rounded bg-mist px-1.5 py-0.5 text-[15px] text-ink">SUMIF</code> en staat er een komma waar hier een
+        puntkomma staat.
+      </p>
+
+      <h2 id="boekje">Een rittenregistratie boekje op papier</h2>
+      <p>
+        Een boekje in de auto is de oudste vorm en nog steeds toegestaan. Het werkt goed voor wie weinig ritten
+        op een dag maakt en de discipline heeft om bij elke stop de stand op te schrijven. Een paar dingen maken
+        het verschil:
+      </p>
+      <ul>
+        <li>Schrijf de eindstand op zodra je stilstaat, en niet aan het eind van de dag.</li>
+        <li>Schrijf met pen en streep een fout door, zodat de oude waarde leesbaar blijft.</li>
+        <li>Gebruik voor elke auto een eigen boekje, met merk, type, kenteken en periode op de eerste bladzijde.</li>
+        <li>Tel elke maand de kilometers per soort op en leg het totaal naast de tellerstand.</li>
+        <li>Maak aan het eind van het jaar een scan of foto van elke bladzijde. Papier raakt kwijt of nat.</li>
+      </ul>
+      <p>
+        Het nadeel van papier is het rekenwerk. Of de registratie sluit en hoeveel privékilometers je hebt
+        gereden, reken je zelf uit. Veel mensen typen het boekje daarom aan het eind van de maand over in Excel.
+      </p>
+
+      <h2 id="kilometerregistratie">Km registratie formulier voor een privéauto</h2>
+      <p>
+        Rijd je zakelijk met je eigen auto, dan heb je geen volledige rittenregistratie met privéritten en
+        tellerstanden nodig. Je onderbouwt dan alleen de zakelijke kilometers, waarvoor in 2026 een bedrag van
+        € 0,25 per kilometer geldt. In 2024 en 2025 was dat € 0,23. De regeling staat bij de Belastingdienst
+        onder <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
+        Een kilometerregistratie in Excel kan er dan zo uitzien:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[640px]">
+          <thead><tr><th>Datum</th><th>Van</th><th>Naar</th><th>Km</th><th>Doel</th></tr></thead>
+          <tbody>
+            <tr><td class="whitespace-nowrap">02-03-2026</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 9, Bergen op Zoom</td><td>51</td><td>Klantbezoek</td></tr>
+            <tr><td class="whitespace-nowrap">02-03-2026</td><td>Stationsplein 9, Bergen op Zoom</td><td>Sloestraat 15, Lewedorp</td><td>51</td><td>Terugrit</td></tr>
+            <tr><td class="whitespace-nowrap">05-03-2026</td><td>Sloestraat 15, Lewedorp</td><td>Markt 1, Middelburg</td><td>13</td><td>Overleg leverancier</td></tr>
+            <tr><td class="whitespace-nowrap">05-03-2026</td><td>Markt 1, Middelburg</td><td>Sloestraat 15, Lewedorp</td><td>13</td><td>Terugrit</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Dat zijn 128 zakelijke kilometers, ofwel 128 × € 0,25 = € 32,00. Reken een heel jaar door met de
+        <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>, of lees op de pagina
+        over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a> voor wie het bedrag geldt.
+      </p>
+
+      <h2 id="valkuilen">Waar het in Excel misgaat</h2>
+      <p>
+        Excel is toegestaan en voor veel mensen goed genoeg. De problemen zitten zelden in het bestand en bijna
+        altijd in het bijhouden.
+      </p>
+      <ul>
+        <li>
+          <strong>Je vult het achteraf in.</strong> Excel staat op je laptop, de rit maak je in de auto. Wie op
+          vrijdag de week invult, weet de tellerstand van dinsdagmiddag niet meer.
+        </li>
+        <li>
+          <strong>Een vergeten rit valt niet op.</strong> Zonder controlekolom zie je niet dat er tussen twee
+          regels 40 kilometer ontbreekt. Dat blijkt pas als de teller aan het eind van het jaar niet klopt.
+        </li>
+        <li>
+          <strong>Standen worden berekend in plaats van afgelezen.</strong> Wie de beginstand laat volgen uit de
+          vorige eindstand en de afstand uit een routeplanner haalt, krijgt een bestand dat altijd sluit, maar
+          niet meer overeenkomt met de teller in de auto.
+        </li>
+        <li>
+          <strong>Typefouten.</strong> Twee cijfers omgedraaid in een tellerstand en een rit is opeens 900
+          kilometer lang.
+        </li>
+        <li>
+          <strong>Eén bestand, geen kopie.</strong> Een laptop die crasht neemt zeven jaar bewaarplicht mee.
+          Bewaar het bestand op een tweede plek.
+        </li>
+      </ul>
+
+      <h2 id="vergelijk">Boekje, Excel of app</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-[640px]">
+          <thead><tr><th></th><th>Boekje of afgedrukt formulier</th><th>Excel</th><th>App op je telefoon</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="font-semibold text-ink">Wie vult de rit in</td>
+              <td>Jij, met pen</td>
+              <td>Jij, achter de computer</td>
+              <td>De telefoon tijdens het rijden; jij kiest de soort</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Optellen per soort</td>
+              <td>Met de hand</td>
+              <td>Met formules</td>
+              <td>Gebeurt in de app</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Gat in de standen</td>
+              <td>Zie je zelf, of niet</td>
+              <td>Met een controlekolom</td>
+              <td>De app wijst het aan</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Kosten</td>
+              <td>Papier en een pen</td>
+              <td>Geen, als je Excel al hebt</td>
+              <td>Gratis te gebruiken, Premium voor meer</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Toegestaan</td>
+              <td>Ja</td>
+              <td>Ja</td>
+              <td>Ja</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Alle drie zijn toegestaan. De keuze hangt af van hoeveel je rijdt. Bij twee zakelijke ritten per week is
+        een formulier prima vol te houden. Bij tien ritten per dag wordt overtypen een dagtaak, en dan is een
+        <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a> de moeite waard. Meer
+        manieren om <a href="/kilometers-bijhouden/">kilometers bij te houden</a> staan op een eigen pagina.
+      </p>
+
+      <h2 id="app">Bijhouden in de app, exporteren naar Excel</h2>
+      <p>
+        Je hoeft niet te kiezen tussen een app en een Excel-bestand. Rittenregistratie.app legt de rit vast
+        terwijl je rijdt en vult dezelfde kolommen als het formulier hierboven: datum, begin- en eindstand,
+        vertrek- en aankomstadres met postcode, en de soort rit die jij na afloop kiest. De app controleert of de
+        kilometerstanden aansluiten en wijst aan waar een gat zit.
+      </p>
+      <p>
+        Aan het eind van de maand of het jaar exporteer je alles naar Excel. Die export zit in de gratis versie,
+        net als onbeperkt zelf ritten invoeren en tien automatisch vastgelegde ritten per maand. Premium kost
+        {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar en voegt onbeperkt automatisch vastleggen, het
+        PDF-rapport en een maandrapport per mail toe. Wat je gratis krijgt, staat op de pagina over de
+        <a href="/gratis-rittenregistratie-app/">gratis rittenregistratie app</a>; de rest bij de
+        <a href="/prijzen/">prijzen</a>.
+      </p>
+      <p>
+        De app is er voor Android en staat in Google Play. Een iPhone-versie is er nog niet. Waarom dat zo is,
+        lees je op de <a href="/download/#iphone">downloadpagina</a>. Tot die tijd is het formulier op deze
+        pagina voor iPhone-gebruikers de eenvoudigste weg.
+      </p>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Het formulier en het voorbeeld zijn een hulpmiddel en geen belastingadvies. De adressen, het kenteken
+          en de kilometerstanden in het voorbeeld zijn verzonnen. Rittenregistratie.app is een onafhankelijke app
+          van {SITE.bedrijf}, niet verbonden aan of goedgekeurd door de Belastingdienst. Of een administratie
+          wordt geaccepteerd, beoordeelt de Belastingdienst zelf.
+        </p>
+      </div>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+        <li><a href={BRON.privevervoer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
+        <li><a href={BRON.bewaren} target="_blank" rel="noopener">Belastingdienst: Administratie bewaren</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Geen zin in overtypen?</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          De app voor Android vult deze kolommen tijdens het rijden. De export naar Excel is gratis.
+        </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
+      </div>
+    </aside>
+  </div>
+
+  <Verder links={verwant(Astro.url.pathname)} />
   <CtaBand />
 </Layout>
+
+<style is:global>
+  #afdruk-blad {
+    display: none;
+  }
+  @media print {
+    html.afdruk body > *:not(#afdruk-blad) {
+      display: none !important;
+    }
+    html.afdruk #afdruk-blad {
+      display: block;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    // Voorbeeld naar het klembord, met tabs tussen de kolommen, zodat het in
+    // Excel in losse cellen terechtkomt.
+    const knop = document.getElementById('kopieer');
+    const status = document.getElementById('kopieer-status');
+    const tabel = document.getElementById('voorbeeld-tabel');
+    const auto = document.getElementById('voorbeeld-auto');
+    const schoon = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+    if (knop && status && tabel && auto) {
+      knop.addEventListener('click', async () => {
+        const kopregels = Array.from(auto.children).map((d) => Array.from(d.children).map(schoon).join('\t'));
+        const rijen = Array.from(tabel.rows).map((r) => Array.from(r.cells).map(schoon).join('\t'));
+        const tekst = kopregels.concat([''], rijen).join('\n');
+        try {
+          await navigator.clipboard.writeText(tekst);
+          status.textContent = 'Gekopieerd. Plak het in cel A1 van een leeg werkblad.';
+        } catch (e) {
+          status.textContent = 'Kopiëren lukt niet in deze browser. Selecteer de tabel en kopieer hem zelf.';
+        }
+      });
+    }
+
+    // Leeg formulier afdrukken: alleen het formulier, liggend, met vijftien regels.
+    const druk = document.getElementById('druk-af');
+    const bron = document.getElementById('formulier-leeg');
+    if (druk && bron) {
+      druk.addEventListener('click', () => {
+        const oud = document.getElementById('afdruk-blad');
+        if (oud) oud.remove();
+        const blad = document.createElement('div');
+        blad.id = 'afdruk-blad';
+        const kopie = bron.cloneNode(true);
+        kopie.removeAttribute('id');
+        const tb = kopie.querySelector('tbody');
+        if (tb && tb.rows.length) {
+          while (tb.rows.length < 15) tb.appendChild(tb.rows[0].cloneNode(true));
+        }
+        blad.appendChild(kopie);
+        const stijl = document.createElement('style');
+        stijl.textContent = '@page { size: A4 landscape; margin: 12mm; }';
+        document.head.appendChild(stijl);
+        document.body.appendChild(blad);
+        document.documentElement.classList.add('afdruk');
+        // Even wachten met opruimen: sommige telefoons melden "klaar" al
+        // voordat het afdrukvoorbeeld is gemaakt.
+        const klaar = () => {
+          window.removeEventListener('afterprint', klaar);
+          setTimeout(() => {
+            document.documentElement.classList.remove('afdruk');
+            blad.remove();
+            stijl.remove();
+          }, 1000);
+        };
+        window.addEventListener('afterprint', klaar);
+        window.print();
+      });
+    }
+  })();
+</script>

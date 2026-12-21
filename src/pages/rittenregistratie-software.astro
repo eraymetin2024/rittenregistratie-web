@@ -1,97 +1,106 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import Phone from '../components/Phone.astro';
 import { SITE, PRIJZEN } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const functies = [
+const vragen: Vraag[] = [
   {
-    t: 'Automatisch kilometerstanden registreren',
-    d: 'Software die automatisch kilometerstanden registreren kan, scheelt je uren werk. De app detecteert elke rit via GPS, auto-Bluetooth en optioneel iBeacon en vult begin- en eindstand zelf in.',
+    id: 'vraag-wat',
+    groep: 'app',
+    v: 'Wat is rittenregistratie software?',
+    a:
+      'Elk programma waarmee je de ritten met een auto vastlegt en er een rapport van maakt. Dat kan een ' +
+      'Excel-bestand zijn, een programma waarin je ritten intikt, een app die ritten zelf vastlegt of een ' +
+      'kastje in de auto met een online portaal.',
   },
   {
-    t: 'Sluitende rittenadministratie',
-    d: 'Goede rittenadministratie software legt alle acht verplichte velden vast, zodat je administratie sluitend is en voldoet aan de eisen van de Belastingdienst.',
+    id: 'vraag-verschil',
+    groep: 'belasting',
+    v: 'Wat is het verschil tussen een rittenregistratie en een rittenadministratie?',
+    a:
+      'Er is geen verschil. Beide woorden staan voor het overzicht van alle ritten met een auto, met per rit ' +
+      'de datum, de kilometerstanden, de adressen en of de rit zakelijk of privé was. De Belastingdienst ' +
+      'spreekt van een rittenregistratie.',
   },
   {
-    t: 'Eén of meerdere voertuigen',
-    d: 'Of je nu ritregistratie software voor zelfstandigen met één auto zoekt of meerdere voertuigen beheert: je houdt per auto een aparte, sluitende administratie bij.',
+    id: 'vraag-verplicht',
+    groep: 'belasting',
+    v: 'Is speciale software verplicht voor een rittenregistratie?',
+    a:
+      'Nee. De Belastingdienst schrijft geen vorm voor. Een boekje, een Excel-bestand of een app mag allemaal, ' +
+      'zolang de gevraagde gegevens erin staan en de registratie sluitend is.',
   },
   {
-    t: 'Rapportages & export',
-    d: 'Een compleet kilometer registratie systeem levert rapportages op maat. Exporteer in één tik naar PDF of Excel — klaar voor je boekhouder of een controle.',
+    id: 'vraag-computer',
+    groep: 'app',
+    v: 'Is Rittenregistratie.app ook een programma voor de computer?',
+    a:
+      'Nee. Het is een app voor Android-telefoons; er is geen versie voor de computer en geen webportaal. De ' +
+      'Excel-export open je wel op je computer. Wil je alles achter je bureau bijhouden, dan past een ' +
+      'spreadsheet of een programma met invoer beter.',
   },
   {
-    t: 'Veilige cloud-back-up',
-    d: 'Je gegevens staan veilig in de cloud binnen de EU, conform de AVG. Wissel van telefoon zonder ook maar één rit te verliezen.',
+    id: 'vraag-koppeling',
+    groep: 'app',
+    v: 'Kan de app koppelen met mijn boekhoudpakket?',
+    a:
+      'Nee, er is geen koppeling met boekhoudpakketten. Je exporteert je ritten naar Excel, of met Premium naar ' +
+      'een PDF-rapport, en stuurt dat bestand naar je boekhouder. Met Premium kan de app het maandrapport ook ' +
+      'vanzelf mailen.',
   },
   {
-    t: 'Slimme classificatie',
-    d: 'Veeg ritten als zakelijk, woon-werk of privé. Het rit registratie systeem leert je vaste adressen en stelt de juiste categorie automatisch voor.',
-  },
-];
-
-const faq = [
-  {
-    v: 'Wat is rittenregistratie software precies?',
-    a: 'Rittenregistratie software is een programma of app waarmee je je zakelijke en privé kilometers vastlegt en beheert. Moderne rittenregistratie software draait als app op je telefoon en detecteert ritten automatisch, in plaats van dat je alles handmatig in een kilometerregistratie software-pakket of Excel-bestand tikt.',
+    id: 'vraag-autos',
+    groep: 'app',
+    v: 'Is de software geschikt voor meerdere auto’s?',
+    a:
+      'Ja, met Premium. Elke auto krijgt zijn eigen administratie en je wisselt van voertuig in de kop van je ' +
+      'rittenlijst. In de gratis versie houd je één voertuig bij.',
   },
   {
-    v: 'Wat is het verschil tussen rittenregistratie software en een app?',
-    a: 'Vroeger was kilometer registratie software vaak desktopsoftware of een spreadsheet. Een app is feitelijk dezelfde software, maar dan op je telefoon — en dat is voor ZZP en freelancers de beste keuze, omdat de telefoon altijd meereist en ritten zo automatisch worden vastgelegd.',
+    id: 'vraag-bedrijf',
+    groep: 'app',
+    v: 'Is de app geschikt voor een bedrijf met meerdere bestuurders?',
+    a:
+      'Niet als je een centraal overzicht zoekt. De app heeft geen webportaal en geen functies voor ' +
+      'wagenparkbeheer. Elke medewerker kan de app wel zelf gebruiken en zijn rapport naar de administratie ' +
+      'sturen. Wil je voor meerdere medewerkers afnemen, mail ons dan eerst.',
   },
   {
-    v: 'Welke ritregistratie software is het beste voor freelancers?',
-    a: 'De beste ritregistratie software voor freelancers werkt automatisch, is sluitend voor de Belastingdienst en is betaalbaar. Onze app start gratis; voor automatische detectie en cloud-back-up kies je Premium voor ' + PRIJZEN.maand + ' per maand of ' + PRIJZEN.jaar + ' per jaar.',
+    id: 'vraag-gegevens',
+    groep: 'privacy',
+    v: 'Waar staan mijn ritten?',
+    a:
+      'Op je eigen telefoon. Maak je een account aan, dan staat er ook een kopie op onze servers in de EU. ' +
+      'We tonen geen advertenties in de app en verkopen je gegevens niet.',
   },
   {
-    v: 'Werkt de software ook voor zelfstandigen met één auto?',
-    a: 'Ja. Ritregistratie software voor zelfstandigen met één auto is precies waar de app op is afgestemd: je houdt één voertuig sluitend bij, claimt je kilometervergoeding en voorkomt bijtelling — zonder ingewikkeld km registratie systeem.',
-  },
-  {
-    v: 'Wat zijn de tekortkomingen van handmatig bijhouden?',
-    a: 'De grootste handmatige ritregistratie software tekortkomingen zijn vergeten ritten, overgetypte kilometerstanden en gaten in de reeks — waardoor je administratie niet meer sluitend is. Een zakelijk rijden app lost dit op door ritten automatisch te detecteren en alle velden zelf in te vullen.',
-  },
-  {
-    v: 'Helpt de app ook met mijn belastingadministratie?',
-    a: 'Zeker. Als app voor rittenadministratie houdt de software je ritten sluitend bij en levert hij een compleet rapport voor je boekhouder. Daarmee is dit ritregistratie software freelancers belastingadministratie die je werk uit handen neemt rond de jaarafsluiting en een eventuele controle.',
-  },
-  {
-    v: 'Voldoet de software aan de eisen van de Belastingdienst?',
-    a: 'De rittenregistratie zzp software legt alle acht verplichte velden vast (datum, begin- en eindstand, vertrek- en aankomstadres, route, doel en het privé- of zakelijk karakter). Daarmee is je administratie sluitend en voldoet ze aan de eisen van de Belastingdienst.',
-  },
-  {
-    v: 'Kan ik de gegevens exporteren?',
-    a: 'Ja. Je exporteert je rittenadministratie als PDF of Excel. Zo lever je bij een controle in één tik een compleet, sluitend rapport aan en kun je de gegevens ook gebruiken voor je facturatie en boekhouding.',
-  },
-  {
-    v: 'Wat kost een goed ritregistratiesysteem?',
-    a: 'Veel ritregistratiesystemen werken met een dure hardwarekast en abonnement. Met onze software heb je geen kastje nodig: je begint gratis en betaalt voor automatisering ' + PRIJZEN.maand + ' per maand of ' + PRIJZEN.jaar + ' per jaar.',
-  },
-  {
-    v: 'Is mijn data veilig?',
-    a: 'Ja. Je rit registratie systeem-gegevens staan versleuteld in de cloud binnen de EU, conform de AVG. Je houdt zelf de controle en kunt je account en data op elk moment verwijderen.',
+    id: 'vraag-factuur',
+    groep: 'betalen',
+    v: 'Krijg ik een factuur voor mijn boekhouding?',
+    a:
+      'Ja, via Google. Je betaalt Premium in Google Play, en de btw-factuur download je op payments.google.com ' +
+      'met het Google-account waarmee je kocht.',
   },
 ];
 
 const jsonld = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Rittenregistratie software',
-    description:
-      'Rittenregistratie software vergeleken met een app: ontdek waarom een moderne app de beste kilometerregistratie software is voor ZZP en freelancers.',
-    url: SITE.domein + '/rittenregistratie-software',
-    inLanguage: 'nl-NL',
-    isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
-  },
-  {
-    '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Rittenregistratie software voor ZZP en freelancers',
+    headline: 'Rittenregistratie software: welk programma past bij jouw rittenadministratie',
+    description:
+      'Rittenregistratie software vergeleken: Excel, een programma, een app of een kastje met portaal. Wat een rittenadministratie moet bevatten en hoe je kiest.',
+    datePublished: '2026-06-14',
+    dateModified: '2026-12-21',
     inLanguage: 'nl-NL',
-    author: { '@type': 'Organization', name: SITE.bedrijf },
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
-    mainEntityOfPage: SITE.domein + '/rittenregistratie-software',
+    mainEntityOfPage: SITE.domein + '/rittenregistratie-software/',
   },
   {
     '@context': 'https://schema.org',
@@ -102,271 +111,360 @@ const jsonld = [
         '@type': 'ListItem',
         position: 2,
         name: 'Rittenregistratie software',
-        item: SITE.domein + '/rittenregistratie-software',
+        item: SITE.domein + '/rittenregistratie-software/',
       },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['wat-is', 'Wat het is'],
+  ['rittenadministratie', 'Wat erin moet staan'],
+  ['soorten', 'Vier soorten vergeleken'],
+  ['eisen', 'Waar goede software aan voldoet'],
+  ['zzp-mkb', 'Zzp en mkb'],
+  ['onze-app', 'Wat onze app wel en niet doet'],
+  ['export', 'Naar je boekhouder'],
+  ['kosten', 'Wat het kost'],
+  ['overstappen', 'Overstappen'],
+  ['kiezen', 'Zo kies je'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Rittenregistratie software voor ZZP & freelancers"
-  description="Rittenregistratie software vergeleken: waarom een moderne app de beste kilometerregistratie software is voor ZZP en freelancers. Sluitend, automatisch, PDF/Excel-export."
+  volledigeTitel="Rittenregistratie software: programma, Excel of app kiezen"
+  description="Rittenregistratie software vergeleken: Excel, een programma, een app of een kastje met portaal. Wat een rittenadministratie moet bevatten en hoe je kiest."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Software die meereist in je broekzak</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          <span class="gradient-text">Rittenregistratie software</span> die automatisch je kilometers vastlegt
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Rittenregistratie software hoeft niet log of duur te zijn. Onze app is de
-          moderne kilometerregistratie software die je zakelijke kilometers automatisch
-          vastlegt, sluitend bijhoudt voor de Belastingdienst en in één tik exporteert
-          naar PDF of Excel — zonder kastje en zonder spreadsheets.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/functies" class="btn-ghost">Bekijk alle functies →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ Automatische detectie</span>
-          <span>✓ Sluitend voor de Belastingdienst</span>
-          <span>✓ PDF & Excel</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SOFTWARE OF APP -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">De keuze van nu</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rittenregistratie software of app?</h2>
-      <p class="mt-4 text-zacht">
-        Veel ondernemers zoeken naar "rittenregistratie software" en bedoelen daarmee een
-        programma op de computer of een ingewikkeld kilometer registratie systeem. Maar de
-        praktijk is veranderd: de beste software draait tegenwoordig als app op je telefoon.
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Rittenregistratie software</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie software: welk programma past bij jouw rittenadministratie
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Rittenregistratie software is elk programma waarmee je een rittenadministratie bijhoudt: een Excel-bestand,
+        een programma waarin je ritten intikt, een app die ritten zelf vastlegt of een kastje met een online
+        portaal. Welke past, hangt af van hoeveel je rijdt, in hoeveel auto’s en met hoeveel bestuurders. Hieronder
+        staat wat de software moet kunnen, hoe de vier soorten verschillen en wat onze eigen app wel en niet doet.
       </p>
-    </div>
-    <div class="mt-14 grid gap-6 md:grid-cols-2">
-      <div class="card" data-reveal>
-        <h3 class="text-lg font-bold">Klassieke kilometer registratie software</h3>
-        <p class="mt-3 text-[15px] leading-relaxed text-zacht">
-          Traditionele ritregistratie software stond op je pc of werkte met een dure
-          hardwarekast in de auto. Je moest kilometerstanden vaak nog handmatig overtikken,
-          de software updaten en losse bestanden bewaren. Foutgevoelig, tijdrovend en niet
-          altijd sluitend bij een controle.
-        </p>
-      </div>
-      <div class="card bg-gradient-to-br from-merk to-violet text-white" data-reveal style="--reveal-delay:90ms">
-        <h3 class="text-lg font-bold">Moderne app als software</h3>
-        <p class="mt-3 text-[15px] leading-relaxed opacity-90">
-          Een app is precies dezelfde software, maar dan in je broekzak. Omdat je telefoon
-          altijd meereist, kan de app je ritten automatisch detecteren. Geen overtypen, geen
-          updates, geen kastje — en je rittenadministratie software is altijd up-to-date en
-          sluitend.
-        </p>
-      </div>
-    </div>
-    <p class="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-      Kortom: of je nu zoekt op kilometer registratie software, km registratie systeem of
-      ritregistratiesystemen — voor ZZP'ers en freelancers is een moderne app vrijwel altijd de
-      praktischere, voordeligere en sluitendere keuze. Bekijk gerust onze
-      <a href="/beste-rittenregistratie-app" class="font-semibold text-merk underline">beste rittenregistratie app</a>
-      of vergelijk met de losse
-      <a href="/kilometerregistratie-app" class="font-semibold text-merk underline">kilometerregistratie app</a>.
-    </p>
-  </section>
-
-  <!-- FUNCTIES -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Wat goede software kan</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Functies van goede ritregistratie software</h2>
-        <p class="mt-4 text-zacht">
-          Een volwaardig rit registratie systeem doet meer dan kilometers optellen. Dit zijn de
-          functies die je mag verwachten van moderne kilometer registratie software.
-        </p>
-      </div>
-      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {functies.map((f, i) => (
-          <div class="card" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">✓</div>
-            <h3 class="mt-5 text-lg font-bold">{f.t}</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-zacht">{f.d}</p>
-          </div>
-        ))}
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/automatische-rittenregistratie" class="btn-ghost">Meer over automatische rittenregistratie →</a>
-      </div>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
     </div>
   </section>
 
-  <!-- VOOR FREELANCERS EN ZZP -->
-  <section class="container-x py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div data-reveal>
-        <span class="eyebrow">Op maat voor zelfstandigen</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Voor freelancers en ZZP'ers</h2>
-        <p class="mt-4 text-zacht">
-          De beste ritregistratie software voor freelancers is software die niet in de weg
-          loopt. Of je nu ritregistratie software voor zelfstandigen met één auto zoekt of als
-          rittenregistratie zzp software meerdere voertuigen wilt beheren: je houdt per auto een
-          aparte, sluitende administratie bij. Juist als ritregistratie software zelfstandigen één
-          auto bijhouden, telt elke gereden kilometer — en die leg je hier moeiteloos vast.
-        </p>
-        <ul class="mt-6 space-y-3">
-          {[
-            'Software die automatisch kilometerstanden kan registreren — geen overtypen',
-            'Geschikt voor één auto of een hele wagenpark aan voertuigen',
-            'Onbelaste kilometervergoeding eenvoudig onderbouwen',
-            'Bijtelling vermijden met de bewaking van de 500 km-grens',
-            'Klaar voor een controle: sluitend PDF- of Excel-rapport in één tik',
-          ].map((p) => (
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-              <span class="text-[15px] text-slate-700">{p}</span>
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Speciale software is <strong>niet verplicht</strong>. De Belastingdienst schrijft geen vorm voor.</li>
+          <li>Er zijn vier soorten: <strong>Excel</strong>, een <strong>programma met invoer</strong>, een <strong>app</strong> en een <strong>kastje met portaal</strong>.</li>
+          <li>Goede software legt per rit ook de <strong>kilometerstanden</strong> vast en controleert of ze aansluiten.</li>
+          <li>Voor één bestuurder is een app meestal genoeg. Voor een <strong>wagenpark</strong> heb je een systeem met een portaal nodig.</li>
+          <li>Rittenregistratie.app is een <strong>Android-app</strong>, zonder versie voor de computer en zonder koppeling met boekhoudpakketten.</li>
+        </ul>
+      </div>
+
+      <h2 id="wat-is">Wat is rittenregistratie software?</h2>
+      <p>
+        Onder rittenregistratie software valt alles wat je helpt om ritten vast te leggen en er een rapport van te
+        maken. De Belastingdienst schrijft geen vorm voor, dus je mag zelf kiezen. In de praktijk zijn er vier
+        soorten:
+      </p>
+      <ul>
+        <li>een spreadsheet, zoals Excel, met een vast sjabloon;</li>
+        <li>een rittenregistratie programma op de computer of online, waarin je ritten zelf invoert;</li>
+        <li>een app op je telefoon, die ritten vastlegt terwijl je rijdt;</li>
+        <li>een systeem met een kastje in de auto en een webportaal.</li>
+      </ul>
+      <p>
+        Ze doen in de kern hetzelfde: per rit de gegevens bewaren waar bij een controle naar gevraagd wordt. Het
+        verschil zit in wie het werk doet. Bij een spreadsheet ben jij dat. Bij een app of een kastje doet de
+        software het grootste deel.
+      </p>
+
+      <h2 id="rittenadministratie">Rittenadministratie: wat erin moet staan</h2>
+      <p>
+        Een rittenadministratie is het overzicht van alle ritten met een auto over een periode, zo vastgelegd dat
+        een ander kan narekenen dat het klopt. Je hebt hem in twee situaties nodig.
+      </p>
+      <ul>
+        <li>
+          <strong>Je rijdt in een auto van de zaak</strong> en wilt geen bijtelling. Dan moet je aantonen dat je op
+          jaarbasis niet meer dan 500 kilometer privé rijdt. Werknemers vragen daarbij de
+          <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> aan. Ondernemers voor
+          de inkomstenbelasting doen dat niet; zij tonen het aan in hun aangifte.
+        </li>
+        <li>
+          <strong>Je rijdt zakelijk met je eigen auto.</strong> In 2026 is de
+          <a href="/kilometervergoeding/">kilometervergoeding</a> € 0,25 per zakelijke kilometer. Als ondernemer
+          trek je dat bedrag af van je winst; een werkgever mag het onbelast vergoeden.
+        </li>
+      </ul>
+      <p>In beide gevallen vraagt de Belastingdienst om dezelfde gegevens. Bij de auto:</p>
+      <ul>
+        <li>merk en type;</li>
+        <li>het kenteken;</li>
+        <li>de periode waarin je de auto gebruikte.</li>
+      </ul>
+      <p>Per rit:</p>
+      <ul>
+        <li>de datum;</li>
+        <li>de begin- en eindstand van de kilometerteller;</li>
+        <li>het adres van vertrek en van aankomst;</li>
+        <li>de route, als die afwijkt van de gebruikelijke;</li>
+        <li>of de rit zakelijk of privé was;</li>
+        <li>bij een gemengde rit: de privékilometers die je omreed.</li>
+      </ul>
+      <p>
+        De registratie moet sluitend zijn. De eindstand van de ene rit is de beginstand van de volgende, zonder
+        gaten. Software kan je bij drie dingen helpen: de gegevens compleet vastleggen, bewaken dat de standen
+        aansluiten en er een leesbaar rapport van maken. Wat geen enkel programma voor je doet, is bepalen of een
+        rit zakelijk was. De volledige uitleg staat bij
+        <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
+
+      <h2 id="soorten">Vier soorten software vergeleken</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-[720px]">
+          <thead>
+            <tr><th></th><th>Excel</th><th>Programma met invoer</th><th>App op je telefoon</th><th>Kastje met portaal</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Hoe een rit erin komt</td><td>Je tikt hem in</td><td>Je tikt hem in</td><td>Je telefoon legt hem vast</td><td>Het kastje legt hem vast</td></tr>
+            <tr><td class="font-semibold text-ink">Jouw werk per rit</td><td>Alles</td><td>Alle gegevens invoeren</td><td>Zakelijk of privé kiezen</td><td>Zakelijk of privé kiezen</td></tr>
+            <tr><td class="font-semibold text-ink">Rekenen en controleren</td><td>Zelf, met formules</td><td>Doet het programma</td><td>Doet de app</td><td>Doet het portaal</td></tr>
+            <tr><td class="font-semibold text-ink">Kosten</td><td>Geen extra</td><td>Verschilt per programma</td><td>Vaak een gratis versie en een abonnement</td><td>Meestal aanschaf plus abonnement</td></tr>
+            <tr><td class="font-semibold text-ink">Past bij</td><td>Weinig ritten</td><td>Weinig ritten, vaste bureaudag</td><td>Eén bestuurder die veel rijdt</td><td>Wagenpark, wisselende bestuurders</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Excel of een andere spreadsheet</h3>
+      <p>
+        Een spreadsheet kost niets extra en je ziet precies wat er gebeurt. Het nadeel is het volhouden. Je schrijft
+        elke rit op en neemt elke stand over van de teller. Eén vergeten rit en de standen sluiten niet meer aan.
+        Een ingevuld voorbeeld en een leeg formulier staan bij
+        <a href="/rittenregistratie-excel/">rittenregistratie in Excel</a>.
+      </p>
+      <h3>Een rittenregistratie programma op de computer</h3>
+      <p>
+        Een programma waarin je ritten invoert, neemt je het rekenwerk uit handen. Het telt op, controleert en maakt
+        een rapport. De ritten zelf moet je nog steeds onthouden en intikken, meestal achteraf achter je bureau. Dat
+        past bij iemand die weinig rijdt en zijn administratie toch al elke week bijwerkt.
+      </p>
+      <h3>Een app op je telefoon</h3>
+      <p>
+        Een app heeft één voordeel boven een programma op de computer: je telefoon is erbij als je rijdt. Daardoor
+        kan hij de rit zelf vastleggen, met datum, tijden, adressen en afstand. Jij kiest alleen nog of de rit
+        zakelijk of privé was. Hoe dat werkt, lees je bij
+        <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a>, en wat een app verder voor je
+        bijhoudt bij de <a href="/kilometerregistratie-app/">kilometerregistratie app</a>.
+      </p>
+      <h3>Een kastje met een portaal</h3>
+      <p>
+        Bij een kastje registreert de auto en niet de bestuurder. De ritten komen in een webportaal, waar een
+        beheerder alle auto’s bij elkaar ziet. Dat past bij een wagenpark. Voor één bestuurder is het vaak meer dan
+        nodig. De verschillen met een app staan bij het
+        <a href="/rittenregistratie-kastje/">rittenregistratie kastje</a>.
+      </p>
+
+      <h2 id="eisen">Waar goede rittenregistratie software aan voldoet</h2>
+      <p>Welke soort je ook kiest, loop deze acht punten na.</p>
+      <ol>
+        <li>
+          <strong>Kilometerstanden, niet alleen afstanden.</strong> Een lijst met ritten en afstanden is niet genoeg.
+          De begin- en eindstand per rit laten zien dat er niets ontbreekt.
+        </li>
+        <li>
+          <strong>Controle op aansluiting.</strong> De software moet zelf aanwijzen waar de eindstand van de ene rit
+          niet past op de beginstand van de volgende. Zo vind je een gat meteen.
+        </li>
+        <li>
+          <strong>Drie soorten ritten.</strong> Zakelijk, woon-werk en privé. Voor de bijtelling telt
+          woon-werkverkeer als zakelijk, voor de btw juist als privé. Houdt de software woon-werk apart, dan kan je
+          boekhouder beide berekeningen maken.
+        </li>
+        <li>
+          <strong>Een administratie per auto.</strong> Een rittenregistratie hoort bij één auto, met merk, type,
+          kenteken en de periode van gebruik. Rijd je in twee auto’s, dan zijn het twee registraties.
+        </li>
+        <li>
+          <strong>Corrigeren kan.</strong> Een adres dat niet klopt, moet je kunnen aanpassen. Een rit die ontbreekt,
+          moet je kunnen toevoegen.
+        </li>
+        <li>
+          <strong>Een export die van jou is.</strong> Je bewaart je administratie zeven jaar. Kies software die je
+          ritten als Excel-bestand of PDF meegeeft, zodat je niet van een abonnement afhangt.
+        </li>
+        <li>
+          <strong>Duidelijk waar je gegevens staan.</strong> Ritten laten zien waar je was. Kijk waar ze worden
+          opgeslagen, of je een account nodig hebt en of de maker gegevens verkoopt.
+        </li>
+        <li>
+          <strong>Kosten die je vooraf kent.</strong> Reken per jaar, en tel hardware en inbouw mee als die erbij
+          horen.
+        </li>
+      </ol>
+
+      <h2 id="zzp-mkb">Software voor zzp’ers en voor het mkb</h2>
+      <p>
+        Voor een zzp’er is de vraag eenvoudig. Eén bestuurder, één of twee auto’s en een boekhouder die aan het eind
+        van het jaar een overzicht wil. Dan volstaat een app of een goed bijgehouden spreadsheet. Wat je als
+        ondernemer precies vastlegt, staat bij <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>.
+      </p>
+      <p>
+        Voor een bedrijf met personeel ligt het anders. Iemand op kantoor wil de registraties van alle auto’s
+        kunnen inzien, bestuurders aan auto’s koppelen en per medewerker een rapport maken. Dat is wagenparkbeheer,
+        en daarvoor is er software met een webportaal, vaak samen met kastjes in de auto’s. Onze app doet dat niet.
+        Elke medewerker kan de app wel zelf gebruiken en zijn rapport naar de administratie sturen, maar een
+        centraal overzicht is er niet.
+      </p>
+
+      <h2 id="onze-app">Wat Rittenregistratie.app wel en niet doet</h2>
+      <p>
+        We maken zelf een van de vier soorten: een app. Zodat je weet of je bij ons aan het goede adres bent, staan
+        hier beide kanten.
+      </p>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 p-6">
+          <h3 class="!mt-0">Wel</h3>
+          <ul>
+            <li>Ritten automatisch vastleggen op Android, via beweging en gps of de Bluetooth van je auto.</li>
+            <li>Per rit datum, tijden, adressen met postcode, afstand, kilometerstanden en een routeschets.</li>
+            <li>Zakelijk, woon-werk en privé als aparte soorten.</li>
+            <li>Een controle of je administratie compleet is, met de gaten tussen kilometerstanden.</li>
+            <li>Merk, type en brandstof ophalen bij de RDW als je het kenteken invult.</li>
+            <li>Export naar Excel, per maand of per jaar.</li>
+            <li>Met Premium: het PDF-rapport, het maandrapport per mail, het overzicht van bijtelling en vergoeding, meerdere voertuigen en een back-up.</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl border border-slate-200 p-6">
+          <h3 class="!mt-0">Niet</h3>
+          <ul>
+            <li>Geen iPhone-versie. Die is in ontwikkeling; de uitleg staat op de <a href="/download/#iphone">downloadpagina</a>.</li>
+            <li>Geen programma voor de computer en geen webportaal.</li>
+            <li>Geen koppeling met boekhoudpakketten.</li>
+            <li>Geen wagenparkbeheer.</li>
+            <li>Geen OBD-kastje en geen tankpas.</li>
+            <li>Geen keurmerk, en geen band met de Belastingdienst.</li>
+          </ul>
+        </div>
+      </div>
+      <p>
+        Alles wat de app doet, staat op de pagina met <a href="/functies/">functies</a>.
+      </p>
+
+      <h2 id="export">Van rittenadministratie naar je boekhouder</h2>
+      <div class="mt-6 grid items-start gap-8 sm:grid-cols-[220px_1fr]">
+        <Phone
+          src="/screenshots/v14_rapporten.webp"
+          alt="Het scherm Rapporten in de app: een jaar kiezen en exporteren als PDF of als Excel-bestand"
+          class="mx-auto w-full max-w-[220px]"
+        />
+        <div>
+          <p class="!mt-0">
+            Een rittenadministratie is pas af als iemand anders hem kan lezen. Omdat de app niet koppelt met
+            boekhoudpakketten, gaat het rapport als bestand naar je boekhouder. Dat kan op drie manieren.
+          </p>
+          <ul>
+            <li><strong>Excel.</strong> Gratis, per maand of per jaar. Je boekhouder kan er zelf mee rekenen.</li>
+            <li><strong>PDF-rapport.</strong> In Premium. Een opgemaakt overzicht om te bewaren of te printen.</li>
+            <li>
+              <strong>Maandrapport per mail.</strong> In Premium. De app stuurt elke maand het PDF-rapport en het
+              Excel-bestand naar jezelf of rechtstreeks naar je boekhouder, per voertuig.
             </li>
+          </ul>
+        </div>
+      </div>
+      <p>
+        Bewaar aan het eind van elk jaar het Excel-bestand op een plek buiten je telefoon. Je administratie bewaar
+        je zeven jaar, en in die tijd wissel je waarschijnlijk een keer van telefoon.
+      </p>
+
+      <h2 id="kosten">Wat rittenregistratie software kost</h2>
+      <p>
+        Een spreadsheet kost niets extra als je het programma al hebt. Bij programma’s met invoer en bij systemen
+        met een kastje lopen de prijzen uiteen. Vergelijk ze op de kosten per jaar, en vraag wat er met je ritten
+        gebeurt als je opzegt.
+      </p>
+      <p>
+        Bij onze app is het zo geregeld. De gratis versie blijft gratis en vraagt geen betaalgegevens. Je voert
+        onbeperkt zelf ritten in, tien ritten per maand worden automatisch vastgelegd, en je exporteert naar Excel.
+        Premium kost {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar, omgerekend {PRIJZEN.jaarPerMaand} per
+        maand. Wat er gratis in zit, lees je bij de
+        <a href="/gratis-rittenregistratie-app/">gratis rittenregistratie app</a>; de vergelijking met Premium staat
+        bij de <a href="/prijzen/">prijzen</a>.
+      </p>
+      <p>
+        Betalen gaat via Google Play. De btw-factuur voor je boekhouding download je bij Google. Hoe dat gaat, staat
+        bij <a href="/prijzen/#factuur">factuur voor je abonnement</a>.
+      </p>
+
+      <h2 id="overstappen">Overstappen van Excel of een ander programma</h2>
+      <ol>
+        <li><strong>Sluit de oude registratie af</strong> op een vaste dag, met de stand van de kilometerteller als eindstand.</li>
+        <li><strong>Bewaar het oude bestand.</strong> Het blijft deel van je administratie, zeven jaar lang.</li>
+        <li><strong>Begin in de nieuwe software op dezelfde dag,</strong> met dezelfde stand als beginstand.</li>
+        <li><strong>Loop de eerste weken elke week je ritten na,</strong> tot je erop vertrouwt dat er niets ontbreekt.</li>
+      </ol>
+      <p>
+        Oude ritten hoef je niet over te typen. Bewaar beide bestanden bij elkaar en zorg dat de standen op de
+        overstapdag aansluiten.
+      </p>
+
+      <h2 id="kiezen">Zo kies je</h2>
+      <ul>
+        <li><strong>Een paar zakelijke ritten per maand:</strong> een spreadsheet, of de gratis versie van een app.</li>
+        <li><strong>Veel ritten, één bestuurder, een Android-telefoon:</strong> een app die ritten automatisch vastlegt.</li>
+        <li><strong>Een iPhone:</strong> voorlopig een spreadsheet of een ander systeem. Onze app is er nog niet voor iPhone.</li>
+        <li><strong>Een wagenpark of wisselende bestuurders:</strong> een systeem met een kastje en een portaal.</li>
+      </ul>
+      <p>
+        Twijfel je tussen verschillende apps, gebruik dan de zes punten uit de koopgids voor de
+        <a href="/beste-rittenregistratie-app/">beste rittenregistratie app</a>. Wil je eerst weten welke ritten je
+        moet vastleggen, begin dan bij <a href="/kilometers-bijhouden/">kilometers bijhouden</a>.
+      </p>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf} en heeft geen band met de Belastingdienst. De officiële regels staan op belastingdienst.nl.
+        </p>
+      </div>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="not-prose mt-6">
+        <Faq vragen={vragen} />
+      </div>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
           ))}
         </ul>
-        <a href="/voor-zzp" class="btn-ghost mt-8">Rittenregistratie voor ZZP →</a>
-      </div>
-      <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-        <div class="card w-full max-w-sm">
-          <p class="eyebrow">Prijzen</p>
-          <h3 class="mt-3 text-2xl font-extrabold">Gratis beginnen, Premium voor automatisering</h3>
-          <div class="mt-5 space-y-3 text-[15px]">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-              <span class="font-semibold">Gratis</span>
-              <span class="text-zacht">Handmatig bijhouden</span>
-            </div>
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-              <span class="font-semibold">Premium / maand</span>
-              <span class="font-bold gradient-text">{PRIJZEN.maand}</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="font-semibold">Premium / jaar</span>
-              <span class="font-bold gradient-text">{PRIJZEN.jaar}</span>
-            </div>
-          </div>
-          <a href="/prijzen" class="btn-primary mt-6 w-full text-center">Bekijk de prijzen</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- RAPPORTAGES & EXPORT -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Inzicht & administratie</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rapportages & export</h2>
-        <p class="mt-4 text-zacht">
-          Een goed kilometer registratie systeem laat je niet alleen kilometers verzamelen, maar
-          maakt er ook bruikbare rapportages van — klaar voor je boekhouder, je facturatie of de
-          Belastingdienst. Je krijgt ritregistratie software met duidelijke rapportages en
-          eenvoudige facturatie: zo heb je de beste ritregistratie software inzicht ritten kosten
-          in handen en zie je in één oogopslag waar je aan toe bent.
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Software op je telefoon</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Ritten vastleggen en exporteren naar Excel. Voor Android, gratis te beginnen.
         </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
       </div>
-      <div class="mt-14 grid gap-6 md:grid-cols-3">
-        <div class="card" data-reveal>
-          <h3 class="text-lg font-bold">PDF-rapport</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Een net, sluitend overzicht per periode dat je direct kunt aanleveren bij een
-            controle of doorsturen naar je accountant.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:90ms">
-          <h3 class="text-lg font-bold">Excel-export</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Liever zelf rekenen of koppelen aan je boekhouding? Exporteer je rittenadministratie
-            naar Excel en gebruik de data voor je facturatie.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:180ms">
-          <h3 class="text-lg font-bold">Inzicht per categorie</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Zie in één oogopslag je zakelijke, woon-werk en privé kilometers, plus de opgebouwde
-            kilometervergoeding per periode.
-          </p>
-        </div>
-      </div>
-      <p class="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
-        Zo wordt je rittenregistratie software niet alleen een verplichting, maar een hulpmiddel
-        dat je geld oplevert via een correcte
-        <a href="/kilometervergoeding" class="font-semibold text-merk underline">kilometervergoeding</a>.
-      </p>
-    </div>
-  </section>
+    </aside>
+  </div>
 
-  <!-- WAAROM GEEN KASTJE -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-3xl text-center" data-reveal>
-      <span class="eyebrow">Geen hardware nodig</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Software zonder duur ritregistratie-kastje</h2>
-      <p class="mt-6 text-[15px] leading-relaxed text-zacht">
-        Veel klassieke ritregistratiesystemen werken met een fysiek kastje in de auto en een
-        bijbehorend abonnement. Dat maakt km registratie duur en gebonden aan één voertuig. Met
-        software op je telefoon heb je geen hardware nodig: je begint gratis, voegt onbeperkt
-        voertuigen toe en betaalt alleen voor automatisering wanneer je dat wilt. Wil je toch de
-        ervaring van een kastje, lees dan wat een
-        <a href="/rittenregistratie-kastje" class="font-semibold text-merk underline">rittenregistratie kastje</a>
-        kost en waarom software vaak voordeliger is. Twijfel je nog of je überhaupt moet
-        registreren? Bekijk dan hoe je het beste je
-        <a href="/kilometers-bijhouden" class="font-semibold text-merk underline">kilometers kunt bijhouden</a>.
-      </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3" data-reveal>
-        <a href="/" class="btn-primary">Naar de homepage</a>
-        <a href="/download" class="btn-ghost">Download de app →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Veelgestelde vragen</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rittenregistratie software — veelgestelde vragen</h2>
-      </div>
-      <div class="mx-auto mt-12 max-w-3xl space-y-4">
-        {faq.map((f, i) => (
-          <details class="card group" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-              {f.v}
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-            </summary>
-            <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-          </details>
-        ))}
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-      </div>
-    </div>
-  </section>
+  <Verder links={verwant(Astro.url.pathname)} />
 
   <CtaBand />
 </Layout>

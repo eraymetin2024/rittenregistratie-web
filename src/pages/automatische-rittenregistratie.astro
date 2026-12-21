@@ -1,71 +1,83 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Faq from '../components/Faq.astro';
+import Phone from '../components/Phone.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const stappen = [
+const vragen: Vraag[] = [
   {
-    t: 'Beweging detecteren',
-    d: 'De app merkt via je telefoon dat je gaat rijden — op basis van beweging en snelheid. Stilstand of lopen wordt herkend en genegeerd.',
+    id: 'vraag-open',
+    groep: 'app',
+    v: 'Moet de app openstaan om een rit vast te leggen?',
+    a:
+      'Nee. Je zet de detectie één keer aan. Daarna herkent je Android-telefoon dat je rijdt en legt de app de ' +
+      'rit vast, ook als hij dicht is. Voorwaarde is dat de locatie op “Altijd toestaan” staat en dat ' +
+      'batterijbesparing voor de app uit staat.',
   },
   {
-    t: 'GPS legt de route vast',
-    d: 'Zodra de rit loopt, registreert de gps-kilometerregistratie je werkelijke route en afstand. Geen geschatte, ronde getallen maar echte kilometers.',
+    id: 'vraag-hardware',
+    groep: 'app',
+    v: 'Heb ik een kastje of een beacon nodig voor automatische rittenregistratie?',
+    a:
+      'Nee. Bewegingsherkenning en gps zitten in je telefoon. Heeft je auto Bluetooth, dan koppel je die in de ' +
+      'app en start de rit bij het instappen. Een beacon is alleen een extra voor auto’s zonder Bluetooth.',
   },
   {
-    t: 'Rit afronden & wachtrij',
-    d: 'Stap je uit, dan sluit de app de rit automatisch af en zet die in een wachtrij. Niets gaat verloren, ook als je het even vergeet.',
+    id: 'vraag-iphone',
+    groep: 'app',
+    v: 'Werkt automatische rittenregistratie ook op een iPhone?',
+    a:
+      'Met onze app nog niet. Rittenregistratie.app staat in Google Play en werkt op Android. Een iPhone-versie ' +
+      'is in ontwikkeling. We brengen hem pas uit als ritten op de iPhone net zo betrouwbaar vanzelf worden ' +
+      'vastgelegd als op Android, en noemen daarom geen datum.',
   },
   {
-    t: 'Classificeren met één veeg',
-    d: 'Je veegt elke rit als zakelijk, woon-werk of privé. De app leert je vaste adressen en stelt de juiste categorie vanzelf voor.',
-  },
-];
-
-const faq = [
-  {
-    v: 'Wat is automatische rittenregistratie precies?',
-    a: 'Automatische rittenregistratie betekent dat je telefoon zelf herkent wanneer je rijdt en de rit volledig vastlegt — datum, route, afstand en adressen — zonder dat je een knop indrukt. Jij hoeft achteraf alleen nog te classificeren als zakelijk, woon-werk of privé.',
+    id: 'vraag-gratis',
+    groep: 'betalen',
+    v: 'Hoeveel ritten legt de gratis versie automatisch vast?',
+    a:
+      'Tien ritten per maand. Zelf ritten invoeren kan daarnaast onbeperkt, en de Excel-export is gratis. ' +
+      `Onbeperkt automatisch vastleggen zit in Premium: ${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar.`,
   },
   {
-    v: 'Hoe werkt de automatische km registratie zonder dat ik iets doe?',
-    a: 'De app combineert bewegingsdetectie met gps. Zodra je begint te rijden start de gps rittenregistratie automatisch; bij stilstand stopt die weer. De rit komt in een wachtrij die je met één veeg afhandelt. Zo werkt automatische kilometerregistratie volledig op de achtergrond.',
+    id: 'vraag-gemist',
+    groep: 'app',
+    v: 'Wat doe ik als de app een rit heeft gemist?',
+    a:
+      'Voer de rit zelf in, met dezelfde gegevens als een automatische rit. Kijk daarna in de app bij ' +
+      'Instellingen, Achtergrond-detectie: daar zie je of de locatie, de batterij-instelling en de meldingen ' +
+      'goed staan. Bijna altijd ligt een gemiste rit aan een van die drie.',
   },
   {
-    v: 'Werkt de gps rittenregistratie ook op de achtergrond?',
-    a: 'Ja. Op Android draait de detectie als achtergrondservice, zodat ritten ook worden vastgelegd als de app niet open is. Op iPhone werkt rittenregistratie via gps het best met de app open of recent op de achtergrond, of met een optionele iBeacon in de auto als trigger.',
+    id: 'vraag-werktijden',
+    groep: 'privacy',
+    v: 'Legt de app ook ritten vast in het weekend of op vakantie?',
+    a:
+      'Alleen als jij dat wilt. Met werktijden stel je in op welke dagen en uren de detectie aan staat. ' +
+      'Daarbuiten legt de app niets vast. Rijd je in een auto van de zaak en wil je aantonen dat je onder de ' +
+      '500 kilometer privé blijft, laat de detectie dan ook buiten werktijd aan: je privéritten horen in de ' +
+      'registratie.',
   },
   {
-    v: 'Is automatische rittenregistratie slecht voor mijn batterij?',
-    a: 'Nee. De app is batterijvriendelijk gebouwd: de gps-kilometerregistratie schakelt pas vol in tijdens een rit en valt daarna terug naar een zuinige stand. Bewegingsdetectie kost vrijwel niets, dus je telefoon gaat een normale dag gewoon mee.',
+    id: 'vraag-afstand',
+    groep: 'app',
+    v: 'Klopt de afstand precies met de kilometerteller in mijn auto?',
+    a:
+      'Niet altijd tot op de honderd meter. De app meet de afstand met gps, je auto meet aan de wielen. Over ' +
+      'veel ritten kan daar een klein verschil door ontstaan. Vergelijk de kilometerstand in de app daarom ' +
+      'af en toe met de teller in je auto en zet hem gelijk, zodat de standen blijven aansluiten.',
   },
   {
-    v: 'Wat is het verschil tussen iPhone en Android?',
-    a: 'Op Android kan de auto-Bluetooth-koppeling én de achtergrondservice de detectie automatisch starten, zonder extra hardware. Op iPhone is automatische ritregistratie het betrouwbaarst met de app actief of met een optionele iBeacon. We zijn daar eerlijk over, zodat je weet wat je kunt verwachten.',
-  },
-  {
-    v: 'Heb ik hardware nodig voor automatische ritregistratie?',
-    a: 'Nee, niet verplicht. GPS en bewegingsdetectie zitten al in je telefoon. Op Android kun je gebruikmaken van de Bluetooth van je auto. Wil je op iPhone helemaal handsfree, dan is een optionele iBeacon een handige, goedkope trigger.',
-  },
-  {
-    v: 'Voldoet de automatische rittenregistratie aan de eisen van de Belastingdienst?',
-    a: 'Ja. Elke automatisch gedetecteerde rit bevat de verplichte velden: datum, kilometerstanden, vertrek- en aankomstadres, route en doel. Je administratie is sluitend en exporteerbaar als PDF of Excel, en voldoet daarmee aan de eisen van de Belastingdienst.',
-  },
-  {
-    v: 'Werkt automatische rittenregistratie op iPhone en Android?',
-    a: 'Ja, maar net iets anders per platform. Rittenregistratie android werkt het meest volledig: de app draait een achtergrondservice en kan via auto-Bluetooth een rit starten zonder dat je iets doet. Rittenregistratie iphone werkt door Apple&rsquo;s strengere achtergrondbeperkingen het best met de app open of recent op de achtergrond, óf met een optionele iBeacon als trigger. In beide gevallen levert de kilometerregistratie gps een sluitende, controleerbare administratie op.',
-  },
-  {
-    v: 'Hoe nauwkeurig is de gps ritregistratie?',
-    a: 'De gps ritregistratie legt je werkelijke route en afstand vast, niet een schatting. Door de rittenregistratie gps te combineren met bewegingsdetectie weet de app precies wanneer een rit begint en eindigt, zodat je km registratie gps tot op de kilometer klopt. Zo bouw je een gps rittenadministratie die bij een controle stand houdt.',
-  },
-  {
-    v: 'Houdt de app ook automatisch mijn kilometerstanden bij?',
-    a: 'Ja. De software automatische kilometerstand registratie koppelt elke gedetecteerde rit aan een doorlopende teller, zodat de standen netjes aansluiten. Dankzij deze software automatisch kilometerstanden registreren ontstaat er een automatische rittenadministratie zonder dat je iets met de hand bijhoudt. Deze rittenadministratie gps blijft daardoor altijd sluitend.',
-  },
-  {
-    v: 'Kan ik automatische rittenregistratie gratis proberen?',
-    a: `Je kunt gratis beginnen en handmatig ritten vastleggen. De volledige automatische rittenregistratie app met gps-detectie en cloud-back-up zit in Premium (${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar).`,
+    id: 'vraag-offline',
+    groep: 'app',
+    v: 'Werkt het vastleggen zonder internet?',
+    a:
+      'Ja. De rit wordt op je telefoon vastgelegd, ook zonder verbinding. Het adres bij de rit wordt opgezocht ' +
+      'zodra er weer internet is.',
   },
 ];
 
@@ -73,254 +85,368 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Automatische rittenregistratie: hoe gps-detectie werkt',
+    headline: 'Automatische rittenregistratie: hoe je telefoon ritten zelf vastlegt',
     description:
-      'Hoe automatische rittenregistratie werkt met gps, bewegingsdetectie, auto-Bluetooth en optionele iBeacon — batterijvriendelijk en op de achtergrond.',
-    author: { '@type': 'Organization', name: SITE.bedrijf },
-    publisher: { '@type': 'Organization', name: SITE.naam },
-    mainEntityOfPage: `${SITE.domein}/automatische-rittenregistratie`,
+      'Hoe automatische rittenregistratie werkt: je Android-telefoon herkent een rit aan beweging, gps en de Bluetooth van je auto. Wat je instelt en waar de grenzen liggen.',
+    datePublished: '2026-06-14',
+    dateModified: '2026-12-21',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/automatische-rittenregistratie/`,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Automatische rittenregistratie',
-        item: `${SITE.domein}/automatische-rittenregistratie`,
+        item: `${SITE.domein}/automatische-rittenregistratie/`,
       },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['wat-is', 'Wat het is'],
+  ['herkennen', 'Hoe je telefoon een rit herkent'],
+  ['vastgelegd', 'Wat er per rit wordt vastgelegd'],
+  ['instellen', 'Instellen op Android'],
+  ['accu', 'Je accu'],
+  ['gemist', 'Als een rit ontbreekt'],
+  ['werktijden', 'Werktijden en privacy'],
+  ['iphone', 'Android en iPhone'],
+  ['kastje', 'App of kastje'],
+  ['kosten', 'Wat het kost'],
+  ['belastingdienst', 'De Belastingdienst'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Automatische rittenregistratie via GPS — zonder gedoe"
-  description="Automatische rittenregistratie: leg je kilometers automatisch vast via gps, bewegingsdetectie en auto-Bluetooth. Batterijvriendelijk, op de achtergrond, Belastingdienst-proof."
+  volledigeTitel="Automatische rittenregistratie: zo legt een app ritten vast"
+  description="Automatische rittenregistratie: je Android-telefoon herkent een rit aan beweging, gps en auto-Bluetooth en legt hem vast. Zo werkt het en dit stel je in."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● GPS + beweging + Bluetooth</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          Automatische <span class="gradient-text">rittenregistratie</span>
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Met automatische rittenregistratie legt je telefoon elke zakelijke kilometer vanzelf vast — je hoeft geen
-          knop meer in te drukken. De app combineert gps, bewegingsdetectie en auto-Bluetooth om ritten te herkennen,
-          de route te registreren en alles batterijvriendelijk op de achtergrond bij te houden. Jij veegt achteraf
-          alleen nog of een rit zakelijk, woon-werk of privé was.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/hoe-het-werkt" class="btn-ghost">Hoe het werkt →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ GPS-route per rit</span>
-          <span>✓ Batterijvriendelijk</span>
-          <span>✓ Op de achtergrond</span>
-        </div>
-      </div>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Automatische rittenregistratie</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Automatische rittenregistratie: hoe je telefoon ritten zelf vastlegt
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Bij automatische rittenregistratie merkt je telefoon zelf dat je rijdt en legt hij de rit vast: datum,
+        tijden, adressen en afstand. Jij kiest na afloop alleen nog of de rit zakelijk, woon-werk of privé was.
+        Op deze pagina lees je hoe dat herkennen werkt, wat je moet instellen en waar de grenzen liggen.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 8 minuten</p>
     </div>
   </section>
 
-  <!-- HOE WERKT HET -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">In vier stappen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Hoe werkt automatische rittenregistratie?</h2>
-      <p class="mt-4 text-zacht">
-        Automatische ritregistratie klinkt high-tech, maar het verloopt heel natuurlijk. Van het moment dat je
-        wegrijdt tot de classificatie achteraf doet de app het zware werk.
-      </p>
-    </div>
-    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {stappen.map((s, i) => (
-        <div class="card" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">{i + 1}</div>
-          <h3 class="mt-5 text-base font-bold">{s.t}</h3>
-          <p class="mt-2 text-[14px] leading-relaxed text-zacht">{s.d}</p>
-        </div>
-      ))}
-    </div>
-    <div class="mx-auto mt-10 max-w-3xl text-[15px] leading-relaxed text-zacht" data-reveal>
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Je telefoon herkent een rit op drie manieren: aan <strong>beweging en gps</strong>, aan de <strong>Bluetooth van je auto</strong> of aan een <strong>beacon</strong>.</li>
+          <li>De app hoeft niet open te staan. De locatie moet wel op <strong>“Altijd toestaan”</strong> staan.</li>
+          <li>Datum, tijden, adressen en afstand staan er na de rit al. <strong>Zakelijk, woon-werk of privé</strong> kies je zelf.</li>
+          <li>Rittenregistratie.app werkt op <strong>Android</strong>. Een iPhone-versie is in ontwikkeling.</li>
+          <li>Gratis worden <strong>tien ritten per maand</strong> automatisch vastgelegd, met Premium alle ritten.</li>
+        </ul>
+      </div>
+
+      <h2 id="wat-is">Wat is automatische rittenregistratie?</h2>
       <p>
-        Het mooie aan automatische kilometerregistratie is dat je nooit meer een rit vergeet. Een handmatige
-        rittenregistratie of een losse <a href="/rittenregistratie-excel">rittenregistratie in Excel</a> leunt volledig
-        op je geheugen — en juist die vergeten ritten kosten je geld of breken je administratie. Met automatische km
-        registratie staat elke kilometer er al voordat je eraan denkt. Wil je liever de bredere vergelijking lezen?
-        Bekijk dan onze <a href="/kilometerregistratie-app">kilometerregistratie app</a> en de
-        <a href="/beste-rittenregistratie-app">beste rittenregistratie app</a> uitleg.
+        Een rittenregistratie is een overzicht van alle ritten met een auto, met per rit de datum, de
+        kilometerstanden, de adressen en of de rit zakelijk of privé was. Je hebt hem nodig als je met een auto
+        van de zaak wilt aantonen dat je niet meer dan 500 kilometer per jaar privé rijdt, of als je de zakelijke
+        kilometers met je eigen auto wilt onderbouwen.
       </p>
-    </div>
-  </section>
+      <p>
+        Met de hand is dat veel werk. Na elke rit schrijf je de stand van de teller op, zoek je het adres erbij en
+        reken je de afstand uit. Wie dat een week overslaat, haalt het zelden nog in. Bij automatische
+        rittenregistratie neemt de telefoon dat schrijfwerk over. Hij merkt dat je wegrijdt, volgt de rit met gps
+        en zet hem in je lijst zodra je bent aangekomen.
+      </p>
+      <p>
+        Je komt het onder meer namen tegen: automatische kilometerregistratie, een ritregistratie app, een ritten
+        registratie app. Het gaat steeds om hetzelfde: een app die ritten vastlegt zonder dat je bij elke rit op
+        start en stop drukt. Wat zo’n app daarnaast voor je bijhoudt, staat bij de
+        <a href="/kilometerregistratie-app/">kilometerregistratie app</a>.
+      </p>
+      <p>
+        Automatisch betekent niet dat je er nooit meer naar omkijkt. De app weet waar je reed, maar niet waarom.
+        Of de rit naar de bouwmarkt voor een klant was of voor je eigen schuur, geef jij aan.
+      </p>
 
-  <!-- GPS + BLUETOOTH -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal>
-          <span class="eyebrow">Slim gecombineerd</span>
-          <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">GPS + Bluetooth: zonder gedoe</h2>
-          <p class="mt-4 text-zacht">
-            De kracht van automatische ritregistratie zit in de combinatie. Bewegingsdetectie kost vrijwel geen
-            energie en weet wanneer je in beweging komt. De gps rittenregistratie legt vervolgens de exacte route en
-            afstand vast. En de auto-Bluetooth van je telefoon weet wanneer je in de auto stapt.
-          </p>
-          <ul class="mt-6 space-y-3">
-            {[
-              'Auto-Bluetooth (Android): rit start zodra je telefoon met de auto koppelt',
-              'GPS-kilometerregistratie legt de werkelijke route vast, niet een schatting',
-              'Bewegingsdetectie onderscheidt rijden van lopen of stilstaan',
-              'Optionele iBeacon als betrouwbare trigger — ook handig op iPhone',
-              'Reverse-geocoding zet coördinaten om in leesbare vertrek- en aankomstadressen',
-            ].map((p) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-                <span class="text-[15px] text-slate-700">{p}</span>
-              </li>
-            ))}
+      <h2 id="herkennen">Hoe je telefoon een rit herkent</h2>
+      <p>
+        Rittenregistratie.app gebruikt op Android drie manieren om te weten dat een rit begint. Je kunt ze naast
+        elkaar gebruiken.
+      </p>
+      <h3>1. Bewegingsherkenning en gps</h3>
+      <p>
+        Je telefoon heeft sensoren waaraan hij herkent dat je in een rijdende auto zit. Gebeurt dat, dan begint
+        de app een rit en volgt hij de route met gps. De rit start kort nadat je bent weggereden. Deze manier
+        werkt direct na het installeren: je hoeft niets te koppelen en niets in de auto te leggen.
+      </p>
+      <p>
+        De beperking is dat je telefoon niet weet in welke auto je zit. Rijd je mee met een collega, dan kan de
+        app dat ook als rit zien. Loop je lijst dus na.
+      </p>
+      <h3>2. De Bluetooth van je auto</h3>
+      <p>
+        Maakt je telefoon in de auto verbinding met de radio of de carkit, dan kun je dat Bluetooth-systeem in de
+        app aan je voertuig koppelen. De rit start dan op het moment dat de verbinding er is, dus bij het
+        instappen. Heb je twee auto’s, geef dan elke auto zijn eigen Bluetooth: de app zet de rit vanzelf op het
+        juiste voertuig. Dit kost niets extra en is voor de meeste mensen de beste instelling.
+      </p>
+      <h3>3. Een beacon</h3>
+      <p>
+        Heeft je auto geen Bluetooth, dan kan een beacon dat werk doen. Dat is een klein zendertje dat je in het
+        dashboardkastje legt. Je telefoon herkent het signaal en weet dat je in die auto zit. Een beacon is een
+        extra en geen vereiste.
+        {BEACON_OP_VOORRAAD
+          ? ` Onze beacon kost eenmalig ${PRIJZEN.beacon}.`
+          : ' Onze eigen beacon is op dit moment uitverkocht. Een baken van een ander merk dat het iBeacon-signaal uitzendt, kun je ook koppelen.'}
+        {' '}Meer daarover staat op de pagina over de <a href="/beacon/">beacon voor in de auto</a>.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
+          <thead>
+            <tr><th></th><th>Beweging en gps</th><th>Bluetooth van de auto</th><th>Beacon</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Wat je nodig hebt</td><td>Alleen je telefoon</td><td>Een auto met Bluetooth</td><td>Een iBeacon in de auto</td></tr>
+            <tr><td class="font-semibold text-ink">Wanneer de rit start</td><td>Kort na het wegrijden</td><td>Bij het instappen</td><td>Als je telefoon het baken ziet</td></tr>
+            <tr><td class="font-semibold text-ink">Weet welke auto het is</td><td>Nee</td><td>Ja</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Extra kosten</td><td>Geen</td><td>Geen</td><td>Eenmalig {PRIJZEN.beacon}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vastgelegd">Wat de app per rit vastlegt, en wat jij nog doet</h2>
+      <div class="mt-6 grid items-start gap-8 sm:grid-cols-[220px_1fr]">
+        <Phone
+          src="/screenshots/v14_lijst.webp"
+          alt="Rittenlijst in de app: per rit de tijden, de adressen, de afstand, de kilometerstanden en het label zakelijk"
+          class="mx-auto w-full max-w-[220px]"
+        />
+        <div>
+          <p class="!mt-0">Na een automatisch vastgelegde rit staat dit in je lijst:</p>
+          <ul>
+            <li>de datum en de tijden van vertrek en aankomst;</li>
+            <li>het adres van vertrek en van aankomst, met postcode;</li>
+            <li>de afstand en een schets van de gereden route;</li>
+            <li>de begin- en eindstand van de kilometerteller.</li>
           </ul>
-          <p class="mt-6 text-[15px] leading-relaxed text-zacht">
-            Zo ontstaat een rittenregistratie via gps die zichzelf vult. Geen hardware verplicht, geen abonnement op een
-            kastje: alles wat nodig is voor gps kilometerregistratie zit al in je telefoon. Wil je toch een fysieke
-            trigger? Lees dan over de <a href="/beacon">iBeacon</a> en het verschil met een
-            <a href="/rittenregistratie-kastje">rittenregistratie kastje</a>.
-          </p>
-        </div>
-        <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-          <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-            <p class="text-sm opacity-80">Rit gedetecteerd · automatisch</p>
-            <p class="mt-1 text-2xl font-extrabold">Amsterdam → Utrecht</p>
-            <div class="mt-5 space-y-2 text-sm">
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Afstand (GPS)</span><span class="font-bold">42,6 km</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Trigger</span><span class="font-bold">Auto-Bluetooth</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Route</span><span class="font-bold">Vastgelegd ✓</span></div>
-              <div class="flex justify-between pt-1"><span class="opacity-80">Status</span><span class="font-bold">Classificeren</span></div>
-            </div>
-            <div class="mt-6 flex gap-2">
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">Zakelijk</span>
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">Woon-werk</span>
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">Privé</span>
-            </div>
-          </div>
+          <p>Dit doe je zelf:</p>
+          <ul>
+            <li>kiezen of de rit zakelijk, woon-werk of privé was;</li>
+            <li>bij een zakelijke rit de naam van de klant of het doel invullen;</li>
+            <li>af en toe de kilometerstand in de app naast de teller in je auto leggen.</li>
+          </ul>
         </div>
       </div>
-    </div>
-  </section>
+      <p>
+        Woon-werk is een aparte soort rit, omdat de regels verschillen. Voor de bijtelling telt woon-werkverkeer
+        als zakelijk, voor de btw juist als privé. Door het apart te houden kan je boekhouder beide kanten
+        uitrekenen.
+      </p>
+      <p>
+        De kilometerstand vraagt af en toe aandacht. De app meet de afstand met gps, je auto meet aan de wielen.
+        Over veel ritten kan daar een klein verschil door ontstaan. Leg de stand in de app daarom eens per maand
+        naast de teller in je dashboard en zet hem gelijk in de instellingen.
+      </p>
 
-  <!-- BATTERIJVRIENDELIJK -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-3xl" data-reveal>
-      <span class="eyebrow">Zuinig met je accu</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Batterijvriendelijk</h2>
-      <p class="mt-5 text-[15px] leading-relaxed text-zacht">
-        De grootste zorg bij automatische rittenregistratie is meestal de batterij. Terecht: een app die de hele dag
-        de gps op vol vermogen laat draaien, leegt je telefoon in een paar uur. Daarom werkt onze automatische
-        kilometerregistratie anders. In rust kost de app vrijwel niets: alleen lichte bewegingsdetectie staat aan.
-        Die verbruikt nauwelijks energie en kan toch herkennen wanneer je in beweging komt.
+      <h2 id="instellen">Een ritregistratie app instellen op Android</h2>
+      <p>Het instellen doe je één keer, in vijf stappen.</p>
+      <ol>
+        <li>
+          <strong>Installeer de app uit Google Play.</strong> Een account of betaalgegevens heb je niet nodig om te
+          beginnen.
+        </li>
+        <li>
+          <strong>Voeg je auto toe.</strong> Vul het kenteken in; merk, type, brandstof en APK-datum haalt de app op
+          bij de RDW. Kijk of de kilometerstand in de app gelijk is aan de teller in je auto.
+        </li>
+        <li>
+          <strong>Zet de detectie aan en geef toestemming.</strong> Android vraagt om toegang tot je locatie. Kies
+          “Altijd toestaan”, anders kan de app geen rit vastleggen als hij dicht is. De app controleert zelf of de
+          locatie, de batterij-instelling en de meldingen goed staan en zegt wat er nog ontbreekt.
+        </li>
+        <li>
+          <strong>Koppel de Bluetooth van je auto</strong> aan het voertuig, als je auto dat heeft. De rit start
+          dan bij het instappen.
+        </li>
+        <li>
+          <strong>Stel werktijden in</strong> als je alleen op bepaalde dagen en uren ritten wilt vastleggen.
+        </li>
+      </ol>
+      <p>
+        Telefoons van onder meer Samsung, Xiaomi, Oppo en Huawei sluiten apps op de achtergrond extra streng af om
+        de accu te sparen. Zet de app daar op “niet optimaliseren”. Doe je dat niet, dan kan de telefoon de app
+        afsluiten en ontbreken er ritten. De stappen staan uitgebreider op
+        <a href="/hoe-het-werkt/">hoe het werkt</a>.
       </p>
-      <p class="mt-4 text-[15px] leading-relaxed text-zacht">
-        Pas wanneer je daadwerkelijk gaat rijden, schakelt de gps-kilometerregistratie vol in om je route nauwkeurig
-        vast te leggen. Stap je uit, dan valt de app meteen terug naar de zuinige stand. Het resultaat: een rittenregistratie
-        automatisch bijgehouden, terwijl je telefoon een normale werkdag gewoon meegaat. Geen aparte software automatische
-        kilometerstand registratie of extern kastje dat je elke avond moet opladen.
-      </p>
-      <p class="mt-4 text-[15px] leading-relaxed text-zacht">
-        Wil je nog zuiniger? Op Android kun je vertrouwen op de auto-Bluetooth-trigger, zodat de gps alleen aangaat als
-        je echt in de auto zit. En met een iBeacon weet de app zelfs zonder continue gps-scan precies wanneer een rit
-        begint en eindigt. Zo houd je controle over je accu én over je administratie. Bekijk de
-        <a href="/functies">volledige functielijst</a> of vergelijk meteen <a href="/prijzen">de prijzen</a>.
-      </p>
-    </div>
-  </section>
 
-  <!-- IPHONE EN ANDROID -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Eerlijk per platform</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">iPhone en Android</h2>
-        <p class="mt-4 text-zacht">
-          We zijn er eerlijk over: automatische ritregistratie werkt op Android en iPhone net iets anders. Zo weet je
-          vooraf wat je kunt verwachten.
+      <h2 id="accu">Automatische kilometerregistratie en je accu</h2>
+      <p>
+        Gps kost stroom, bij elke app. Hoeveel je daarvan merkt, hangt af van je telefoon en van hoeveel je rijdt.
+        Twee dingen helpen:
+      </p>
+      <ul>
+        <li>
+          <strong>Werktijden.</strong> Buiten de dagen en uren die je instelt staat de detectie uit en doet de app
+          niets.
+        </li>
+        <li>
+          <strong>Een lader in de auto.</strong> Wie veel op de weg zit, legt de telefoon tijdens het rijden aan de
+          lader. Dan maakt het stroomverbruik van gps niet uit.
+        </li>
+      </ul>
+      <p>
+        Zet de batterijbesparing van Android voor deze app niet aan om stroom te winnen. Android sluit de app dan
+        af zodra hij op de achtergrond staat, en dan worden er geen ritten meer vastgelegd.
+      </p>
+
+      <h2 id="gemist">Als een rit ontbreekt</h2>
+      <p>
+        Geen enkele automatische detectie vangt elke rit. Een telefoon die thuis op tafel ligt, een lege accu, een
+        instelling die is veranderd: het komt voor. Twee dingen vangen dat op.
+      </p>
+      <p>
+        Een gemiste rit voer je zelf in, met dezelfde gegevens als een automatische rit. Dat kan altijd en
+        onbeperkt, ook in de gratis versie. Daarnaast vergelijkt de app de kilometerstanden. Sluit de eindstand van
+        de ene rit niet aan op de beginstand van de volgende, dan zie je dat terug in de controle-klaar-score. Zo
+        vind je een gat in de week zelf, en niet pas bij de jaarafsluiting.
+      </p>
+      <p>
+        Maak er een gewoonte van om één keer per week je lijst door te lopen. Dat kost een paar minuten, en je weet
+        dan nog wat elke rit was.
+      </p>
+
+      <h2 id="werktijden">Werktijden en privacy</h2>
+      <p>
+        Een app die ritten vastlegt, weet waar je bent geweest. Dat hoort erbij, maar je bepaalt zelf wanneer. Met
+        werktijden stel je in op welke dagen en uren de detectie aan staat. Daarbuiten legt de app niets vast.
+      </p>
+      <p>
+        Let op bij een auto van de zaak. Wil je aantonen dat je niet meer dan 500 kilometer privé rijdt, dan moeten
+        ook je privéritten in de registratie staan, anders sluiten de kilometerstanden niet aan. Werktijden zijn
+        vooral handig als je met je eigen auto rijdt en alleen de zakelijke kilometers wilt vastleggen.
+      </p>
+      <p>
+        Je ritten staan op je telefoon. Maak je een account aan, dan staat er ook een kopie op onze servers in de
+        EU. De app toont geen advertenties en we verkopen je gegevens niet. De app houdt wel gebruiksstatistieken
+        bij. Wat we precies verwerken, staat in het <a href="/privacy/">privacybeleid</a>.
+      </p>
+
+      <h2 id="iphone">Android en iPhone</h2>
+      <p>
+        Rittenregistratie.app staat in Google Play en werkt op Android-telefoons. Een iPhone-versie is er nog niet.
+        We bouwen eraan, maar noemen geen datum.
+      </p>
+      <p>
+        De reden heeft alles te maken met het onderwerp van deze pagina. Een automatische registratie is pas iets
+        waard als er geen ritten ontbreken. iOS sluit apps op de achtergrond af om de accu te sparen en bepaalt
+        zelf wanneer een app weer wakker mag worden. Een rit moet ook dan vanzelf starten, zonder dat jij de app
+        opent. Zolang dat op de iPhone niet net zo betrouwbaar werkt als op Android, brengen we de app niet uit.
+        De hele uitleg staat op de <a href="/download/#iphone">downloadpagina, bij iPhone</a>.
+      </p>
+      <p>
+        Heb je een iPhone en wil je nu beginnen, dan kun je je ritten voorlopig bijhouden met een
+        <a href="/rittenregistratie-excel/">rittenregistratie in Excel</a>.
+      </p>
+
+      <h2 id="kastje">Automatisch met een app of met een kastje</h2>
+      <p>
+        Een kastje in de auto legt ritten ook automatisch vast, met een eigen gps. Het werkt zonder telefoon en is
+        daardoor geschikt voor auto’s waarin steeds iemand anders rijdt. Daar staat meestal aanschaf plus een
+        abonnement tegenover. Een app gebruikt de telefoon die je al hebt en gaat mee naar elke auto waarin je
+        rijdt. De verschillen staan naast elkaar op de pagina over het
+        <a href="/rittenregistratie-kastje/">rittenregistratie kastje</a>.
+      </p>
+
+      <h2 id="kosten">Wat automatisch vastleggen kost</h2>
+      <p>
+        In de gratis versie legt de app tien ritten per maand automatisch vast. Daarnaast voer je zoveel ritten
+        zelf in als je wilt, en de Excel-export is gratis. Wat er verder in zit, lees je bij de
+        <a href="/gratis-rittenregistratie-app/">gratis rittenregistratie app</a>.
+      </p>
+      <p>
+        Rijd je meer dan tien ritten per maand, dan heb je Premium nodig om ze allemaal automatisch vast te leggen.
+        Dat kost {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar, omgerekend {PRIJZEN.jaarPerMaand} per
+        maand. In Premium zitten ook het PDF-rapport, het maandrapport per mail, meerdere voertuigen en de back-up
+        met een account. Alles staat naast elkaar op de pagina met <a href="/prijzen/">prijzen</a>. Vergelijk je
+        meerdere apps, gebruik dan de zes punten uit de koopgids voor de
+        <a href="/beste-rittenregistratie-app/">beste rittenregistratie app</a>.
+      </p>
+
+      <h2 id="belastingdienst">Is een automatische rittenregistratie genoeg voor de Belastingdienst?</h2>
+      <p>
+        De Belastingdienst schrijft geen vorm voor. Een boekje, een Excel-bestand of een app mag allemaal. Het gaat
+        om de inhoud. Bij de auto horen het merk, het type, het kenteken en de periode waarin je hem gebruikte. Per
+        rit gaat het om de datum, de begin- en eindstand van de kilometerteller, het vertrek- en aankomstadres, de
+        route als die afwijkt van de gebruikelijke, en of de rit zakelijk of privé was. Bij een gemengde rit noteer
+        je de privékilometers die je omreed. De registratie moet bovendien sluitend zijn: er mogen geen kilometers
+        ontbreken.
+      </p>
+      <p>
+        De app legt die gegevens vast en controleert of de standen aansluiten. Jij blijft verantwoordelijk voor wat
+        erin staat: de keuze tussen zakelijk en privé, de omrijkilometers en de vraag of elke rit erin staat. Of
+        een administratie wordt geaccepteerd, beoordeelt de Belastingdienst zelf. Bewaar je registratie zeven jaar.
+      </p>
+      <p>Verder lezen over de regels:</p>
+      <ul>
+        <li><a href="/rittenregistratie-belastingdienst/">Rittenregistratie en de Belastingdienst</a>: welke gegevens erin moeten staan.</li>
+        <li><a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>: voor werknemers met een auto van de zaak.</li>
+        <li><a href="/kilometervergoeding/">Kilometervergoeding 2026</a>: € 0,25 per zakelijke kilometer met je eigen auto.</li>
+      </ul>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf} en heeft geen band met de Belastingdienst. De officiële regels staan op belastingdienst.nl.
         </p>
       </div>
-      <div class="mt-14 grid gap-6 md:grid-cols-2">
-        <div class="card" data-reveal>
-          <h3 class="text-xl font-bold">Android</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Op Android werkt automatische rittenregistratie het meest volledig. De app mag een achtergrondservice
-            draaien, dus ritten worden ook gedetecteerd als de app niet open is. Daarnaast kan de auto-Bluetooth van je
-            telefoon een rit automatisch starten zodra je instapt — zonder enige hardware. De combinatie van gps
-            rittenregistratie, beweging en Bluetooth maakt het op Android vrijwel volledig handsfree.
-          </p>
-        </div>
-        <div class="card" data-reveal style="--reveal-delay:90ms">
-          <h3 class="text-xl font-bold">iPhone</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-            Op iPhone is automatische kilometerregistratie ook mogelijk, maar Apple beperkt achtergrondtaken strenger.
-            Daarom werkt rittenregistratie via gps op iPhone het best met de app open of recent op de achtergrond, óf
-            met een optionele iBeacon in je auto als betrouwbare trigger. De iBeacon wekt de app op het juiste moment,
-            zodat je toch handsfree registreert. We beloven hier liever niet te veel dan te veel.
-          </p>
-        </div>
-      </div>
-      <div class="mx-auto mt-10 max-w-3xl text-[15px] leading-relaxed text-zacht" data-reveal>
-        <p>
-          Welke telefoon je ook hebt, het eindresultaat is een sluitende administratie die voldoet aan de eisen van de
-          Belastingdienst, met alle verplichte velden en export naar PDF of Excel. Of je nu kiest voor de gratis versie
-          of voor Premium met volledige automatische rittenregistratie app-functionaliteit
-          ({PRIJZEN.maand} per maand, {PRIJZEN.jaar} per jaar): je kilometers staan klaar wanneer je ze nodig hebt.
-          Speciaal zelfstandig? Lees dan ook <a href="/voor-zzp">rittenregistratie voor ZZP&rsquo;ers</a>.
-        </p>
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/download" class="btn-primary">Download de app</a>
-      </div>
-    </div>
-  </section>
 
-  <!-- FAQ -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Veelgestelde vragen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Automatische rittenregistratie — uitgelegd</h2>
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl space-y-4">
-      {faq.map((f, i) => (
-        <details class="card group" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-            {f.v}
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-        </details>
-      ))}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-    </div>
-  </section>
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="not-prose mt-6">
+        <Faq vragen={vragen} />
+      </div>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Probeer het met tien ritten</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          De gratis versie legt tien ritten per maand automatisch vast. Voor Android, zonder account.
+        </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
+      </div>
+    </aside>
+  </div>
+
+  <Verder links={verwant(Astro.url.pathname)} />
 
   <CtaBand />
 </Layout>

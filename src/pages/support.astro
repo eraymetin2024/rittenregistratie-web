@@ -1,45 +1,124 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SITE } from '../consts';
+import { SITE, BEACON_OP_VOORRAAD } from '../consts';
 
-const kanalen = [
-  { icon: 'mail', titel: 'E-mail', tekst: 'De snelste weg. We reageren meestal binnen 1 werkdag.', actie: `mailto:${SITE.email}`, knop: SITE.email },
-  { icon: 'faq', titel: 'Veelgestelde vragen', tekst: 'Veel antwoorden vind je direct in onze uitgebreide FAQ.', actie: '/faq', knop: 'Bekijk de FAQ' },
-  { icon: 'doc', titel: 'Aan de slag', tekst: 'Lees hoe je de app instelt en automatische detectie aanzet.', actie: '/hoe-het-werkt', knop: 'Hoe het werkt' },
+// De zes vragen die we het vaakst krijgen. Het hele antwoord staat in de FAQ;
+// hier staat de kern, zodat de meeste mensen niet hoeven te mailen.
+const vaak = [
+  {
+    titel: 'Factuur',
+    tekst: 'De btw-factuur van je abonnement download je zelf bij Google, op payments.google.com. Wij kunnen geen aparte factuur maken.',
+    href: '/faq/#factuur',
+  },
+  {
+    titel: 'Tweede auto',
+    tekst: 'Toevoegen doe je onder Instellingen, Voertuigen. Wisselen doe je in de kop van je rittenlijst. Meerdere voertuigen zit in Premium.',
+    href: '/faq/#tweede-auto',
+  },
+  {
+    titel: 'Wachtwoord vergeten',
+    tekst: 'Ga naar Instellingen, Account, en tik op “Wachtwoord vergeten?”. Je krijgt een mail met een link voor een nieuw wachtwoord. Zie je de knop niet, werk de app dan eerst bij.',
+    href: '/faq/#wachtwoord',
+  },
+  {
+    titel: 'Inloggen lukt niet',
+    tekst: 'Controleer het e-mailadres en of je het hebt bevestigd. Je ritten raak je niet kwijt: ze staan op je telefoon.',
+    href: '/faq/#inloggen-lukt-niet',
+  },
+  {
+    titel: 'iPhone',
+    tekst: 'Er is nog geen iPhone-versie. De app werkt op Android. Aan de iPhone-versie wordt gewerkt, zonder datum.',
+    href: '/faq/#android-iphone',
+  },
+  {
+    titel: 'Beacon',
+    tekst: BEACON_OP_VOORRAAD
+      ? 'De beacon is een extra voor auto’s zonder Bluetooth. Je hebt hem niet nodig als je auto Bluetooth heeft.'
+      : 'De beacon is tijdelijk uitverkocht. Je hebt hem niet nodig als je auto Bluetooth heeft.',
+    href: '/faq/#beacon',
+  },
 ];
-const ic = {
-  mail: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6" stroke-linecap="round"/></svg>',
-  faq: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 17h.01" stroke-linecap="round"/></svg>',
-  doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round"/></svg>',
-};
+
+const ook = [
+  { label: 'De app mist ritten of start te laat', href: '/faq/#mist-rit' },
+  { label: 'Ik heb betaald, maar de app toont geen Premium', href: '/faq/#premium-weg' },
+  { label: 'Hoe zeg ik op?', href: '/faq/#opzeggen' },
+  { label: 'Kan ik mijn geld terugkrijgen?', href: '/faq/#geld-terug' },
+  { label: 'Ik heb een nieuwe telefoon', href: '/faq/#nieuwe-telefoon' },
+  { label: 'Account en gegevens verwijderen', href: '/account-verwijderen/' },
+  { label: 'De app instellen, stap voor stap', href: '/hoe-het-werkt/' },
+  { label: 'Wat er nieuw is in de laatste versie', href: '/updates/' },
+];
+
+// Wat we nodig hebben om je in één keer te kunnen helpen.
+const meesturen = [
+  'Het merk en type van je telefoon, en de Android-versie.',
+  'Wat je deed, wat je verwachtte en wat er gebeurde. Een schermafbeelding helpt.',
+  'Bij een vraag over je account: het e-mailadres waarmee je inlogt.',
+  'Bij een vraag over een betaling: het e-mailadres van je Google-account en het bestelnummer uit de bevestiging van Google (begint met GPA).',
+];
 ---
-<Layout title="Support" description="Hulp nodig bij Rittenregistratie.app? Mail ons of bekijk de FAQ — we helpen je graag, meestal binnen 1 werkdag.">
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 text-center lg:py-24">
-      <h1 data-reveal class="text-4xl font-extrabold sm:text-5xl">Waarmee kunnen we <span class="gradient-text">helpen?</span></h1>
-      <p data-reveal style="--reveal-delay:120ms" class="mx-auto mt-5 max-w-xl text-lg text-zacht">
-        Een vraag, een probleem of een idee? We zijn een Nederlands team en denken graag met je mee.
+
+<Layout
+  title="Support: hulp bij de rittenregistratie app"
+  description="Hulp bij de Rittenregistratie app. De antwoorden op de meeste vragen staan klaar: factuur, tweede auto, wachtwoord, inloggen, iPhone en beacon. Of mail ons."
+>
+  <section class="aurora">
+    <div class="container-x py-16 lg:py-20">
+      <p class="eyebrow">Support</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">Hulp bij de rittenregistratie app</h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+        Kijk eerst of je vraag hieronder staat. Op de meeste vragen die we per mail krijgen staat het hele
+        antwoord al bij de veelgestelde vragen. Staat de jouwe er niet bij, dan mail je ons.
       </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/faq/" class="btn-primary">Naar de veelgestelde vragen</a>
+        <a href="#mail" class="btn-ghost">Mail ons</a>
+      </div>
     </div>
   </section>
 
-  <section class="container-x pb-24">
-    <div class="grid gap-6 md:grid-cols-3">
-      {kanalen.map((k, i) => (
-        <div class="card flex flex-col" data-reveal style={`--reveal-delay:${i * 80}ms`}>
-          <div class="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-white"><Fragment set:html={ic[k.icon]} /></div>
-          <h2 class="mt-5 text-lg font-bold">{k.titel}</h2>
-          <p class="mt-2 flex-1 text-[15px] leading-relaxed text-zacht">{k.tekst}</p>
-          <a href={k.actie} class="btn-ghost mt-5 w-full">{k.knop}</a>
-        </div>
+  <section class="container-x py-16">
+    <h2 class="text-3xl font-extrabold">De zes vragen die we het vaakst krijgen</h2>
+    <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {vaak.map((v) => (
+        <li>
+          <a href={v.href} class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-merk">
+            <h3 class="text-lg font-bold group-hover:text-merk">{v.titel}</h3>
+            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">{v.tekst}</p>
+            <span class="mt-4 text-sm font-bold text-merk underline underline-offset-4">Lees het hele antwoord</span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
 
-    <div class="mx-auto mt-12 max-w-3xl rounded-3xl bg-mist p-8 text-center" data-reveal>
-      <p class="text-zacht">Liever direct mailen?</p>
-      <a href={`mailto:${SITE.email}`} class="mt-1 inline-block text-xl font-extrabold text-merk">{SITE.email}</a>
-      <p class="mt-3 text-sm text-zacht">{SITE.bedrijf} · KvK {SITE.kvk} · Nederland</p>
+    <div class="mt-12 grid gap-10 lg:grid-cols-2">
+      <div>
+        <h2 class="text-2xl font-extrabold">Ook vaak gevraagd</h2>
+        <ul class="mt-5 divide-y divide-slate-200 rounded-2xl border border-slate-200">
+          {ook.map((o) => (
+            <li>
+              <a href={o.href} class="block px-6 py-4 text-[16px] font-semibold text-slate-700 transition-colors hover:text-merk">{o.label}</a>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-5"><a href="/faq/" class="font-bold text-merk underline underline-offset-4">Alle vragen en antwoorden</a></p>
+      </div>
+
+      <div id="mail" class="scroll-mt-24 self-start rounded-2xl border border-slate-200 bg-mist p-7">
+        <h2 class="text-2xl font-extrabold">Staat je vraag er niet bij</h2>
+        <p class="mt-3 text-[16px] leading-relaxed text-slate-700">
+          Mail ons dan. Zet deze gegevens erbij, dan hoeven we niet eerst terug te vragen:
+        </p>
+        <ul class="mt-4 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-slate-700">
+          {meesturen.map((m) => <li>{m}</li>)}
+        </ul>
+        <a href={`mailto:${SITE.email}`} class="btn-primary mt-6">{SITE.email}</a>
+        <p class="mt-5 text-sm leading-relaxed text-zacht">
+          {SITE.bedrijf}, {SITE.adres}. KvK {SITE.kvk}.
+          <a href="/contact/" class="font-semibold underline underline-offset-4 hover:text-ink">Alle contactgegevens</a>
+        </p>
+      </div>
     </div>
   </section>
 </Layout>

@@ -1,86 +1,215 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Phone from '../components/Phone.astro';
+import { SITE, RELEASE, BEACON_OP_VOORRAAD } from '../consts';
 
-// Changelog — eerlijk onderscheid tussen wat live is en wat in test/op de
-// planning staat. Items zijn genummerd.
-const updates = [
+// Wat er in 1.4.0 nieuw is, met per punt de reden. De meeste punten komen
+// rechtstreeks uit mails van gebruikers.
+const nieuw = [
   {
-    versie: 'v1.0.1',
-    datum: 'Binnenkort — nu in test',
-    tag: { tekst: 'In test', kleur: 'oranje' },
+    titel: 'Wisselen tussen auto’s, vanuit je rittenlijst',
+    tekst:
+      'Rijd je in meer dan één auto, dan tik je in de kop van je rittenlijst op de naam van de auto en kies je een andere. ' +
+      'Een tweede of derde voertuig toevoegen lukte bij een aantal gebruikers niet; dat is opgelost. Staat er nog een rit ' +
+      'te wachten bij een andere auto, dan zegt de app dat erbij.',
+  },
+  {
+    titel: 'Postcode in het adres',
+    tekst:
+      'Nieuwe ritten krijgen het volledige adres met postcode, ook in het PDF-rapport en in Excel. ' +
+      'Dat scheelt zoekwerk voor wie zijn kilometers per klant of per opdracht moet verantwoorden.',
+  },
+  {
+    titel: 'Bijtelling: waar sta je dit jaar?',
+    tekst:
+      'Het overzicht laat zien hoeveel privékilometers je reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer. ' +
+      'Bij een auto van de zaak zie je ook welk percentage bijtelling geldt, met de bron van de Belastingdienst erbij.',
+  },
+  {
+    titel: 'Maandrapport per mail (Premium)',
+    tekst:
+      'Aan het begin van elke maand krijg je het rapport van de maand ervoor in je mailbox, als PDF en als Excel. ' +
+      'Vul je het adres van je boekhouder in, dan gaat het rechtstreeks daarheen. Per voertuig een eigen rapport.',
+  },
+  {
+    titel: 'Wachtwoord vergeten',
+    tekst:
+      'Op het inlogscherm staat nu “Wachtwoord vergeten?”. Je krijgt een mail met een link en kiest zelf een nieuw wachtwoord. ' +
+      'Mailen met ons is daar niet meer voor nodig.',
+  },
+  {
+    titel: 'De app zegt of de detectie echt werkt',
+    tekst:
+      'Android-telefoons sluiten apps op de achtergrond af, het ene merk strenger dan het andere. De app controleert nu zelf ' +
+      'of locatie, batterij-instelling en meldingen goed staan en zegt per punt wat je moet aanpassen.',
+  },
+  {
+    titel: 'Sneller, en een back-up die altijd lukt',
+    tekst:
+      'De app start merkbaar sneller op. De back-up wordt nu als bestand gemaakt, zodat hij ook werkt bij een administratie ' +
+      'van een paar jaar. Het PDF-rapport toont weer het juiste percentage automatisch vastgelegde ritten.',
+  },
+  {
+    titel: 'Alle bronnen in de app',
+    tekst:
+      'Onder Instellingen, Over de app, staan de officiële bronnen van alle vijftien landen waarmee de app rekent, ' +
+      'met de verklaring dat we een onafhankelijke app zijn en geen dienst van de overheid.',
+  },
+];
+
+const eerder = [
+  {
+    versie: '1.3.1',
+    datum: 'september 2026',
     items: [
-      'Veel betrouwbaardere automatische detectie op de achtergrond — óók als de app volledig gesloten is (iOS én Android).',
-      'iPhone: ritten starten nu vanzelf via een slimme zone rond je parkeerplek + bewegingsherkenning, zonder de app te openen.',
-      'Wandelen na het parkeren telt niet meer mee als autokilometers.',
-      'Geen dubbele ritten meer — dezelfde rit wordt nooit twee keer vastgelegd.',
-      'Duidelijke meldingen: "rit gestart" en "nieuwe rit herkend".',
-      'Vloeiende live-kaart tijdens de rit (soepel meebewegend i.p.v. schokkerig).',
-      'Ingebouwde zelftest die controleert of alle benodigde rechten goed staan.',
+      'Ritten starten binnen seconden, ook zonder Bluetooth van de auto.',
+      'De afstand klopt beter met je kilometerteller.',
+      'Parkeren wordt direct herkend: de rit is binnen drie minuten afgerond.',
+      'Tips per telefoonmerk, zodat de detectie ook ’s nachts blijft werken.',
+      'Routeschets per rit en je jaarcijfers bovenaan.',
     ],
   },
   {
-    versie: 'v1.0',
-    datum: 'Nu beschikbaar in Google Play',
-    tag: { tekst: 'Live', kleur: 'groen' },
+    versie: '1.3.0',
+    datum: 'zomer 2026',
     items: [
-      'Automatische rit-detectie (GPS + activiteitsherkenning + auto-Bluetooth).',
-      'Voldoet aan de eisen van de Belastingdienst: sluitend, woon-werk en de 500 km privé-grens.',
-      'PDF- en Excel-export, per maand of per jaar.',
-      'Cloud-back-up & synchronisatie — je gegevens in Nederland (EU), AVG-proof.',
-      'Werktijden, slim classificeren en meerdere voertuigen.',
+      'De Controle-klaar-score: zie in één oogopslag wat er nog ontbreekt in je administratie.',
+      'Opgeloste crashes in het overzicht en bij het vragen om toestemmingen.',
+      'Kleinere download en een snellere app.',
     ],
   },
   {
-    versie: 'Op de planning',
-    datum: 'Volgende stappen',
+    versie: '1.2',
+    datum: 'juli 2026',
     items: [
-      'Map-matching: routes op de weg vastzetten voor kilometers tot op de meter nauwkeurig.',
-      'Proactieve melding zodra je de 500 km privé-grens nadert.',
-      'Slimmer automatisch classificeren — leert je vaste adressen (thuis, werk, klanten).',
-      'Koppeling met boekhoudpakketten (Moneybird, e-Boekhouden, Exact).',
-      'iBeacon-ondersteuning voor maximale betrouwbaarheid.',
+      'Koppel de Bluetooth van je auto: de rit start bij het instappen.',
+      'Elke auto zijn eigen Bluetooth, zodat een rit op het juiste voertuig komt.',
+      'Wekelijkse of maandelijkse terugblik op je zakelijke kilometers.',
+      'Export in je eigen taal en valuta.',
+    ],
+  },
+  {
+    versie: '1.1',
+    datum: 'juli 2026',
+    items: [
+      'Meer landen en negen talen: je kiest je land bij de start.',
+      'Automatisch vastleggen ook in de gratis versie.',
     ],
   },
 ];
 
-const tagKleur: Record<string, string> = {
-  groen: 'bg-groen/10 text-groen',
-  oranje: 'bg-oranje/10 text-oranje',
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `Rittenregistratie ${RELEASE.versie}: wat is er nieuw`,
+  datePublished: '2026-12-21',
+  dateModified: '2026-12-21',
+  author: { '@type': 'Organization', name: SITE.bedrijf },
+  publisher: { '@type': 'Organization', name: SITE.bedrijf },
+  mainEntityOfPage: `${SITE.domein}/updates/`,
 };
 ---
-<Layout title="Updates" description="Wat is er nieuw in Rittenregistratie.app? Bekijk de laatste updates, verbeteringen en wat er op de planning staat.">
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 text-center lg:py-24">
-      <h1 data-reveal class="text-4xl font-extrabold sm:text-5xl">Updates & <span class="gradient-text">verbeteringen</span></h1>
-      <p data-reveal style="--reveal-delay:120ms" class="mx-auto mt-5 max-w-xl text-lg text-zacht">
-        We blijven de app doorontwikkelen. Hier zie je per versie wat er nieuw is en wat eraan komt.
-      </p>
+
+<Layout
+  title={`Nieuw in versie ${RELEASE.versie} van de rittenregistratie app`}
+  description={`Nieuw in Rittenregistratie ${RELEASE.versie}: wisselen tussen auto’s, postcode in het adres, bijtelling in beeld, maandrapport per mail en wachtwoord vergeten.`}
+  ogType="article"
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x grid items-center gap-10 py-16 lg:grid-cols-[1.4fr_0.6fr] lg:py-20">
+      <div>
+        <p class="eyebrow">Updates</p>
+        <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">
+          Versie {RELEASE.versie}: gemaakt van jullie mails
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+          Een tweede auto toevoegen, de postcode bij het adres, een wachtwoord dat je vergeten bent. Het waren
+          de vragen die we de afgelopen maanden het vaakst kregen. In deze versie zijn ze opgelost, samen met
+          een paar dingen waar we zelf niet tevreden over waren.
+        </p>
+        <p class="mt-5 inline-block rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-700">
+          {RELEASE.live ? (
+            <span><strong>Nu in Google Play.</strong> Staat automatisch bijwerken aan, dan heb je hem al.</span>
+          ) : (
+            <span><strong>Status:</strong> ingediend bij Google Play. Zodra Google de versie heeft goedgekeurd, krijg je de update vanzelf.</span>
+          )}
+        </p>
+      </div>
+      <div class="mx-auto hidden w-[210px] lg:block">
+        <Phone src="/screenshots/v14_voertuig.webp" alt="Voertuig kiezen in de kop van de rittenlijst" eager />
+      </div>
     </div>
   </section>
 
-  <section class="container-x pb-24">
-    <div class="mx-auto max-w-3xl space-y-6">
-      {updates.map((u, i) => (
-        <div class="card" data-reveal style={`--reveal-delay:${i * 90}ms`}>
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="rounded-full bg-gradient-to-r from-merk to-violet px-3 py-1 text-sm font-extrabold text-white">{u.versie}</span>
-            <span class="text-sm font-semibold text-zacht">{u.datum}</span>
-            {u.tag && <span class:list={['rounded-full px-2.5 py-0.5 text-xs font-bold', tagKleur[u.tag.kleur]]}>{u.tag.tekst}</span>}
+  <section class="container-x py-16">
+    <h2 class="text-3xl font-extrabold">Wat er nieuw is</h2>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      {nieuw.map((n, i) => (
+        <article class="rounded-2xl border border-slate-200 p-6">
+          <p class="text-sm font-extrabold text-merk">{String(i + 1).padStart(2, '0')}</p>
+          <h3 class="mt-1 text-xl font-bold">{n.titel}</h3>
+          <p class="mt-3 text-[16px] leading-relaxed text-slate-700">{n.tekst}</p>
+        </article>
+      ))}
+    </div>
+    <p class="mt-8 max-w-2xl text-[16px] leading-relaxed text-slate-700">
+      Loop je ergens tegenaan, of mis je iets? Kijk eerst bij de <a class="font-bold text-merk underline underline-offset-4" href="/faq/">veelgestelde vragen</a>,
+      of <a class="font-bold text-merk underline underline-offset-4" href="/support/">stuur ons een bericht</a>. Zo is deze versie ook ontstaan.
+    </p>
+  </section>
+
+  <section class="bg-mist py-16">
+    <div class="container-x">
+      <h2 class="text-3xl font-extrabold">Waar we nu aan werken</h2>
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <div id="iphone" class="rounded-2xl border border-slate-200 bg-white p-6">
+          <h3 class="text-lg font-bold">De iPhone-versie</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-slate-700">
+            In ontwikkeling. iOS sluit apps op de achtergrond af en bepaalt zelf wanneer een app weer wakker
+            mag worden. Een rit moet ook dan vanzelf starten. Dat testen we op de weg, en we brengen de app
+            pas uit als hij daar geen ritten mist. Een datum noemen we niet.
+            <a class="font-semibold text-merk underline underline-offset-2" href="/download/#iphone">Meer hierover</a>
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <h3 class="text-lg font-bold">Nieuwe voorraad beacons</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-slate-700">
+            {BEACON_OP_VOORRAAD
+              ? 'De beacon is weer op voorraad.'
+              : 'De beacon is uitverkocht. Zodra de nieuwe levering binnen is, staat hij weer op de beaconpagina.'}
+            Nodig is hij niet: met de Bluetooth van je auto start een rit ook bij het instappen.
+            <a class="font-semibold text-merk underline underline-offset-2" href="/beacon/">Naar de beacon</a>
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+          <h3 class="text-lg font-bold">Koppeling met je boekhouding</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-slate-700">
+            We onderzoeken hoe je kilometers rechtstreeks in je boekhoudpakket kunnen komen. Tot die tijd
+            stuurt het maandrapport je cijfers elke maand naar je boekhouder.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x py-16">
+    <h2 class="text-3xl font-extrabold">Eerdere versies</h2>
+    <div class="mt-8 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
+      {eerder.map((u) => (
+        <div class="grid gap-3 py-6 sm:grid-cols-[150px_1fr]">
+          <div>
+            <p class="text-lg font-extrabold">Versie {u.versie}</p>
+            <p class="text-sm text-zacht">{u.datum}</p>
           </div>
-          <ol class="mt-5 space-y-2.5">
-            {u.items.map((it, n) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-merk/10 text-[13px] font-bold text-merk">{n + 1}</span>
-                <span class="text-[15px] text-slate-700">{it}</span>
-              </li>
-            ))}
-          </ol>
+          <ul class="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-slate-700">
+            {u.items.map((it) => <li>{it}</li>)}
+          </ul>
         </div>
       ))}
     </div>
-    <p class="mt-10 text-center text-sm text-zacht" data-reveal>
-      Een idee of wens? Mail ons via <a href="/support" class="font-semibold text-merk">Support</a> — we horen graag van je.
-    </p>
   </section>
+
+  <CtaBand />
 </Layout>

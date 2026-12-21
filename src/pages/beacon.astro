@@ -1,329 +1,188 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+import { PAGINAS } from '../data/paginas';
 
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: `${SITE.naam} iBeacon`,
-  description:
-    'Optioneel Bluetooth-baken (iBeacon) voor de auto. De telefoon herkent ' +
-    'het baken automatisch en start je rit — ook op iPhone en ook als de app ' +
-    'gesloten is. Jaren batterij, geen opladen, plug-and-play.',
-  category: 'Bluetooth Low Energy beacon',
-  brand: { '@type': 'Brand', name: SITE.naam },
-  offers: {
-    '@type': 'Offer',
-    price: '17.95',
-    priceCurrency: 'EUR',
-    availability: 'https://schema.org/InStock',
-    url: `${SITE.domein}/beacon`,
-  },
-};
-
-const voordelen = [
+const beaconVragen: Vraag[] = [
   {
-    titel: 'Meest betrouwbaar én precies',
-    tekst:
-      'Het baken zendt continu een uniek Bluetooth-signaal uit. Je telefoon ' +
-      'herkent het zodra je instapt — geen gemiste ritten, geen valse starts ' +
-      'door wandelingen of fietstochten.',
+    id: 'wat-is',
+    groep: 'app',
+    v: 'Wat is een iBeacon?',
+    a:
+      'Een iBeacon is een klein zendertje dat een paar keer per seconde een Bluetooth-signaal met een eigen ' +
+      'nummer uitzendt. Het doet verder niets: het meet geen locatie en slaat niets op. Je telefoon herkent ' +
+      'dat nummer en weet daardoor dat hij in de buurt van het baken is, in dit geval in je auto.',
   },
   {
-    titel: 'Jaren batterij, geen opladen',
-    tekst:
-      'Een knoopcelbatterij gaat jaren mee. Raakt hij ooit leeg? Dan vervang ' +
-      'je hem zelf in tien seconden. Nooit een kabel of stopcontact nodig.',
+    id: 'nodig',
+    groep: 'app',
+    v: 'Heb ik een beacon nodig?',
+    a:
+      'Meestal niet. Heeft je auto Bluetooth, koppel die dan in de app: de rit start bij het instappen, zonder ' +
+      'extra hardware. Ook zonder koppeling herkent je telefoon dat je rijdt. Een beacon is zinvol in een auto ' +
+      'zonder Bluetooth, of als je in wisselende auto’s rijdt en per auto een eigen herkenning wilt.',
   },
   {
-    titel: 'Geen gedoe',
-    tekst:
-      'Eenmalig plaatsen en koppelen — daarna nooit meer naar omkijken. ' +
-      'Geen handmatig starten, geen Bluetooth-koppeling met je auto nodig.',
+    id: 'ander-merk',
+    groep: 'app',
+    v: 'Kan ik een beacon van een ander merk gebruiken?',
+    a:
+      'Ja. De app zoekt naar bakens die het iBeacon-signaal uitzenden en laat je er één kiezen bij je voertuig. ' +
+      'Je bent dus niet afhankelijk van onze voorraad.',
+  },
+  {
+    id: 'batterij',
+    groep: 'app',
+    v: 'Hoe lang gaat de batterij mee?',
+    a:
+      'Een beacon werkt op een knoopcel. Hoe lang die meegaat hangt af van het model en van de temperatuur in ' +
+      'de auto; reken op één tot enkele jaren. Daarna vervang je de knoopcel zelf.',
+  },
+  {
+    id: 'gratis-beacon',
+    groep: 'betalen',
+    v: 'Krijg ik een beacon gratis bij een jaarabonnement?',
+    a:
+      'Nee. De beacon is een los product en hoort niet bij een abonnement. Die actie hebben we gestopt. ' +
+      'Heb je de beacon eerder bij ons besteld en nog niet ontvangen, mail ons dan, dan lossen we het op.',
   },
 ];
 
-const vergelijking = [
+const jsonld = [
   {
-    aspect: 'Detectiemethode',
-    zonder: 'Beweging + GPS van de telefoon',
-    met: 'Vast Bluetooth-baken in de auto',
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Beacon voor Rittenregistratie',
+    description:
+      'Bluetooth-baken (iBeacon) voor in de auto. De telefoon herkent het baken en start de rit bij het instappen.',
+    category: 'Bluetooth Low Energy beacon',
+    brand: { '@type': 'Brand', name: SITE.naam },
+    offers: {
+      '@type': 'Offer',
+      price: '17.95',
+      priceCurrency: 'EUR',
+      availability: BEACON_OP_VOORRAAD ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: `${SITE.domein}/beacon/`,
+    },
   },
-  {
-    aspect: 'Nauwkeurigheid',
-    zonder: 'Goed, maar kan een wandeling of fiets soms als rit zien',
-    met: 'Hoogste — herkent precies jouw auto',
-  },
-  {
-    aspect: 'Op iPhone (app gesloten)',
-    zonder: 'Beperkt door iOS-achtergrondregels',
-    met: 'Werkt — iOS wekt de app voor een bekend baken',
-  },
-  {
-    aspect: 'Batterijverbruik telefoon',
-    zonder: 'Iets hoger door GPS/beweging',
-    met: 'Laag — alleen kort Bluetooth scannen',
-  },
-  {
-    aspect: 'Extra hardware',
-    zonder: 'Geen',
-    met: 'Eén klein baken (eenmalig)',
-  },
+  faqSchema(beaconVragen),
 ];
+
+const mailBericht = `mailto:${SITE.email}?subject=${encodeURIComponent('Bericht als de beacon er weer is')}`;
 ---
 
 <Layout
-  title="iBeacon"
-  description="De optionele iBeacon is een klein Bluetooth-baken voor in de auto. Je telefoon herkent het en start de rit automatisch — ook op iPhone en als de app gesloten is. Jaren batterij, geen opladen."
+  title="iBeacon voor de auto: wat het is en of je hem nodig hebt"
+  description="Een iBeacon is een Bluetooth-baken waarmee je telefoon je auto herkent, zodat je rit bij het instappen start. Onze beacon is tijdelijk uitverkocht."
   jsonld={jsonld}
 >
-  <!-- Hero -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <span class="eyebrow" data-reveal>iBeacon · optioneel</span>
-          <h1
-            data-reveal
-            class="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl"
-          >
-            De meest betrouwbare manier om je
-            <span class="gradient-text">rit automatisch</span> te starten
-          </h1>
-          <p data-reveal class="mt-5 max-w-xl text-lg text-zacht">
-            De iBeacon is een klein Bluetooth-baken dat je in de auto legt. Je
-            telefoon herkent het zodra je instapt en start de registratie
-            vanzelf — ook op iPhone en ook als de app gesloten is.
-          </p>
-          <div data-reveal class="mt-8 flex flex-wrap gap-3">
-            <a href={SITE.playUrl} class="btn-primary">Bekijk in de app</a>
-            <a href="/prijzen" class="btn-ghost">Naar prijzen</a>
-          </div>
-        </div>
-
-        <!-- Gradient baken-illustratie -->
-        <div data-reveal class="flex justify-center" style="--reveal-delay:120ms">
-          <svg
-            viewBox="0 0 320 320"
-            class="w-full max-w-sm"
-            role="img"
-            aria-label="iBeacon met Bluetooth-golven"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <radialGradient id="bk-glow" cx="50%" cy="42%" r="60%">
-                <stop offset="0%" stop-color="#2F6BFF" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#2F6BFF" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="bk-body" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#2F6BFF" />
-                <stop offset="100%" stop-color="#7C5CFC" />
-              </linearGradient>
-            </defs>
-
-            <circle cx="160" cy="135" r="150" fill="url(#bk-glow)" />
-
-            <!-- Concentrische BLE-golven -->
-            <g
-              fill="none"
-              stroke="url(#bk-body)"
-              stroke-linecap="round"
-              stroke-width="3"
-            >
-              <path d="M118 135 a42 42 0 0 1 84 0" opacity="0.85" />
-              <path d="M96 135 a64 64 0 0 1 128 0" opacity="0.55" />
-              <path d="M74 135 a86 86 0 0 1 172 0" opacity="0.3" />
-            </g>
-
-            <!-- Baken-body -->
-            <rect
-              x="118"
-              y="120"
-              width="84"
-              height="84"
-              rx="26"
-              fill="url(#bk-body)"
-            />
-            <rect
-              x="118"
-              y="120"
-              width="84"
-              height="84"
-              rx="26"
-              fill="#ffffff"
-              opacity="0.06"
-            />
-
-            <!-- Bluetooth-glyph -->
-            <path
-              d="M150 138 l20 14 -14 10 v-32 l14 10 -20 14"
-              fill="none"
-              stroke="#ffffff"
-              stroke-width="4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-
-            <!-- Pulserende stip -->
-            <circle cx="160" cy="200" r="4" fill="#3FD0C9" />
-          </svg>
+  <section class="aurora">
+    <div class="container-x grid items-center gap-10 py-16 lg:grid-cols-[1.3fr_0.7fr] lg:py-20">
+      <div>
+        <p class="eyebrow">Beacon</p>
+        <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">
+          Een baken in je auto, zodat je rit bij het instappen start
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+          Een iBeacon is een zendertje ter grootte van een sleutelhanger. Je legt het in het dashboardkastje,
+          koppelt het in de app aan je auto en hoeft er daarna niet meer naar om te kijken.
+        </p>
+        <div class:list={['mt-7 max-w-2xl rounded-2xl border p-5', BEACON_OP_VOORRAAD ? 'border-groen/40 bg-groen/5' : 'border-oranje/40 bg-oranje/5']}>
+          {BEACON_OP_VOORRAAD ? (
+            <p class="text-[16px] leading-relaxed text-slate-800">
+              <strong>Op voorraad.</strong> {PRIJZEN.beacon}, eenmalig.
+            </p>
+          ) : (
+            <p class="text-[16px] leading-relaxed text-slate-800">
+              <strong>Tijdelijk uitverkocht.</strong> De voorraad is op. Zodra de nieuwe levering binnen is,
+              staat de beacon hier weer te koop. Wil je dan bericht?
+              <a class="font-bold text-merk underline underline-offset-2" href={mailBericht}>Stuur ons een mail</a>.
+            </p>
+          )}
         </div>
       </div>
+      <svg viewBox="0 0 240 240" class="mx-auto hidden w-full max-w-[230px] lg:block" role="img" aria-label="Beacon met Bluetooth-signaal">
+        <g fill="none" stroke="#2F6BFF" stroke-linecap="round" stroke-width="3">
+          <path d="M88 96 a32 32 0 0 1 64 0" opacity="0.9"></path>
+          <path d="M70 96 a50 50 0 0 1 100 0" opacity="0.55"></path>
+          <path d="M52 96 a68 68 0 0 1 136 0" opacity="0.3"></path>
+        </g>
+        <rect x="80" y="112" width="80" height="80" rx="20" fill="#0B1020"></rect>
+        <circle cx="120" cy="152" r="10" fill="#2F6BFF"></circle>
+      </svg>
     </div>
   </section>
 
-  <!-- Wat is het / hoe werkt het -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Wat is het</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Een baken dat je telefoon herkent
-      </h2>
-      <p class="mt-4 text-zacht">
-        Geen abonnement op hardware, geen kabels, geen instellingen die je elke
-        rit moet aanzetten. Je legt het baken eenmalig in de auto en koppelt het
-        in de app — daarna gaat alles vanzelf.
-      </p>
-    </div>
-
-    <div class="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-3">
-      <div class="card p-7" data-reveal>
-        <span class="text-sm font-bold text-merk">Stap 1</span>
-        <h3 class="mt-2 text-lg font-bold">Plaatsen</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Leg het kleine baken in je auto — in het dashboardkastje of de
-          middenconsole. Klaar.
-        </p>
-      </div>
-      <div class="card p-7" data-reveal style="--reveal-delay:120ms">
-        <span class="text-sm font-bold text-merk">Stap 2</span>
-        <h3 class="mt-2 text-lg font-bold">Koppelen</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Koppel het baken eenmalig aan je voertuig in de app. Plug-and-play, in
-          minder dan een minuut.
-        </p>
-      </div>
-      <div class="card p-7" data-reveal style="--reveal-delay:240ms">
-        <span class="text-sm font-bold text-merk">Stap 3</span>
-        <h3 class="mt-2 text-lg font-bold">Automatisch rijden</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Stap je in, dan herkent je telefoon het baken en start de rit
-          vanzelf. Ook op iPhone en als de app gesloten is.
-        </p>
-      </div>
-    </div>
-
-    <p class="mx-auto mt-10 max-w-2xl text-center text-sm text-zacht" data-reveal>
-      Omdat iOS en Android een bekend Bluetooth-baken mogen herkennen — ook op de
-      achtergrond — kan de app de registratie betrouwbaar starten zonder dat jij
-      iets hoeft te doen.
+  <article class="container-x prose-x max-w-3xl py-16">
+    <h2 class="!mt-0">Heb je hem nodig? Waarschijnlijk niet</h2>
+    <p>
+      We verkopen liever geen hardware die je niet nodig hebt. Op Android legt de app ritten al vanzelf vast. Er zijn
+      drie manieren waarop je telefoon weet dat je rijdt, van eenvoudig naar zeker:
     </p>
-  </section>
+    <ol>
+      <li>
+        <strong>Bewegingsherkenning en gps.</strong> Werkt direct, zonder iets te koppelen. De rit start kort nadat
+        je bent weggereden.
+      </li>
+      <li>
+        <strong>De Bluetooth van je auto.</strong> Koppel in de app het Bluetooth-systeem van je auto aan het
+        voertuig. De rit start op het moment dat je telefoon verbinding maakt, dus bij het instappen. Dit raden we
+        de meeste mensen aan, en het kost niets.
+      </li>
+      <li>
+        <strong>Een beacon.</strong> Doet hetzelfde als de Bluetooth van je auto, voor auto’s die dat niet hebben.
+      </li>
+    </ol>
+    <p>
+      Een beacon is dus vooral iets voor een oudere auto, een bestelbus zonder radio met Bluetooth, of een
+      wagenpark waarin collega’s van auto wisselen en elke auto herkenbaar moet zijn. Meer over de drie manieren
+      lees je bij <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a>.
+    </p>
 
-  <!-- Voordelen -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Voordelen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Waarom een iBeacon
-      </h2>
-    </div>
+    <h2>Zo werkt het</h2>
+    <ol>
+      <li><strong>Neerleggen.</strong> In het dashboardkastje of de middenconsole. Geen stekker, geen montage.</li>
+      <li><strong>Koppelen.</strong> Open in de app je voertuig, kies Beacon zoeken en tik het baken aan.</li>
+      <li><strong>Rijden.</strong> Stap je in, dan ziet je telefoon het baken. De rit start zodra je gaat rijden en stopt als je bent uitgestapt.</li>
+    </ol>
+    <p>
+      De app scant zuinig en alleen binnen de werktijden die je zelf instelt. Buiten die uren staat de Bluetooth-scan
+      uit.
+    </p>
 
-    <div class="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-3">
-      {
-        voordelen.map((v, i) => (
-          <div
-            class="card p-7"
-            data-reveal
-            style={`--reveal-delay:${i * 120}ms`}
-          >
-            <h3 class="text-lg font-bold">{v.titel}</h3>
-            <p class="mt-3 text-sm text-zacht">{v.tekst}</p>
-          </div>
-        ))
-      }
-    </div>
-  </section>
+    <h2>Beacon of kastje?</h2>
+    <p>
+      Een beacon is geen <a href="/rittenregistratie-kastje/">rittenregistratie kastje</a>. Een kastje in de
+      OBD-poort heeft een eigen gps en simkaart en legt de rit zelf vast, meestal tegen een maandbedrag. Een beacon
+      meet niets: je telefoon doet het werk en het baken vertelt alleen in welke auto je zit. Daarom kost het
+      eenmalig {PRIJZEN.beacon} en geen abonnement.
+    </p>
 
-  <!-- Vergelijking -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Vergelijking</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Zonder beacon vs. met beacon
-      </h2>
-      <p class="mt-4 text-zacht">
-        Zonder baken werkt de detectie via beweging en GPS — prima voor de
-        meeste mensen. Een baken voegt de hoogste betrouwbaarheid toe, vooral op
-        iPhone.
-      </p>
-    </div>
+    <h2>Prijs en voorraad</h2>
+    <table>
+      <tbody>
+        <tr><td class="font-semibold text-ink">Prijs</td><td>{PRIJZEN.beacon}, eenmalig</td></tr>
+        <tr><td class="font-semibold text-ink">Voorraad</td><td>{BEACON_OP_VOORRAAD ? 'Op voorraad' : 'Tijdelijk uitverkocht, nieuwe levering volgt'}</td></tr>
+        <tr><td class="font-semibold text-ink">Abonnement nodig</td><td>Nee. De beacon werkt met de gratis versie en met Premium</td></tr>
+        <tr><td class="font-semibold text-ink">Werkt met</td><td>De Android-app. Een iPhone-versie van de app is er nog niet</td></tr>
+        <tr><td class="font-semibold text-ink">Ander merk</td><td>Kan: elk baken dat het iBeacon-signaal uitzendt</td></tr>
+      </tbody>
+    </table>
+  </article>
 
-    <div class="mx-auto mt-12 max-w-4xl" data-reveal>
-      <div class="card overflow-hidden p-0">
-        <div
-          class="grid grid-cols-3 border-b border-ink/10 bg-mist px-6 py-4 text-sm font-bold"
-        >
-          <span></span>
-          <span>Zonder beacon</span>
-          <span class="text-merk">Met beacon</span>
-        </div>
-        {
-          vergelijking.map((rij, i) => (
-            <div
-              class={`grid grid-cols-3 gap-4 px-6 py-4 text-sm ${
-                i < vergelijking.length - 1 ? 'border-b border-ink/10' : ''
-              }`}
-            >
-              <span class="font-semibold">{rij.aspect}</span>
-              <span class="text-zacht">{rij.zonder}</span>
-              <span class="font-medium">{rij.met}</span>
-            </div>
-          ))
-        }
+  <section class="bg-mist py-16">
+    <div class="container-x">
+      <h2 class="text-3xl font-extrabold">Vragen over de beacon</h2>
+      <div class="mt-8 max-w-3xl">
+        <Faq vragen={beaconVragen} />
       </div>
     </div>
   </section>
 
-  <!-- Prijs -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-4xl" data-reveal>
-      <div class="card overflow-hidden p-8 sm:p-10">
-        <div class="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-          <div>
-            <span class="eyebrow">Prijs</span>
-            <h2 class="mt-4 text-2xl font-extrabold sm:text-3xl">
-              Optioneel — en gratis bij een jaarabonnement
-            </h2>
-            <p class="mt-4 text-zacht">
-              De iBeacon is volledig optioneel. Automatische rit-detectie werkt
-              ook zonder, via GPS en auto-Bluetooth. Wil je de allerhoogste
-              betrouwbaarheid — zeker op iPhone — dan schaf je het baken los aan.
-            </p>
-            <ul class="mt-6 space-y-2 text-sm text-zacht">
-              <li>• Eenmalige aanschaf, geen abonnement op de hardware</li>
-              <li>• Werkt op iOS én Android</li>
-              <li>• Vervangbare batterij — geen opladen</li>
-            </ul>
-          </div>
-          <div class="rounded-2xl bg-mist p-6 text-center">
-            <p class="text-sm text-zacht">iBeacon</p>
-            <p class="mt-2 text-4xl font-extrabold gradient-text">
-              {PRIJZEN.beacon}
-            </p>
-            <p class="mt-2 text-sm text-zacht">eenmalig</p>
-            <p
-              class="mt-4 rounded-xl bg-groen/10 px-3 py-2 text-sm font-semibold text-groen"
-            >
-              Gratis bij een jaarabonnement
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  <Verder links={[PAGINAS.automatisch, PAGINAS.kastje, PAGINAS.app]} />
   <CtaBand />
 </Layout>

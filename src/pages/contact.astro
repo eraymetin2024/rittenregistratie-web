@@ -1,89 +1,139 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { SITE } from '../consts';
+
+// De vragen waarvoor je niet hoeft te mailen: het antwoord staat in de FAQ.
+const eerst = [
+  { label: 'Hoe krijg ik een factuur van mijn abonnement?', href: '/faq/#factuur' },
+  { label: 'Hoe voeg ik een tweede auto toe?', href: '/faq/#tweede-auto' },
+  { label: 'Ik ben mijn wachtwoord vergeten', href: '/faq/#wachtwoord' },
+  { label: 'Inloggen lukt niet', href: '/faq/#inloggen-lukt-niet' },
+  { label: 'Is er een iPhone-versie?', href: '/faq/#android-iphone' },
+  { label: 'Kan ik een beacon bestellen?', href: '/faq/#beacon' },
+];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact met ${SITE.naam}`,
+  url: `${SITE.domein}/contact/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.bedrijf,
+    url: SITE.domein,
+    email: SITE.email,
+    vatID: SITE.btw,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Sloestraat 15',
+      postalCode: '4456 AN',
+      addressLocality: 'Lewedorp',
+      addressCountry: 'NL',
+    },
+  },
+};
 ---
 
 <Layout
-  title="Contact"
-  description="Neem contact op met Raysel Digital Solutions, makers van Rittenregistratie.app. Mail ons of gebruik het contactformulier."
+  title="Contact en bedrijfsgegevens"
+  description="Contact met Raysel Digital Solutions, de maker van Rittenregistratie.app. Kijk eerst bij de veelgestelde vragen of mail ons. Met KvK, btw-nummer en adres."
+  jsonld={jsonld}
 >
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <span class="eyebrow" data-reveal>Contact</span>
-      <h1
-        data-reveal
-        class="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl"
-      >
-        We helpen je graag <span class="gradient-text">verder</span>
+  <section class="aurora">
+    <div class="container-x py-16 lg:py-20">
+      <p class="eyebrow">Contact</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Contact met Rittenregistratie.app
       </h1>
-      <p data-reveal class="mt-5 max-w-xl text-lg text-zacht">
-        Vragen over de app, je abonnement of de Belastingdienst-eisen? Stuur ons
-        een bericht. Mailen is doorgaans het snelst.
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+        Heb je een vraag over de app, je abonnement of je account? Kijk eerst bij de
+        <a href="/faq/" class="font-semibold text-merk underline underline-offset-2">veelgestelde vragen</a>:
+        daar staat het antwoord op wat we het vaakst per mail krijgen. Staat je vraag er niet bij, mail ons dan.
       </p>
     </div>
   </section>
 
-  <section class="container-x py-20 lg:py-24">
-    <div class="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2">
-      <!-- Contactgegevens -->
-      <div class="card p-8" data-reveal>
-        <span class="eyebrow">Direct contact</span>
-        <h2 class="mt-4 text-2xl font-bold">Mail ons</h2>
-        <p class="mt-3 text-zacht">
-          We reageren meestal binnen één werkdag. Voor support is e-mail de
-          snelste route.
-        </p>
-        <a
-          href={`mailto:${SITE.email}`}
-          class="btn-primary mt-6 inline-flex"
-        >
-          {SITE.email}
-        </a>
+  <section class="container-x py-16">
+    <div class="grid gap-8 lg:grid-cols-2">
+      <div class="space-y-8">
+        <!-- Eerst de FAQ -->
+        <div class="rounded-2xl border border-slate-200 p-7">
+          <p class="eyebrow">Eerst kijken</p>
+          <h2 class="mt-3 text-2xl font-bold">Het antwoord staat er vaak al</h2>
+          <ul class="mt-5 divide-y divide-slate-200 border-y border-slate-200">
+            {eerst.map((e) => (
+              <li>
+                <a href={e.href} class="block py-3 text-[16px] font-semibold text-slate-700 transition-colors hover:text-merk">{e.label}</a>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-5 text-[15px] leading-relaxed text-slate-700">
+            Meer hulp bij de app vind je op de pagina
+            <a href="/support/" class="font-semibold text-merk underline underline-offset-2">support</a>.
+            Je account laten verwijderen kan via
+            <a href="/account-verwijderen/" class="font-semibold text-merk underline underline-offset-2">account verwijderen</a>.
+          </p>
+        </div>
 
-        <div class="mt-10 border-t border-mist pt-8">
-          <h3 class="text-lg font-bold">Bedrijfsgegevens</h3>
-          <dl class="mt-4 space-y-2 text-sm text-zacht">
-            <div class="flex gap-2">
-              <dt class="w-28 flex-none font-semibold text-ink">Bedrijf</dt>
-              <dd>{SITE.bedrijf}</dd>
-            </div>
-            <div class="flex gap-2">
-              <dt class="w-28 flex-none font-semibold text-ink">KvK</dt>
-              <dd>{SITE.kvk}</dd>
-            </div>
-            <div class="flex gap-2">
-              <dt class="w-28 flex-none font-semibold text-ink">BTW</dt>
-              <dd>{SITE.btw}</dd>
-            </div>
-            <div class="flex gap-2">
-              <dt class="w-28 flex-none font-semibold text-ink">Adres</dt>
-              <dd>{SITE.adres}</dd>
-            </div>
-            <div class="flex gap-2">
-              <dt class="w-28 flex-none font-semibold text-ink">E-mail</dt>
-              <dd>
-                <a class="text-merk hover:underline" href={`mailto:${SITE.email}`}>
-                  {SITE.email}
-                </a>
-              </dd>
-            </div>
-          </dl>
+        <!-- Contactgegevens -->
+        <div class="rounded-2xl border border-slate-200 p-7">
+          <p class="eyebrow">Direct contact</p>
+          <h2 class="mt-3 text-2xl font-bold">Mail ons</h2>
+          <p class="mt-3 text-[16px] leading-relaxed text-slate-700">
+            Mailen is de zekere weg. Zet erbij welke telefoon je hebt en wat er gebeurt. Gaat het om een
+            betaling, stuur dan het bestelnummer uit de bevestiging van Google mee (begint met GPA).
+          </p>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="btn-primary mt-6 inline-flex"
+          >
+            {SITE.email}
+          </a>
+
+          <div class="mt-8 border-t border-slate-200 pt-7">
+            <h3 class="text-lg font-bold">Bedrijfsgegevens</h3>
+            <dl class="mt-4 space-y-2 text-sm text-zacht">
+              <div class="flex gap-2">
+                <dt class="w-28 flex-none font-semibold text-ink">Bedrijf</dt>
+                <dd>{SITE.bedrijf}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="w-28 flex-none font-semibold text-ink">KvK</dt>
+                <dd>{SITE.kvk}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="w-28 flex-none font-semibold text-ink">Btw</dt>
+                <dd>{SITE.btw}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="w-28 flex-none font-semibold text-ink">Adres</dt>
+                <dd>{SITE.adres}</dd>
+              </div>
+              <div class="flex gap-2">
+                <dt class="w-28 flex-none font-semibold text-ink">E-mail</dt>
+                <dd>
+                  <a class="text-merk hover:underline" href={`mailto:${SITE.email}`}>
+                    {SITE.email}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
 
       <!-- Contactformulier -->
-      <div class="card p-8" data-reveal style="--reveal-delay:120ms">
-        <span class="eyebrow">Of stuur een bericht</span>
-        <h2 class="mt-4 text-2xl font-bold">Contactformulier</h2>
-        <p class="mt-3 text-sm text-zacht">
-          Liever direct contact? Mailen via
+      <div class="self-start rounded-2xl border border-slate-200 p-7">
+        <p class="eyebrow">Of stuur een bericht</p>
+        <h2 class="mt-3 text-2xl font-bold">Contactformulier</h2>
+        <p class="mt-3 text-sm leading-relaxed text-zacht">
+          Mailen naar
           <a class="text-merk hover:underline" href={`mailto:${SITE.email}`}>
             {SITE.email}</a
-          > is doorgaans het snelst.
+          > kan ook rechtstreeks.
         </p>
 
-        <form action="#" class="mt-6 space-y-5">
+        <form id="contactformulier" action={`mailto:${SITE.email}`} class="mt-6 space-y-5">
           <div>
             <label for="naam" class="block text-sm font-semibold text-ink">
               Naam
@@ -98,24 +148,12 @@ import { SITE } from '../consts';
             />
           </div>
           <div>
-            <label for="email" class="block text-sm font-semibold text-ink">
-              E-mail
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              placeholder="jij@voorbeeld.nl"
-              class="mt-2 w-full rounded-xl border border-mist bg-white px-4 py-3 text-ink outline-none transition focus:border-merk focus:ring-2 focus:ring-merk/20"
-            />
-          </div>
-          <div>
             <label for="bericht" class="block text-sm font-semibold text-ink">
               Bericht
             </label>
             <textarea
               id="bericht"
+              required
               name="bericht"
               rows="5"
               placeholder="Waar kunnen we je mee helpen?"
@@ -123,14 +161,23 @@ import { SITE } from '../consts';
             ></textarea>
           </div>
           <button type="submit" class="btn-primary w-full">
-            Verstuur bericht
+            Open in je mailprogramma
           </button>
           <p class="text-xs text-zacht">
-            Dit formulier is indicatief. Voor een gegarandeerde, snelle reactie
-            mail je rechtstreeks naar {SITE.email}.
+            Je bericht opent als e-mail in je eigen mailprogramma. Daar druk je op verzenden.
           </p>
         </form>
       </div>
     </div>
   </section>
 </Layout>
+
+<script is:inline define:vars={{ adres: SITE.email }}>
+  // Het formulier heeft geen server nodig: het zet het bericht klaar als e-mail.
+  document.getElementById('contactformulier')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (id) => document.getElementById(id).value.trim();
+    const tekst = v('bericht') + (v('naam') ? '\n\nGroet,\n' + v('naam') : '');
+    location.href = 'mailto:' + adres + '?subject=' + encodeURIComponent('Vraag over Rittenregistratie') + '&body=' + encodeURIComponent(tekst);
+  });
+</script>

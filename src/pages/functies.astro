@@ -1,376 +1,510 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Phone from '../components/Phone.astro';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { vragenVan, faqSchema } from '../data/vragen';
+import { verwant } from '../data/paginas';
 
-const kernfuncties = [
+// Alles wat de app vandaag doet, per onderdeel. Bij elke functie staat in welke
+// versie hij zit. "gratis" betekent: in de gratis versie, en dus ook in Premium.
+type Versie = 'gratis' | 'premium' | 'los';
+
+interface Functie {
+  titel: string;
+  /** Mag een link bevatten (zie lnk). */
+  tekst: string;
+  in: [Versie, string][];
+}
+
+interface Groep {
+  id: string;
+  label: string;
+  kop: string;
+  intro: string;
+  img: string;
+  alt: string;
+  functies: Functie[];
+}
+
+const lnk = (href: string, tekst: string) =>
+  `<a href="${href}" class="font-semibold text-merk underline underline-offset-2">${tekst}</a>`;
+
+const GRATIS: [Versie, string] = ['gratis', 'Gratis'];
+const PREMIUM: [Versie, string] = ['premium', 'Premium'];
+
+const groepen: Groep[] = [
   {
-    titel: 'Automatische rit-detectie',
-    tekst:
-      'Ritten starten en stoppen vanzelf via GPS, aangevuld met auto-Bluetooth op Android en optionele iBeacon. Geen knop, geen vergeten ritten.',
-    icon: 'gps',
+    id: 'vastleggen',
+    label: 'Vastleggen',
+    kop: 'Ritten vastleggen',
+    intro:
+      'Je zet de detectie één keer aan. Daarna legt de app een rit vast terwijl je rijdt, met datum, tijden, ' +
+      `adressen en afstand. Hoe je telefoon een rit herkent, lees je bij ${lnk('/automatische-rittenregistratie/', 'automatische rittenregistratie')}. ` +
+      `Het instellen lopen we door op ${lnk('/hoe-het-werkt/', 'hoe het werkt')}.`,
+    img: '/screenshots/v14_ritten.webp',
+    alt: 'Rittenscherm van de app met de gekozen auto, de zakelijke kilometers van dit jaar en de laatste rit',
+    functies: [
+      {
+        titel: 'Automatisch vastleggen',
+        tekst:
+          'Je telefoon herkent aan beweging en gps dat je rijdt. De rit start kort na het wegrijden en wordt ' +
+          'afgerond als je parkeert. De app hoeft daarvoor niet open te staan.',
+        in: [
+          ['gratis', 'Gratis: 10 ritten per maand'],
+          ['premium', 'Premium: onbeperkt'],
+        ],
+      },
+      {
+        titel: 'Starten via de Bluetooth van je auto',
+        tekst:
+          'Koppel de Bluetooth van je auto één keer. Daarna begint de rit zodra je telefoon verbinding maakt met ' +
+          'de auto, dus bij het instappen. In de gratis versie telt zo’n rit mee voor de tien automatische ritten per maand.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Zelf een rit invoeren',
+        tekst:
+          'Een rit die ontbreekt, of een rit van vorige week, voer je zelf in met dezelfde gegevens: datum, ' +
+          'adressen, kilometerstanden en soort rit.',
+        in: [['gratis', 'Gratis: onbeperkt']],
+      },
+      {
+        titel: 'Werktijden',
+        tekst:
+          'Stel in op welke dagen en tussen welke uren de detectie aan staat. Daarbuiten legt de app niets vast. ' +
+          'Een rit buiten die uren voer je zelf in.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Controle van je telefooninstellingen',
+        tekst:
+          'Android sluit apps op de achtergrond af, het ene merk strenger dan het andere. De app controleert zelf ' +
+          'of locatie op “Altijd toestaan” staat, of de batterij-instelling klopt en of meldingen aan staan, en ' +
+          'zegt per punt wat je moet aanpassen.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Werkt zonder internet',
+        tekst:
+          'Ritten worden op je telefoon vastgelegd, ook zonder verbinding. Het adres bij een rit wordt opgezocht ' +
+          'zodra er weer internet is.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Beacon voor auto’s zonder Bluetooth',
+        tekst:
+          'Een klein baken in de auto waaraan je telefoon de auto herkent. Je hebt hem niet nodig als je auto ' +
+          `Bluetooth heeft. De ${lnk('/beacon/', 'beacon')} kost ${PRIJZEN.beacon} eenmalig en hoort niet bij een ` +
+          'abonnement. Een baken van een ander merk dat het iBeacon-signaal uitzendt kun je ook koppelen.',
+        in: [['los', BEACON_OP_VOORRAAD ? 'Los te koop' : 'Tijdelijk uitverkocht']],
+      },
+    ],
   },
   {
-    titel: 'Belastingdienst-proof',
-    tekst:
-      'Een sluitende kilometeradministratie met alle 8 verplichte velden, woon-werkverkeer als aparte categorie en bewaking van de 500 km privé-grens.',
-    icon: 'shield',
+    id: 'indelen',
+    label: 'Indelen',
+    kop: 'Ritten indelen',
+    intro:
+      'Na de rit zeg je alleen nog wat voor rit het was. De rest staat er al. Waarom woon-werk een eigen soort ' +
+      `is, staat bij ${lnk('/kilometers-bijhouden/', 'kilometers bijhouden')}.`,
+    img: '/screenshots/v14_lijst.webp',
+    alt: 'Rittenlijst met per rit de adressen, de afstand, de soort rit en de begin- en eindstand van de kilometerteller',
+    functies: [
+      {
+        titel: 'Zakelijk, woon-werk of privé',
+        tekst:
+          'Je kiest de soort met één tik, of je veegt de rit naar rechts voor zakelijk en naar links voor privé. ' +
+          'Woon-werk is een aparte soort, omdat het voor de bijtelling als zakelijk telt en voor de btw als privé.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Voorstel op basis van eerdere ritten',
+        tekst:
+          'Rijd je vaker naar hetzelfde adres, dan stelt de app de soort voor die je daar eerder koos. Jij bevestigt.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Adres met postcode',
+        tekst:
+          'Het vertrek- en aankomstadres worden ingevuld, bij nieuwe ritten met postcode. Een adres kun je altijd ' +
+          'zelf aanpassen.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Klant of doel van de rit',
+        tekst:
+          'Bij een zakelijke rit vul je de naam van de klant of het doel in. Die staat daarna ook in je export.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Kilometerstanden per rit',
+        tekst:
+          'Elke rit krijgt een begin- en eindstand. Vul af en toe de werkelijke stand van je teller in, dan ' +
+          'blijven de standen in de app gelijk lopen met je auto.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Routeschets',
+        tekst: 'Bij een rit die de app zelf vastlegde zie je een schets van de gereden route.',
+        in: [GRATIS],
+      },
+    ],
   },
   {
-    titel: 'Swipe-classificatie',
-    tekst:
-      'Veeg elke rit in één beweging als zakelijk of privé. Snel, intuïtief en altijd in lijn met de regels voor bijtelling.',
-    icon: 'swipe',
+    id: 'controleren',
+    label: 'Controleren',
+    kop: 'Je administratie controleren',
+    intro:
+      'De Belastingdienst vraagt een sluitende registratie: de eindstand van de ene rit is de beginstand van de ' +
+      'volgende. De app kijkt dat voor je na. Welke gegevens er precies in moeten staan, lees je bij ' +
+      `${lnk('/rittenregistratie-belastingdienst/', 'rittenregistratie en de Belastingdienst')}.`,
+    img: '/screenshots/v14_overzicht.webp',
+    alt: 'Overzicht in de app met de Controle-klaar-score, de teller voor privékilometers en de bijtelling',
+    functies: [
+      {
+        titel: 'Controle-klaar-score',
+        tekst:
+          'Eén cijfer dat laat zien hoe compleet je administratie is, met eronder wat er nog ontbreekt. ' +
+          'Bijvoorbeeld zakelijke ritten waar nog geen klant of doel bij staat.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Gaten in de kilometerstanden',
+        tekst:
+          'Sluit een beginstand niet aan op de eindstand van de vorige rit, dan wijst de app die plek aan. Je ' +
+          'vult de ontbrekende rit aan of legt vast waarom het verschil er is.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Teller voor privékilometers',
+        tekst:
+          'Je ziet hoeveel kilometer je dit jaar privé reed en hoeveel ruimte je nog hebt tot de grens van 500 ' +
+          'kilometer. Die grens geldt als je in een auto van de zaak rijdt en geen bijtelling wilt. Meer daarover ' +
+          `bij de ${lnk('/verklaring-geen-privegebruik-auto/', 'Verklaring geen privégebruik auto')}.`,
+        in: [GRATIS],
+      },
+      {
+        titel: 'Bijtelling- en vergoedingsoverzicht',
+        tekst:
+          'Bij een auto van de zaak: een schatting van de bijtelling, met het percentage dat in 2026 voor jouw auto ' +
+          'geldt. Bij zakelijke kilometers met je eigen auto: het bedrag van de ' +
+          `${lnk('/kilometervergoeding/', 'kilometervergoeding')}, in 2026 € 0,25 per kilometer.`,
+        in: [PREMIUM],
+      },
+    ],
   },
   {
-    titel: 'PDF & Excel-export',
-    tekst:
-      'Exporteer je volledige rittenregistratie met één tik naar PDF of Excel — klaar voor je boekhouder of de aangifte.',
-    icon: 'bestand',
+    id: 'exporteren',
+    label: 'Exporteren',
+    kop: 'Exporteren en doorsturen',
+    intro:
+      'Aan het eind van de maand of het jaar maak je een bestand voor je boekhouder of voor je eigen ' +
+      `administratie. Wie liever zelf een spreadsheet bijhoudt, leest bij ${lnk('/rittenregistratie-excel/', 'rittenregistratie in Excel')} ` +
+      'wat daarbij komt kijken.',
+    img: '/screenshots/v14_rapporten.webp',
+    alt: 'Rapportenscherm met de keuze voor een maand of een jaar en de export naar PDF en Excel',
+    functies: [
+      {
+        titel: 'Excel-export',
+        tekst:
+          'Een Excel-bestand per maand of per jaar, met per rit de gegevens die de Belastingdienst vraagt. Je ' +
+          'stuurt het zo door naar je boekhouder.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'PDF-rapport',
+        tekst: 'Hetzelfde overzicht als opgemaakt rapport, om te bekijken, af te drukken of te delen.',
+        in: [PREMIUM],
+      },
+      {
+        titel: 'Maandrapport per mail',
+        tekst:
+          'Aan het begin van elke maand krijg je het rapport van de maand ervoor in je mailbox, als PDF en als ' +
+          'Excel. Vul je het adres van je boekhouder in, dan gaat het rechtstreeks daarheen. Per voertuig een ' +
+          'eigen rapport. Hiervoor heb je een account nodig.',
+        in: [PREMIUM],
+      },
+    ],
   },
   {
-    titel: 'Werktijden instellen',
-    tekst:
-      'Stel je werkdagen en -uren in zodat de app ritten slimmer voorclassificeert. Minder handwerk, meer nauwkeurigheid.',
-    icon: 'clock',
+    id: 'voertuigen',
+    label: 'Voertuigen',
+    kop: 'Voertuigen',
+    intro:
+      'Je voegt een auto toe met het kenteken. Rijd je in een auto van de zaak en ook in je eigen auto, dan ' +
+      `houd je ze met Premium naast elkaar bij. Wat je als ondernemer per auto vastlegt, staat op de pagina ${lnk('/voor-zzp/', 'voor zzp’ers')}.`,
+    img: '/screenshots/v14_voertuig.webp',
+    alt: 'Kiezen tussen twee auto’s in de kop van de rittenlijst',
+    functies: [
+      {
+        titel: 'Auto toevoegen met het kenteken',
+        tekst:
+          'Vul het kenteken in en de app haalt merk, type, brandstof en APK-datum op bij de RDW. Je vult alleen ' +
+          'nog de kilometerstand in.',
+        in: [['gratis', 'Gratis: één voertuig']],
+      },
+      {
+        titel: 'Meerdere voertuigen',
+        tekst:
+          'Voeg een tweede of derde auto toe onder Instellingen, Voertuigen. Elke auto heeft zijn eigen ritten ' +
+          'en zijn eigen rapport.',
+        in: [PREMIUM],
+      },
+      {
+        titel: 'Wisselen in de kop van je rittenlijst',
+        tekst: 'Tik op de naam van de auto boven je ritten en kies een andere.',
+        in: [PREMIUM],
+      },
+      {
+        titel: 'Elke auto zijn eigen Bluetooth',
+        tekst: 'Koppel je per auto de Bluetooth, dan zet de app een rit vanzelf op het juiste voertuig.',
+        in: [PREMIUM],
+      },
+      {
+        titel: 'APK-datum in beeld',
+        tekst: 'In het overzicht zie je tot wanneer de APK van je auto geldig is.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Pompprijzen',
+        tekst:
+          'Op het rittenscherm staan de landelijk gemiddelde prijzen van benzine en diesel, met het CBS als bron.',
+        in: [GRATIS],
+      },
+    ],
   },
   {
-    titel: 'Cloud-back-up (EU/AVG)',
-    tekst:
-      'Met een gratis account staat je administratie veilig in de EU-cloud. Nieuwe telefoon? Je ritten zijn er gewoon weer.',
-    icon: 'cloud',
+    id: 'back-up',
+    label: 'Back-up',
+    kop: 'Back-up en gegevens',
+    intro:
+      'Je ritten staan op je eigen telefoon. Een account heb je daar niet voor nodig. Wat we verwerken en met ' +
+      `welke partijen, staat in het ${lnk('/privacy/', 'privacybeleid')}.`,
+    img: '/screenshots/v14_instellingen.webp',
+    alt: 'Instellingen van de app met account, maandrapport per e-mail en de lijst met voertuigen',
+    functies: [
+      {
+        titel: 'Gebruiken zonder account',
+        tekst:
+          'De app werkt zonder account en zonder betaalgegevens. Je ritten staan dan alleen op je telefoon.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Back-upbestand maken en terugzetten',
+        tekst:
+          'Onder Instellingen maak je een back-upbestand dat je zelf bewaart, bijvoorbeeld in je mail. Op een ' +
+          'nieuwe telefoon zet je het terug.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Back-up en synchronisatie met een account',
+        tekst:
+          'Met een account staat er een kopie van je administratie op onze servers in de EU. Log je op een ' +
+          'nieuwe telefoon in, dan worden je ritten opgehaald.',
+        in: [PREMIUM],
+      },
+      {
+        titel: 'Geen advertenties',
+        tekst: 'In de app staan geen advertenties en we verkopen je gegevens niet.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Vijftien landen, negen talen',
+        tekst:
+          'De app is gemaakt voor Nederland. Je kiest je land bij de start; de app rekent dan met het ' +
+          'kilometertarief van dat land en toont de officiële bron erbij.',
+        in: [GRATIS],
+      },
+    ],
   },
 ];
 
-const icons = {
-  gps: 'M12 21s-7-6.5-7-11a7 7 0 1114 0c0 4.5-7 11-7 11z M12 10a2 2 0 100-4 2 2 0 000 4z',
-  shield: 'M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z M9 12l2 2 4-4',
-  swipe: 'M4 12h12 M12 7l5 5-5 5 M20 6v12',
-  bestand:
-    'M12 3v12 M8 7l4-4 4 4 M5 15v4a2 2 0 002 2h10a2 2 0 002-2v-4',
-  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18z M12 7v5l3 2',
-  cloud:
-    'M7 18a4 4 0 01-.5-7.97A5 5 0 0116 9.5a3.5 3.5 0 011 6.86 M7 18h10',
+const kleur: Record<Versie, string> = {
+  gratis: 'bg-groen/10 text-green-700',
+  premium: 'bg-merk/10 text-merk-dark',
+  los: 'bg-oranje/10 text-orange-700',
 };
+
+// Wat de app niet doet. Liever hier dan dat je het na het installeren merkt.
+const niet = [
+  {
+    titel: 'Geen iPhone-versie',
+    tekst: `De app is er alleen voor Android. Een iPhone-versie is in ontwikkeling, zonder datum. ${lnk('/download/#iphone', 'Lees waarom')}.`,
+  },
+  {
+    titel: 'Geen kastje in de auto',
+    tekst: `De app gebruikt je telefoon. Er is geen OBD-kastje en geen tankpas.${lnk('/rittenregistratie-kastje/', 'Kastje of app: de verschillen')}.`,
+  },
+  {
+    titel: 'Geen koppeling met een boekhoudpakket',
+    tekst: 'Je kilometers gaan niet vanzelf je boekhouding in. Je stuurt het Excel-bestand door, of laat het maandrapport naar je boekhouder mailen.',
+  },
+  {
+    titel: 'Geen webportaal of wagenparkbeheer',
+    tekst: 'Alles gebeurt in de app op je telefoon. Er is geen omgeving waarin een werkgever de ritten van een heel wagenpark beheert.',
+  },
+  {
+    titel: 'Geen belastingadvies',
+    tekst: `De app is van ${SITE.bedrijf} en staat los van de Belastingdienst, de RDW en het CBS. Of jouw administratie wordt geaccepteerd, beoordeelt de Belastingdienst zelf.`,
+  },
+];
+
+const vragen = vragenVan('automatisch', 'gratis', 'export', 'tweede-auto', 'offline', 'eisen');
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Rittenregistratie',
+    operatingSystem: 'Android',
+    applicationCategory: 'BusinessApplication',
+    downloadUrl: SITE.playUrl,
+    url: `${SITE.domein}/functies/`,
+    featureList: groepen.flatMap((g) => g.functies.map((f) => f.titel)),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+  },
+  faqSchema(vragen),
+];
 ---
 
 <Layout
-  title="Functies"
-  description="Ontdek alle functies: automatische kilometerregistratie via GPS en Bluetooth, Belastingdienst-proof administratie, swipe-classificatie, PDF/Excel-export, cloud-back-up en onbeperkt voertuigen voor ZZP'ers."
+  title="Functies van de rittenregistratie app"
+  description="Alle functies van de rittenregistratie app voor Android: ritten vastleggen, indelen, controleren en exporteren. Per functie staat erbij: gratis of Premium."
+  jsonld={jsonld}
 >
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <span class="eyebrow" data-reveal>Functies</span>
-      <h1
-        data-reveal
-        class="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl"
-      >
-        Alles voor een
-        <span class="gradient-text">automatische rittenregistratie</span>
-      </h1>
-      <p data-reveal class="mt-5 max-w-xl text-lg text-zacht">
-        Van automatische rit-detectie tot Belastingdienst-proof export —
-        {SITE.naam} legt je zakelijke kilometers vast zonder gedoe. Bedacht voor
-        ZZP'ers en ondernemers die hun kilometeradministratie sluitend en
-        moeiteloos willen houden.
-      </p>
-    </div>
-  </section>
-
-  <!-- Kernfuncties grid -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Overzicht</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        De functies in het kort
-      </h2>
-      <p class="mt-4 text-zacht">
-        Een complete km-administratie in je broekzak — gratis te beginnen.
-      </p>
-    </div>
-
-    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        kernfuncties.map((f, i) => (
-          <div
-            class="card p-6"
-            data-reveal
-            style={`--reveal-delay:${(i % 3) * 80}ms`}
-          >
-            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-merk/10 text-merk">
-              <svg
-                class="h-6 w-6"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d={icons[f.icon]} />
-              </svg>
-            </div>
-            <h3 class="mt-5 text-lg font-bold">{f.titel}</h3>
-            <p class="mt-2 text-sm text-zacht">{f.tekst}</p>
+  <section class="aurora">
+    <div class="container-x grid gap-10 py-16 lg:grid-cols-[1.4fr_1fr] lg:py-20">
+      <div>
+        <p class="eyebrow">Functies</p>
+        <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Functies van de rittenregistratie app</h1>
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+          Dit is wat de app vandaag doet, per onderdeel. Bij elke functie staat of hij in de gratis versie zit
+          of in Premium. De app is er voor Android en staat in Google Play.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/download/" class="btn-primary">Download voor Android</a>
+          <a href="/prijzen/" class="btn-ghost">Prijzen bekijken</a>
+        </div>
+      </div>
+      <div class="self-start rounded-2xl border border-slate-200 bg-white p-6">
+        <h2 class="text-lg font-extrabold">Op deze pagina</h2>
+        <nav aria-label="Onderdelen" class="mt-4 flex flex-wrap gap-2">
+          {groepen.map((g) => (
+            <a href={`#${g.id}`} class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-merk hover:text-merk">{g.label}</a>
+          ))}
+        </nav>
+        <dl class="mt-6 space-y-3 border-t border-slate-200 pt-5 text-[15px] leading-relaxed text-slate-700">
+          <div class="flex items-start gap-3">
+            <dt class:list={['flex-none rounded-md px-2 py-0.5 text-xs font-bold', kleur.gratis]}>Gratis</dt>
+            <dd>Zit in de gratis versie, en dus ook in Premium.</dd>
           </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- Automatische detectie (twee-koloms) -->
-  <section class="container-x py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div data-reveal>
-        <span class="eyebrow">Automatisch</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-          Rit-detectie die vanzelf werkt
-        </h2>
-        <p class="mt-5 text-zacht">
-          {SITE.naam} herkent automatisch wanneer je gaat rijden. Op de
-          achtergrond combineert de app GPS met je auto-Bluetooth (Android) zodat
-          ritten vanzelf starten en stoppen — batterijvriendelijk en zonder dat
-          je iets hoeft te doen. Wil je het waterdicht maken, ook op iPhone? Koppel
-          dan een optionele iBeacon ({PRIJZEN.beacon}) voor gegarandeerde
-          detectie.
-        </p>
-        <ul class="mt-6 space-y-3 text-sm">
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-merk"></span>
-            GPS-detectie op de achtergrond, zuinig met je accu
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-merk"></span>
-            Auto-Bluetooth-trigger op Android — geen extra hardware nodig
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-merk"></span>
-            Optionele iBeacon voor 100% sluitende ritdetectie
-          </li>
-        </ul>
-      </div>
-      <div
-        class="card grid aspect-[4/3] place-items-center bg-gradient-to-br from-merk/15 via-violet/10 to-teal/15 p-10"
-        data-reveal
-        style="--reveal-delay:120ms"
-      >
-        <svg
-          class="h-24 w-24 text-merk"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 21s-7-6.5-7-11a7 7 0 1114 0c0 4.5-7 11-7 11z"></path>
-          <circle cx="12" cy="10" r="2.5"></circle>
-        </svg>
+          <div class="flex items-start gap-3">
+            <dt class:list={['flex-none rounded-md px-2 py-0.5 text-xs font-bold', kleur.premium]}>Premium</dt>
+            <dd>Alleen met een abonnement: {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar.</dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- Belastingdienst-proof (twee-koloms, omgedraaid) -->
-  <section class="container-x py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div
-        class="card order-last grid aspect-[4/3] place-items-center bg-gradient-to-br from-groen/15 via-teal/10 to-merk/15 p-10 lg:order-first"
-        data-reveal
-      >
-        <svg
-          class="h-24 w-24 text-groen"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"></path>
-          <path d="M9 12l2 2 4-4"></path>
-        </svg>
-      </div>
-      <div data-reveal style="--reveal-delay:120ms">
-        <span class="eyebrow">Belastingdienst-proof</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-          Een sluitende administratie waar de fiscus om vraagt
-        </h2>
-        <p class="mt-5 text-zacht">
-          Elke rit bevat automatisch alle 8 verplichte velden die de
-          Belastingdienst eist: datum, beginstand, eindstand, vertrek- en
-          aankomstadres, de gereden route, het privé- of zakelijke karakter en
-          het doel van de rit. Woon-werkverkeer wordt als aparte, derde categorie
-          bijgehouden en de app bewaakt de 500 km privé-grens om bijtelling te
-          onderbouwen.
-        </p>
-        <ul class="mt-6 space-y-3 text-sm">
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-groen"></span>
-            Alle 8 verplichte velden, automatisch gevuld
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-groen"></span>
-            Sluitende administratie, geen gaten in je kilometerstand
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-groen"></span>
-            Woon-werkverkeer en de 500 km-grens netjes bewaakt
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- Classificatie & export grid -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Verwerken & delen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Classificeren en exporteren in seconden
-      </h2>
-    </div>
-
-    <div class="mt-12 grid gap-6 sm:grid-cols-2">
-      <div class="card p-8" data-reveal>
-        <div
-          class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet/10 text-violet"
-        >
-          <svg
-            class="h-6 w-6"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 12h12 M12 7l5 5-5 5"></path>
-          </svg>
+  {groepen.map((g, i) => (
+    <section id={g.id} class:list={['scroll-mt-24 py-16', i % 2 === 1 ? 'bg-mist' : '']}>
+      <div class="container-x grid gap-10 lg:grid-cols-[1fr_220px]">
+        <div>
+          <p class="eyebrow">{g.label}</p>
+          <h2 class="mt-3 text-3xl font-extrabold">{g.kop}</h2>
+          <p class="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700" set:html={g.intro} />
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+            {g.functies.map((f) => (
+              <li class="rounded-2xl border border-slate-200 bg-white p-6">
+                <h3 class="text-lg font-bold">{f.titel}</h3>
+                <p class="mt-2 flex flex-wrap gap-1.5">
+                  {f.in.map(([versie, label]) => (
+                    <span class:list={['rounded-md px-2 py-0.5 text-xs font-bold', kleur[versie]]}>{label}</span>
+                  ))}
+                </p>
+                <p class="mt-3 text-[15px] leading-relaxed text-slate-600" set:html={f.tekst} />
+              </li>
+            ))}
+          </ul>
         </div>
-        <h3 class="mt-5 text-lg font-bold">Swipe zakelijk of privé</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Veeg elke rit in één beweging naar de juiste categorie. De app onthoudt
-          je vaste routes en stelt classificaties voor, zodat je nog minder hoeft
-          te doen.
-        </p>
-      </div>
-      <div class="card p-8" data-reveal style="--reveal-delay:120ms">
-        <div
-          class="flex h-11 w-11 items-center justify-center rounded-xl bg-oranje/10 text-oranje"
-        >
-          <svg
-            class="h-6 w-6"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M12 3v12 M8 7l4-4 4 4 M5 15v4a2 2 0 002 2h10a2 2 0 002-2v-4"
-            ></path>
-          </svg>
+        <div class="mx-auto w-full max-w-[220px] lg:pt-14">
+          <Phone src={g.img} alt={g.alt} />
         </div>
-        <h3 class="mt-5 text-lg font-bold">PDF & Excel-export</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Genereer een overzichtelijk rittenoverzicht voor een willekeurige
-          periode en deel het direct met je boekhouder of gebruik het bij de
-          aangifte inkomstenbelasting.
-        </p>
       </div>
-    </div>
-  </section>
+    </section>
+  ))}
 
-  <!-- Cloud & voertuigen (twee-koloms) -->
-  <section class="container-x py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div data-reveal>
-        <span class="eyebrow">Veilig & schaalbaar</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-          Cloud-back-up en onbeperkt voertuigen
-        </h2>
-        <p class="mt-5 text-zacht">
-          Met een gratis account staat je rittenregistratie veilig in de EU-cloud,
-          volledig AVG-conform. Wissel je van telefoon, dan haal je alles met één
-          login terug. Heb je meerdere auto's, bestelbussen of een wagenpark? Met
-          Premium beheer je onbeperkt voertuigen, elk met een eigen sluitende
-          administratie.
-        </p>
-        <ul class="mt-6 space-y-3 text-sm">
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-teal"></span>
-            Versleutelde back-up op EU-servers (AVG)
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-teal"></span>
-            Onbeperkt voertuigen met Premium ({PRIJZEN.jaar}/jaar)
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="mt-1 h-2 w-2 flex-none rounded-full bg-teal"></span>
-            Synchroniseer naadloos tussen apparaten
-          </li>
+  <!-- Gratis of Premium -->
+  <section class="container-x py-16">
+    <p class="eyebrow">Gratis of Premium</p>
+    <h2 class="mt-3 text-3xl font-extrabold">Wat je zonder te betalen hebt, en wat Premium toevoegt</h2>
+    <div class="mt-8 grid max-w-4xl gap-5 sm:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 p-7">
+        <h3 class="text-lg font-bold">Gratis</h3>
+        <p class="mt-1 text-sm text-zacht">Zonder einddatum, zonder betaalgegevens, zonder account</p>
+        <ul class="mt-5 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-slate-700">
+          <li>Onbeperkt zelf ritten invoeren</li>
+          <li>Tien automatisch vastgelegde ritten per maand</li>
+          <li>Zakelijk, woon-werk en privé</li>
+          <li>Controle-klaar-score en controle op gaten in de kilometerstanden</li>
+          <li>Excel-export per maand of per jaar</li>
+          <li>Eén voertuig</li>
         </ul>
       </div>
-      <div
-        class="card grid aspect-[4/3] place-items-center bg-gradient-to-br from-teal/15 via-merk/10 to-violet/15 p-10"
-        data-reveal
-        style="--reveal-delay:120ms"
-      >
-        <svg
-          class="h-24 w-24 text-teal"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M7 18a4 4 0 01-.5-7.97A5 5 0 0116 9.5a3.5 3.5 0 011 6.86"
-          ></path>
-          <path d="M7 18h10"></path>
-        </svg>
+      <div class="rounded-2xl border-2 border-merk p-7">
+        <h3 class="text-lg font-bold">Premium</h3>
+        <p class="mt-1 text-sm text-zacht">{PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar ({PRIJZEN.jaarPerMaand} per maand)</p>
+        <ul class="mt-5 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-slate-700">
+          <li>Onbeperkt automatisch vastleggen</li>
+          <li>PDF-rapport</li>
+          <li>Maandrapport per mail, naar jezelf of je boekhouder</li>
+          <li>Bijtelling- en vergoedingsoverzicht</li>
+          <li>Meerdere voertuigen</li>
+          <li>Back-up en synchronisatie met een account</li>
+        </ul>
       </div>
     </div>
+    <p class="mt-6 max-w-2xl text-[16px] leading-relaxed text-slate-700">
+      Dit zijn de prijzen in Google Play voor Nederland, inclusief btw. Hoe betalen, opzeggen en de btw-factuur
+      werken, staat op de pagina met <a class="font-semibold text-merk underline underline-offset-2" href="/prijzen/">prijzen</a>.
+      Wil je eerst weten hoe ver je met de gratis versie komt, lees dan
+      <a class="font-semibold text-merk underline underline-offset-2" href="/gratis-rittenregistratie-app/">gratis rittenregistratie app</a>.
+    </p>
   </section>
 
-  <!-- Kaart, adressen & kalibratie grid -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Nauwkeurig</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">
-        Kaart, echte adressen en kalibratie
-      </h2>
-      <p class="mt-4 text-zacht">
-        Tot in de details kloppend, zodat je administratie elke controle
-        doorstaat.
+  <!-- Wat de app niet doet -->
+  <section class="bg-mist py-16">
+    <div class="container-x">
+      <p class="eyebrow">Goed om te weten</p>
+      <h2 class="mt-3 text-3xl font-extrabold">Wat de app niet doet</h2>
+      <p class="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700">
+        Liever dat je het hier leest dan dat je het na het installeren merkt.
       </p>
-    </div>
-
-    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <div class="card p-6" data-reveal>
-        <h3 class="text-lg font-bold">Kaart & route</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Bekijk elke rit op de kaart met de werkelijk gereden route, zodat je
-          altijd ziet welke afstand is geregistreerd.
-        </p>
-      </div>
-      <div class="card p-6" data-reveal style="--reveal-delay:80ms">
-        <h3 class="text-lg font-bold">Echte adressen</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Vertrek- en aankomstpunten worden automatisch omgezet naar herkenbare
-          straat- en plaatsnamen — geen kale coördinaten.
-        </p>
-      </div>
-      <div class="card p-6" data-reveal style="--reveal-delay:160ms">
-        <h3 class="text-lg font-bold">Kalibratie</h3>
-        <p class="mt-2 text-sm text-zacht">
-          Stem de gemeten kilometers af op de teller van je auto, zodat je
-          eind- en beginstanden tot op de kilometer kloppen.
-        </p>
-      </div>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {niet.map((n) => (
+          <li class="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 class="text-lg font-bold">{n.titel}</h3>
+            <p class="mt-2 text-[15px] leading-relaxed text-slate-600" set:html={n.tekst} />
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
+
+  <section class="container-x py-16">
+    <h2 class="text-3xl font-extrabold">Vragen over de functies</h2>
+    <div class="mt-8 max-w-3xl">
+      <Faq vragen={vragen} />
+    </div>
+    <p class="mt-6"><a href="/faq/" class="font-bold text-merk underline underline-offset-4">Alle vragen en antwoorden</a></p>
+  </section>
+
+  <Verder titel="Meer lezen" links={verwant(Astro.url.pathname)} />
 
   <CtaBand />
 </Layout>

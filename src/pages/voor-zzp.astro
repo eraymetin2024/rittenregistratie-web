@@ -1,237 +1,495 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE } from '../consts';
+import Faq from '../components/Faq.astro';
+import Phone from '../components/Phone.astro';
+import { SITE, PRIJZEN, KM_TARIEF } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const voordelen = [
-  {
-    t: 'Automatisch elke zakelijke kilometer',
-    d: 'Geen enkele rit meer vergeten. De app legt je zakelijke kilometers automatisch vast, zodat je nooit aftrek of vergoeding misloopt. Zo wordt je kilometeradministratie zzp vanzelf compleet.',
-  },
-  {
-    t: 'Onderbouw je €0,23 per kilometer',
-    d: 'Een sluitende registratie is de basis voor de onbelaste kilometervergoeding. Alles staat klaar, tot op de kilometer nauwkeurig.',
-  },
-  {
-    t: 'Bijtelling vermijden',
-    d: 'Blijf je onder de 500 privé-kilometers? De app bewaakt de grens, zodat je je verklaring geen privégebruik hard kunt maken.',
-  },
-  {
-    t: 'Klaar voor een controle',
-    d: 'Bij een controle van de Belastingdienst lever je in één tik een compleet, sluitend rapport aan. Geen stress, geen naspeurwerk.',
-  },
-  {
-    t: 'Woon-werk apart geregeld',
-    d: 'Woon-werkverkeer wordt als aparte, derde categorie bijgehouden — precies zoals de fiscus het wil zien.',
-  },
-  {
-    t: 'Meerdere voertuigen',
-    d: 'Rijd je in de bus én de privéauto? Beheer onbeperkt voertuigen en houd per auto een aparte, sluitende administratie bij.',
-  },
-];
-
-const faq = [
-  {
-    v: 'Ben ik als ZZP\'er verplicht een rittenregistratie bij te houden?',
-    a: 'Wil je de onbelaste kilometervergoeding van €0,23 per zakelijke kilometer claimen, of bijtelling op je auto van de zaak voorkomen, dan moet je een sluitende rittenregistratie kunnen overleggen. De app houdt deze automatisch en Belastingdienst-proof bij.',
-  },
-  {
-    v: 'Wat is de 500-kilometergrens precies?',
-    a: 'Rijd je met een auto van de zaak minder dan 500 privé-kilometers per jaar, dan hoef je geen bijtelling te betalen. Daarvoor heb je wel een sluitende rittenregistratie nodig als bewijs. De app bewaakt deze grens en waarschuwt je tijdig.',
-  },
-  {
-    v: 'Telt woon-werkverkeer als zakelijk of privé?',
-    a: 'Voor de bijtelling telt woon-werkverkeer als zakelijk. De app registreert woon-werk als aparte categorie, zodat je administratie klopt en je niets verkeerd opgeeft.',
-  },
-  {
-    v: 'Wat heb ik nodig bij een controle van de Belastingdienst?',
-    a: 'Een sluitende registratie met alle verplichte velden: datum, begin- en eindstand, vertrek- en aankomstadres, de gereden route en het doel van de rit. De app legt dit allemaal vast en exporteert het direct als PDF of Excel.',
-  },
-  {
-    v: 'Welke app gebruik ik het beste voor ritregistratie als zelfstandige?',
-    a: 'Een goede rittenregistratie app zzp detecteert en classificeert elke rit automatisch. Voor ritregistratie zzp kies je daarom het beste een app die dit zonder handwerk doet. Een betrouwbare rittenregistratie zelfstandige scheelt je niet alleen tijd, maar zorgt er ook voor dat je administratie sluitend en controleerbaar blijft — precies wat de Belastingdienst van je verwacht.',
-  },
-  {
-    v: 'Hoe houd ik mijn zzp km registratie eenvoudig bij?',
-    a: 'De eenvoudigste manier van zzp km registratie is volledig automatisch: de app registreert je ritten via GPS en auto-Bluetooth en laat je in één veegbeweging classificeren als zakelijk, woon-werk of privé. Zo hoef je nooit meer handmatig kilometerstanden over te tikken en blijft je registratie altijd actueel.',
-  },
-];
-
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({
-    '@type': 'Question',
-    name: f.v,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
+const BRON = {
+  privevervoer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
+  bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  verklaring: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-en-vervoer/content/verklaring-geen-privegebruik-auto-aanvragen-wijzigen-intrekken',
+  bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
 };
+
+const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const voorbeelden = [8000, 14000, 20000, 30000].map((km) => ({
+  km: km.toLocaleString('nl-NL'),
+  a: euro(km * KM_TARIEF[2025]),
+  b: euro(km * KM_TARIEF[2026]),
+}));
+
+const vragen: Vraag[] = [
+  {
+    id: 'verplicht',
+    groep: 'belasting',
+    v: 'Moet ik als zzp’er een rittenregistratie bijhouden?',
+    a:
+      'Dat hangt af van de auto. Staat de auto op de zaak en wil je geen bijtelling, dan heb je een sluitende ' +
+      'rittenregistratie nodig waaruit blijkt dat je per jaar niet meer dan 500 kilometer privé rijdt. Rijd je ' +
+      'in je privéauto, dan houd je een overzicht van je zakelijke ritten bij om de aftrek per kilometer te ' +
+      'onderbouwen.',
+  },
+  {
+    id: 'bedrag-2026',
+    groep: 'belasting',
+    v: 'Hoeveel is de kilometervergoeding voor zzp’ers in 2026?',
+    a:
+      'In 2026 trek je € 0,25 per zakelijke kilometer af van je winst als je met je privéauto rijdt. In 2024 en ' +
+      '2025 was dat € 0,23. De verhoging geldt met terugwerkende kracht vanaf 1 januari 2026, dus voor alle ' +
+      'ritten van dat jaar.',
+  },
+  {
+    id: 'losse-kosten',
+    groep: 'belasting',
+    v: 'Mag ik naast de € 0,25 ook brandstof en onderhoud aftrekken?',
+    a:
+      'Nee. Met een privéauto is het bedrag per kilometer de hele aftrek. Brandstof, verzekering, onderhoud en ' +
+      'andere autokosten trek je er niet apart naast af.',
+  },
+  {
+    id: 'woonwerk',
+    groep: 'belasting',
+    v: 'Telt woon-werkverkeer voor een zzp’er als zakelijk?',
+    a:
+      'Voor de inkomstenbelasting en de bijtelling telt woon-werkverkeer als zakelijk. Voor de btw telt het als ' +
+      'privé. Houd woon-werk daarom als aparte soort rit bij, zodat je boekhouder beide kanten kan uitrekenen.',
+  },
+  {
+    id: 'verklaring',
+    groep: 'belasting',
+    v: 'Moet ik als zzp’er een Verklaring geen privégebruik auto aanvragen?',
+    a:
+      'Nee. Die verklaring is er voor werknemers. Als ondernemer voor de inkomstenbelasting laat je in je ' +
+      'aangifte zien dat je niet meer dan 500 kilometer privé reed, en bewaar je de rittenregistratie als bewijs.',
+  },
+  {
+    id: 'fiets-motor',
+    groep: 'belasting',
+    v: 'Geldt de € 0,25 ook voor zakelijke ritten met de motor of de fiets?',
+    a:
+      'Ja. Het is één vlak bedrag per zakelijke kilometer, ook voor een motor en een fiets die van jou privé zijn.',
+  },
+  {
+    id: 'jaar-2025',
+    groep: 'belasting',
+    v: 'Met welk bedrag reken ik voor ritten uit 2025?',
+    a:
+      'Met € 0,23 per kilometer. Het bedrag hoort bij het jaar waarin je reed. Doe je in 2026 aangifte over ' +
+      '2025, dan reken je dus met € 0,23.',
+  },
+  {
+    id: 'boekhouder',
+    groep: 'app',
+    v: 'Hoe krijgt mijn boekhouder mijn ritten?',
+    a:
+      'In de gratis versie van de app exporteer je per maand of per jaar naar Excel en stuur je dat bestand ' +
+      'zelf door. Met Premium laat je elke maand een rapport mailen, naar jezelf of rechtstreeks naar je ' +
+      'boekhouder, met PDF en Excel als bijlage. Een koppeling met boekhoudpakketten is er niet.',
+  },
+  {
+    id: 'iphone',
+    groep: 'app',
+    v: 'Werkt de app op een iPhone?',
+    a:
+      'Nee, nog niet. De app is er voor Android en staat in Google Play. Aan een iPhone-versie wordt gewerkt, ' +
+      'maar er is geen datum.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Rittenregistratie voor zzp’ers en de kilometervergoeding in 2026',
+    description:
+      'Wat een zzp’er vastlegt met een privéauto of een auto van de zaak: € 0,25 per zakelijke kilometer in 2026, de grens van 500 kilometer privé en de rittenregistratie als bewijs.',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/voor-zzp/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Rittenregistratie voor zzp’ers', item: SITE.domein + '/voor-zzp/' },
+    ],
+  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['welke-auto', 'Privéauto of auto van de zaak'],
+  ['kilometervergoeding', 'Kilometervergoeding zzp 2026'],
+  ['opdrachtgever', 'Kilometers en je opdrachtgever'],
+  ['auto-van-de-zaak', 'Auto op de zaak: de 500 kilometer'],
+  ['bestelauto', 'De bestelauto'],
+  ['btw', 'Woon-werk en de btw'],
+  ['vastleggen', 'Wat je vastlegt'],
+  ['app', 'Wat de app voor je doet'],
+  ['jaareinde', 'Aan het eind van het jaar'],
+  ['fouten', 'Vijf fouten van zzp’ers'],
+  ['vragen', 'Veelgestelde vragen'],
+];
 ---
 
 <Layout
-  title="Rittenregistratie voor ZZP'ers"
-  description="Rittenregistratie voor ZZP'ers: automatisch je zakelijke kilometers vastleggen, bijtelling vermijden, €0,23/km onderbouwen en Belastingdienst-proof exporteren. Gratis beginnen."
+  volledigeTitel="Rittenregistratie zzp en kilometervergoeding 2026 (€ 0,25)"
+  description="Rittenregistratie voor zzp’ers: € 0,25 per zakelijke km in 2026 met je privéauto, of geen bijtelling onder de 500 km privé. Lees wat je vastlegt en bewaart."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Gemaakt voor zelfstandigen</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          Rittenregistratie voor <span class="gradient-text">ZZP'ers</span> — automatisch en sluitend
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Als zelfstandige rijd je belangrijke kilometers. Met deze rittenregistratie app voor zzp
-          leg je ze automatisch vast, claim je kilometervergoeding, voorkom je bijtelling en ben je
-          altijd klaar voor een controle van de Belastingdienst — zonder gedoe met spreadsheets.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/hoe-het-werkt" class="btn-ghost">Hoe het werkt →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ €0,23 per zakelijke km</span>
-          <span>✓ Bijtelling vermijden</span>
-          <span>✓ Belastingdienst-proof</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WAAROM BELANGRIJK -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Waarom het ertoe doet</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Een sluitende rittenregistratie scheelt je echt geld</h2>
-      <p class="mt-4 text-zacht">
-        Voor ZZP'ers en zelfstandigen is je kilometeradministratie geen formaliteit —
-        het bepaalt je vergoeding én voorkomt een naheffing. Goede zzp rittenregistratie en
-        nauwkeurige kilometerregistratie zzp zijn daarom geen luxe maar pure noodzaak.
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Rittenregistratie voor zzp’ers</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie voor zzp’ers en de kilometervergoeding in 2026
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Als zzp’er houd je ritten bij om één van twee redenen. Rijd je in je privéauto, dan trek je in 2026
+        € 0,25 per zakelijke kilometer af van je winst. Staat de auto op de zaak, dan voorkom je bijtelling als je
+        aantoont dat je niet meer dan 500 kilometer per jaar privé rijdt. In beide gevallen is je
+        rittenregistratie het bewijs.
       </p>
-    </div>
-    <div class="mt-14 grid gap-6 md:grid-cols-3">
-      <div class="card" data-reveal>
-        <p class="text-3xl font-extrabold gradient-text">€0,23</p>
-        <h3 class="mt-3 text-lg font-bold">Per zakelijke kilometer</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          De onbelaste kilometervergoeding loopt snel op. Met een sluitende registratie
-          claim je elke gereden kilometer en laat je geen geld liggen.
-        </p>
-      </div>
-      <div class="card" data-reveal style="--reveal-delay:90ms">
-        <p class="text-3xl font-extrabold gradient-text">&lt; 500 km</p>
-        <h3 class="mt-3 text-lg font-bold">Privé — geen bijtelling</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          Rijd je minder dan 500 privé-kilometers met de auto van de zaak, dan voorkom je
-          bijtelling. De app bewaakt de grens en waarschuwt op tijd.
-        </p>
-      </div>
-      <div class="card" data-reveal style="--reveal-delay:180ms">
-        <p class="text-3xl font-extrabold gradient-text">7 jaar</p>
-        <h3 class="mt-3 text-lg font-bold">Klaar voor controle</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          De Belastingdienst kan tot 7 jaar terug controleren. Je administratie staat
-          veilig in de cloud (EU/AVG) en is altijd compleet en sluitend.
-        </p>
-      </div>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
     </div>
   </section>
 
-  <!-- TIJD BESPAREN -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal>
-          <span class="eyebrow">Tijd is je kostbaarste uur</span>
-          <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Bespaar uren per maand aan administratie</h2>
-          <p class="mt-4 text-zacht">
-            Als ZZP'er wil je je tijd aan je werk besteden, niet aan het natikken van
-            kilometerstanden. De app maakt kilometer registratie zzp moeiteloos en neemt het
-            bijhouden volledig uit handen, zodat je zakelijke kilometers bijhouden niet langer tijd kost.
-          </p>
-          <ul class="mt-6 space-y-3">
-            {[
-              'Automatische rit-detectie via GPS en auto-Bluetooth (Android)',
-              'Veeg-classificatie: zakelijk, woon-werk of privé in één beweging',
-              'De app leert je vaste adressen en stelt de categorie voor',
-              'Eén tik naar een sluitend PDF- of Excel-rapport voor je boekhouder',
-              'Geen spreadsheets, geen losse briefjes, geen vergeten ritten meer',
-            ].map((p) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-                <span class="text-[15px] text-slate-700">{p}</span>
-              </li>
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li><strong>Privéauto:</strong> € 0,25 aftrek per zakelijke kilometer in 2026 (€ 0,23 in 2024 en 2025). Losse autokosten trek je er niet naast af.</li>
+          <li><strong>Auto op de zaak:</strong> geen bijtelling als je aantoont dat je per jaar niet meer dan 500 kilometer privé rijdt.</li>
+          <li>Als zzp’er vraag je <strong>geen Verklaring geen privégebruik auto</strong> aan. Je regelt het in je aangifte.</li>
+          <li><strong>Woon-werkverkeer</strong> telt voor de inkomstenbelasting als zakelijk en voor de btw als privé.</li>
+          <li>Je bewaart de registratie <strong>zeven jaar</strong> bij je administratie.</li>
+        </ul>
+      </div>
+
+      <h2 id="welke-auto">Eerst de vraag: privéauto of auto van de zaak</h2>
+      <p>
+        Wat je moet bijhouden, hangt af van hoe de auto in je administratie staat. Rekent je onderneming de auto
+        tot het bedrijf, dan is het een auto van de zaak. Is de auto van jou privé en gebruik je hem ook voor je
+        werk, dan is het een privéauto die je zakelijk gebruikt. Welke van de twee voor jou geldt, bespreek je
+        met je boekhouder. Deze pagina legt uit wat je in beide gevallen vastlegt.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
+          <thead><tr><th></th><th>Privéauto, zakelijk gebruikt</th><th>Auto van de zaak</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="font-semibold text-ink">Autokosten</td>
+              <td>€ 0,25 per zakelijke kilometer, verder niets</td>
+              <td>De werkelijke autokosten</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Privégebruik</td>
+              <td>Speelt geen rol</td>
+              <td>Bijtelling, tenzij je niet meer dan 500 km privé rijdt</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Wat je bijhoudt</td>
+              <td>De zakelijke ritten</td>
+              <td>Alle ritten, met kilometerstanden</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Waar het voor dient</td>
+              <td>De aftrek onderbouwen</td>
+              <td>Aantonen dat je onder de 500 km bleef</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="kilometervergoeding">Kilometervergoeding zzp 2026: € 0,25 per kilometer</h2>
+      <p>
+        De term kilometervergoeding komt uit het loondienstverband, waar een werkgever een bedrag per kilometer
+        vergoedt. Als zzp’er krijg je geen vergoeding, je trekt een bedrag af. Voor elke zakelijke kilometer met
+        je privéauto boek je in 2026 € 0,25 als kosten. De Belastingdienst beschrijft dit bij
+        <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
+      </p>
+      <p>Vier dingen om te weten:</p>
+      <ul>
+        <li>
+          <strong>Het is één vlak bedrag.</strong> Het maakt niet uit hoeveel je rijdt, in welke auto of op welke
+          brandstof. Het geldt ook voor zakelijke ritten met je eigen motor of fiets.
+        </li>
+        <li>
+          <strong>Alles zit erin.</strong> Brandstof, verzekering en onderhoud zijn met dat bedrag afgedekt.
+          Losse autokosten trek je er niet naast af.
+        </li>
+        <li>
+          <strong>De verhoging werkt terug.</strong> In 2024 en 2025 was het bedrag € 0,23. De verhoging naar
+          € 0,25 geldt met terugwerkende kracht vanaf 1 januari 2026. Heb je in de eerste maanden van 2026 met
+          € 0,23 gerekend, reken het jaar dan opnieuw door.
+        </li>
+        <li>
+          <strong>Het bedrag hoort bij het jaar van de rit.</strong> Voor je aangifte over 2025 reken je met
+          € 0,23, ook als je die aangifte in 2026 doet.
+        </li>
+      </ul>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th>Zakelijke km per jaar</th><th>Aftrek 2025 (€ 0,23)</th><th>Aftrek 2026 (€ 0,25)</th></tr>
+          </thead>
+          <tbody>
+            {voorbeelden.map((r) => (
+              <tr><td class="font-semibold text-ink">{r.km} km</td><td>{r.a}</td><td class="font-semibold text-ink">{r.b}</td></tr>
             ))}
-          </ul>
-          <a href="/hoe-het-werkt" class="btn-ghost mt-8">Zo werkt het →</a>
-        </div>
-        <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-          <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-            <p class="text-sm opacity-80">Rapport · Q2 2026</p>
-            <p class="mt-1 text-3xl font-extrabold">€ 312,80 <span class="text-base font-semibold opacity-80">vergoeding</span></p>
-            <div class="mt-5 space-y-2 text-sm">
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Zakelijk</span><span class="font-bold">1.360 km</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Woon-werk</span><span class="font-bold">240 km</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Privé</span><span class="font-bold">180 km</span></div>
-              <div class="flex justify-between pt-1"><span class="opacity-80">Sluitend</span><span class="font-bold">✓ Ja</span></div>
-            </div>
-            <div class="mt-6 flex gap-2">
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">PDF</span>
-              <span class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold">Excel</span>
-            </div>
-          </div>
-        </div>
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
+      <p>
+        Dit bedrag verlaagt je winst. Hoeveel belasting dat scheelt, hangt af van je inkomen en je overige
+        aftrekposten. Reken je eigen kilometers door met de
+        <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>. De achtergrond, ook
+        voor werknemers, staat op de pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>.
+      </p>
+      <p>
+        De voorwaarde is dat je de kilometers kunt onderbouwen. Een schatting op basis van je agenda is daarvoor
+        te mager. Je hebt een overzicht nodig waarin elke zakelijke rit apart staat, met datum, vertrekadres,
+        aankomstadres en afstand.
+      </p>
 
-  <!-- VOORDELEN-GRID -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Voor ZZP'ers</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Alles wat je als zelfstandige nodig hebt</h2>
-    </div>
-    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {voordelen.map((v, i) => (
-        <div class="card" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">✓</div>
-          <h3 class="mt-5 text-lg font-bold">{v.t}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{v.d}</p>
-        </div>
-      ))}
-    </div>
-  </section>
+      <h2 id="opdrachtgever">Kilometers en je opdrachtgever</h2>
+      <p>
+        Hier ontstaat vaak verwarring. Wat je een opdrachtgever per kilometer in rekening brengt, spreek je
+        samen af. Dat bedrag staat op je factuur en hoort bij je omzet. De € 0,25 is iets anders: dat is het
+        bedrag dat je in je eigen administratie als kosten boekt voor het zakelijk gebruik van je privéauto. Het
+        ene sluit het andere niet uit.
+      </p>
+      <p>
+        Voor allebei heb je hetzelfde overzicht nodig. Met een lijst van ritten per klant kun je de reiskosten op
+        de factuur onderbouwen, en met dezelfde lijst onderbouw je aan het eind van het jaar je aftrek.
+      </p>
 
-  <!-- MINI-FAQ -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Veelgestelde vragen</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rittenregistratie & ZZP — kort uitgelegd</h2>
-      </div>
-      <div class="mx-auto mt-12 max-w-3xl space-y-4">
-        {faq.map((f, i) => (
-          <details class="card group" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-              {f.v}
-              <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-            </summary>
-            <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-          </details>
-        ))}
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-      </div>
-    </div>
-  </section>
+      <h2 id="auto-van-de-zaak">Auto op de zaak: bijtelling en de 500 kilometer</h2>
+      <p>
+        Staat de auto op de zaak, dan trek je de werkelijke autokosten af en tel je in je aangifte een bedrag voor
+        privégebruik bij je winst. In 2026 is die bijtelling 22% van de cataloguswaarde, of 18% voor een auto
+        zonder CO2-uitstoot, waarvoor voorwaarden gelden. Voor auto’s ouder dan 16 jaar geldt een verhoogde
+        bijtelling. De cijfers staan bij de Belastingdienst op de pagina
+        <a href={BRON.bijtelling} target="_blank" rel="noopener">bijtelling privégebruik auto 2026</a>.
+      </p>
+      <p>
+        Een rekenvoorbeeld: bij een cataloguswaarde van € 40.000 en 22% bijtelling komt er € 8.800 per jaar bij
+        je winst.
+      </p>
+      <p>
+        Die bijtelling vervalt als je aantoont dat je op jaarbasis niet meer dan 500 kilometer privé rijdt.
+        Woon-werkverkeer telt daarbij als zakelijk. Als zzp’er vraag je daarvoor geen verklaring aan bij de
+        Belastingdienst. De
+        <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> is er voor werknemers.
+        Jij verwerkt het in je aangifte inkomstenbelasting en zorgt dat het bewijs er ligt als de Belastingdienst
+        ernaar vraagt.
+      </p>
+      <p>
+        Dat bewijs is een sluitende rittenregistratie: elke rit van het jaar, zakelijk en privé, met begin- en
+        eindstand van de kilometerteller. Welke gegevens erin horen en hoe een controle verloopt, staat op de
+        pagina over de <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
 
+      <h2 id="bestelauto">De bestelauto: een eigen verklaring</h2>
+      <p>
+        Rijd je in een bestelauto en gebruik je die alleen voor je werk, dan is er een tweede weg: de Verklaring
+        uitsluitend zakelijk gebruik bestelauto. Daarmee verklaar je dat je de bestelauto helemaal niet privé
+        gebruikt. Je hoeft dan geen rittenregistratie bij te houden.
+      </p>
+      <p>
+        Daar staat tegenover dat je geen enkele privékilometer mag rijden. De grens van 500 kilometer geldt hier
+        niet. De Belastingdienst controleert onder meer met camerabeelden. Veel ondernemers houden daarom toch
+        hun ritten bij, zodat ze kunnen laten zien waarom de bus op een zaterdag ergens stond.
+      </p>
+
+      <h2 id="btw">Woon-werk en de btw</h2>
+      <p>
+        Voor de inkomstenbelasting en de bijtelling telt de rit tussen je huis en je vaste werkplek als zakelijk.
+        Voor de btw is dat anders: daar telt woon-werkverkeer als privé. Hoe het privégebruik in je btw-aangifte
+        wordt verwerkt, rekent je boekhouder uit. Hij heeft daarvoor drie getallen nodig: de zakelijke kilometers,
+        de woon-werkkilometers en de privékilometers.
+      </p>
+      <p>
+        Noteer woon-werk daarom vanaf de eerste dag als aparte soort rit. Achteraf uit een jaar aan zakelijke
+        ritten de woon-werkritten halen is veel werk.
+      </p>
+
+      <h2 id="vastleggen">Wat je vastlegt</h2>
+      <p>Met een privéauto, per zakelijke rit:</p>
+      <ul>
+        <li>de datum;</li>
+        <li>het vertrekadres en het aankomstadres;</li>
+        <li>het aantal kilometers;</li>
+        <li>de klant of het doel van de rit.</li>
+      </ul>
+      <p>Met een auto van de zaak, bij de auto:</p>
+      <ul>
+        <li>merk, type en kenteken;</li>
+        <li>de periode waarin je de auto gebruikte.</li>
+      </ul>
+      <p>En per rit, zakelijk en privé:</p>
+      <ul>
+        <li>de datum;</li>
+        <li>de begin- en eindstand van de kilometerteller;</li>
+        <li>het vertrekadres en het aankomstadres;</li>
+        <li>de route, als die afwijkt van de gebruikelijke;</li>
+        <li>of de rit zakelijk of privé was;</li>
+        <li>bij een gemengde rit: de privékilometers die je omreed.</li>
+      </ul>
+      <p>
+        De Belastingdienst schrijft geen vorm voor. Een boekje mag, een
+        <a href="/rittenregistratie-excel/">rittenregistratie formulier in Excel</a> mag, een app mag. Het
+        verschil zit in de tijd die het kost. Wie op een dag zes adressen aandoet, schrijft zes regels met twaalf
+        tellerstanden. Meer over de manieren staat bij <a href="/kilometers-bijhouden/">kilometers bijhouden</a>,
+        en waar je bij een programma op let bij <a href="/rittenregistratie-software/">rittenregistratie software</a>.
+      </p>
+
+      <h2 id="app">Wat Rittenregistratie.app voor een zzp’er doet</h2>
+      <p>
+        Rittenregistratie.app is een app voor Android die je ritten vastlegt terwijl je rijdt. Je telefoon herkent
+        dat je rijdt, via bewegingsherkenning en gps, en de app hoeft daarvoor niet open te staan. Na de rit staan
+        de datum, de adressen met postcode, de afstand en de kilometerstand erin. Jij kiest zakelijk, woon-werk of
+        privé en kunt de naam van de klant erbij zetten.
+      </p>
+      <div class="mt-8 grid items-start gap-8 sm:grid-cols-[220px_1fr]">
+        <Phone
+          src="/screenshots/v14_rapporten.webp"
+          alt="Rapportenscherm van de app: het jaar exporteren als PDF of Excel, en het maandrapport per e-mail"
+          class="mx-auto w-full max-w-[220px]"
+        />
+        <ul class="!mt-0">
+          <li>
+            <strong>Twee auto’s, twee administraties.</strong> Met Premium voeg je meerdere voertuigen toe. Geef
+            je elke auto zijn eigen Bluetooth, dan komt een rit vanzelf op het juiste voertuig.
+          </li>
+          <li>
+            <strong>Alleen tijdens je werk.</strong> Met werktijden stel je in op welke dagen en uren de app
+            ritten vastlegt.
+          </li>
+          <li>
+            <strong>Het kenteken is genoeg.</strong> De app haalt merk, type, brandstof en APK-datum op bij de RDW.
+          </li>
+          <li>
+            <strong>Controle op gaten.</strong> De app kijkt of de administratie compleet is en wijst aan waar
+            een gat tussen twee kilometerstanden zit.
+          </li>
+          <li>
+            <strong>Naar je boekhouder.</strong> De export naar Excel is gratis. Met Premium krijg je het
+            PDF-rapport en een maandrapport per mail, naar jezelf of naar je boekhouder.
+          </li>
+        </ul>
+      </div>
+      <p>
+        De gratis versie blijft gratis en vraagt geen betaalgegevens: onbeperkt zelf ritten invoeren, tien
+        automatisch vastgelegde ritten per maand, één voertuig en de Excel-export. Premium kost {PRIJZEN.maand} per
+        maand of {PRIJZEN.jaar} per jaar en voegt onbeperkt automatisch vastleggen toe, het overzicht van je
+        bijtelling en je vergoeding, meerdere voertuigen en een back-up met een account. Je betaalt via Google
+        Play; de btw-factuur voor je boekhouding download je bij Google. Hoe dat gaat, staat bij de
+        <a href="/prijzen/#factuur">prijzen</a>.
+      </p>
+      <p>
+        Twee dingen die de app niet doet: er is geen koppeling met boekhoudpakketten, en er is nog geen
+        iPhone-versie. Waarom die er nog niet is, lees je op de <a href="/download/#iphone">downloadpagina</a>.
+        Hoe het vastleggen werkt en wat je daarvoor instelt, staat bij
+        <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a> en bij
+        <a href="/hoe-het-werkt/">hoe het werkt</a>.
+      </p>
+
+      <h2 id="jaareinde">Aan het eind van het jaar</h2>
+      <ol>
+        <li><strong>Noteer de tellerstand</strong> op 31 december. Een foto van het dashboard is het eenvoudigst.</li>
+        <li><strong>Loop de ritten na.</strong> Heeft elke rit een soort, en staat er bij elke rit een adres.</li>
+        <li>
+          <strong>Auto op de zaak:</strong> controleer dat de standen aansluiten van de eerste tot de laatste rit,
+          en tel de privékilometers op.
+        </li>
+        <li>
+          <strong>Privéauto:</strong> tel de zakelijke kilometers op en vermenigvuldig met het bedrag van dat jaar.
+        </li>
+        <li><strong>Exporteer het jaar</strong> en stuur het overzicht naar je boekhouder.</li>
+        <li>
+          <strong>Bewaar het zeven jaar.</strong> De regels staan bij de Belastingdienst onder
+          <a href={BRON.bewaren} target="_blank" rel="noopener">administratie bewaren</a>.
+        </li>
+      </ol>
+
+      <h2 id="fouten">Vijf fouten die zzp’ers maken</h2>
+      <ol>
+        <li>
+          <strong>Kilometers én tankbonnen boeken.</strong> Met een privéauto is de € 0,25 per kilometer de hele
+          aftrek.
+        </li>
+        <li>
+          <strong>Geen registratie omdat je “toch nooit privé rijdt”.</strong> Zonder registratie kun je dat
+          niet aantonen, en dan geldt de bijtelling.
+        </li>
+        <li>
+          <strong>Heel 2026 met € 0,23 rekenen.</strong> De € 0,25 geldt vanaf 1 januari 2026, ook voor de ritten
+          van voor de verhoging.
+        </li>
+        <li>
+          <strong>Woon-werk niet apart houden.</strong> Voor de btw heb je dat getal los nodig.
+        </li>
+        <li>
+          <strong>Een privérit met de bestelauto.</strong> Met de Verklaring uitsluitend zakelijk gebruik is ook
+          één rit naar de bouwmarkt voor jezelf privégebruik.
+        </li>
+      </ol>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf}, niet verbonden aan of goedgekeurd door de Belastingdienst. De regels en bedragen kunnen
+          veranderen; de officiële tekst staat op belastingdienst.nl. Bespreek je eigen situatie met je boekhouder.
+        </p>
+      </div>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.privevervoer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
+        <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+        <li><a href={BRON.verklaring} target="_blank" rel="noopener">Belastingdienst: Verklaring geen privégebruik auto aanvragen, wijzigen of intrekken</a></li>
+        <li><a href={BRON.bewaren} target="_blank" rel="noopener">Belastingdienst: Administratie bewaren</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Ritten vastleggen terwijl je werkt</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Voor Android. Zelf invoeren, tien automatische ritten per maand en de Excel-export zijn gratis.
+        </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
+      </div>
+    </aside>
+  </div>
+
+  <Verder links={verwant(Astro.url.pathname)} />
   <CtaBand />
 </Layout>

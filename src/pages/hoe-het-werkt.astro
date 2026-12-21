@@ -1,181 +1,287 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE } from '../consts';
+import Phone from '../components/Phone.astro';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { vragenVan, faqSchema } from '../data/vragen';
+import { verwant } from '../data/paginas';
 
+const lnk = (href: string, tekst: string) =>
+  `<a href="${href}" class="font-semibold text-merk underline underline-offset-2">${tekst}</a>`;
+
+// De zes stappen. `d` staat op de pagina en in het HowTo-schema; `meer` is de
+// toelichting eronder en mag links bevatten.
 const stappen = [
   {
-    n: '1',
-    t: 'Installeer de app',
-    d: 'Download Rittenregistratie.app op Android of iPhone, maak een account aan en je bent binnen een minuut klaar om te starten. Gratis beginnen, geen creditcard nodig.',
+    t: 'Installeer de app vanuit Google Play',
+    d: 'Zoek Rittenregistratie in Google Play en installeer de app op je Android-telefoon. Dat is gratis. Je hoeft geen betaalgegevens in te vullen en geen account aan te maken. Bij de eerste start kies je je land.',
+    meer: `Een iPhone-versie is er nog niet. ${lnk('/download/#iphone', 'Lees waarom dat zo is')}.`,
   },
   {
-    n: '2',
-    t: 'Voeg je auto toe en zet automatische detectie aan',
-    d: 'Voeg je voertuig(en) toe met kenteken en beginstand. Schakel de automatische rit-detectie in — vanaf nu hoef je niets meer handmatig te starten. Op Android kan de app via auto-Bluetooth herkennen wanneer je instapt.',
+    t: 'Voeg je auto toe met het kenteken',
+    d: 'Vul het kenteken in. De app haalt merk, type, brandstof en APK-datum op bij de RDW. Daarna vul je de kilometerstand in die nu op je teller staat. Dat is de beginstand van je administratie.',
+    meer:
+      'Merk, type en kenteken horen in een rittenregistratie te staan, net als de periode waarin je de auto ' +
+      `gebruikte. De hele lijst staat bij ${lnk('/rittenregistratie-belastingdienst/', 'rittenregistratie en de Belastingdienst')}. ` +
+      'Rijd je in meer dan één auto, dan voeg je de tweede later toe onder Instellingen, Voertuigen. Meerdere voertuigen zit in Premium.',
   },
   {
-    n: '3',
-    t: 'Geef de juiste toestemmingen',
-    d: 'Sta locatie "altijd toe" toe zodat ritten ook op de achtergrond worden vastgelegd, en zet batterijoptimalisatie voor de app uit. Dit is eenmalig en zorgt dat geen enkele kilometer gemist wordt.',
+    t: 'Zet de automatische detectie aan',
+    d: 'Zet de schakelaar voor automatische detectie aan. Android vraagt daarna om een paar toestemmingen: meldingen, je locatie en een uitzondering op de batterijbesparing. De app loopt ze een voor een met je door en laat zien welke nog ontbreekt.',
+    meer: `Wat elke toestemming doet en waarom de app erom vraagt, staat ${lnk('#toestemmingen', 'verderop op deze pagina')}.`,
   },
   {
-    n: '4',
-    t: 'Rijd gewoon — je ritten worden herkend',
-    d: 'Stap in en rijd. De app detecteert automatisch wanneer een rit begint en eindigt, en legt route, vertrek- en aankomstadres en het exacte aantal kilometers vast. Jij doet niets.',
+    t: 'Koppel de Bluetooth van je auto',
+    d: 'Verbind je telefoon eerst één keer met je auto, zoals je dat voor bellen of muziek doet. Open daarna in de app Instellingen, Achtergrond-detectie, en kies je auto uit de lijst. Vanaf dat moment start een rit zodra je telefoon verbinding maakt met de auto.',
+    meer:
+      'Deze stap is niet verplicht. Zonder koppeling start de rit kort na het wegrijden, als je telefoon merkt ' +
+      'dat je rijdt. Heeft je auto geen Bluetooth, dan werkt dat ook. Voor zulke auto’s is er de ' +
+      `${lnk('/beacon/', 'beacon')}, een klein baken voor in de auto` +
+      (BEACON_OP_VOORRAAD ? '.' : '. Die is op dit moment uitverkocht.'),
   },
   {
-    n: '5',
-    t: 'Veeg om zakelijk of privé te bevestigen',
-    d: 'Open de app en veeg elke rit naar zakelijk, woon-werk of privé. De app leert je vaste adressen en stelt automatisch de juiste categorie voor, zodat bevestigen seconden kost.',
+    t: 'Rijd, en bevestig je ritten',
+    d: 'Na aankomst staat de rit in je lijst, met datum, tijden, adressen en afstand. Jij kiest de soort: zakelijk, woon-werk of privé. Bij een zakelijke rit vul je de klant of het doel in.',
+    meer:
+      'In de gratis versie legt de app tien ritten per maand vanzelf vast; de rest voer je zelf in. Met ' +
+      `${lnk('/prijzen/', 'Premium')} is het onbeperkt. Waarom woon-werk een eigen soort is, lees je bij ` +
+      `${lnk('/kilometers-bijhouden/', 'kilometers bijhouden')}.`,
   },
   {
-    n: '6',
-    t: 'Exporteer voor de Belastingdienst',
-    d: 'Maak met één tik een sluitend PDF- of Excel-rapport per maand of jaar — met alle verplichte velden. Klaar om te delen met je boekhouder of te bewaren voor een controle.',
+    t: 'Exporteer voor je boekhouder of je aangifte',
+    d: 'Open Rapporten, kies een maand of een heel jaar en exporteer naar Excel. Dat zit in de gratis versie. Met Premium maak je ook een PDF-rapport, of laat je het maandrapport elke maand naar jezelf of je boekhouder mailen.',
+    meer:
+      'Kijk voor je exporteert naar de Controle-klaar-score in het overzicht. Die laat zien of er nog zakelijke ' +
+      'ritten zonder doel zijn en of je kilometerstanden op elkaar aansluiten. Bewaar je administratie zeven jaar.',
   },
 ];
 
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'HowTo',
-  name: 'Hoe werkt automatische rittenregistratie?',
-  description:
-    'Stap voor stap je kilometerregistratie automatiseren met Rittenregistratie.app — van installeren tot een Belastingdienst-proof PDF/Excel-export.',
-  totalTime: 'PT2M',
-  step: stappen.map((s) => ({
-    '@type': 'HowToStep',
-    position: Number(s.n),
-    name: s.t,
-    text: s.d,
-  })),
-};
+// Wat Android vraagt, in de volgorde waarin je het tegenkomt.
+const toestemmingen = [
+  {
+    t: 'Meldingen',
+    d: 'De app toont een melding zolang de detectie loopt, en laat je weten wanneer er een nieuwe rit klaarstaat om te bevestigen.',
+  },
+  {
+    t: 'Locatie: “Altijd toestaan”',
+    d: 'Nodig om een rit vast te leggen terwijl de app dicht is. Staat de locatie op “Tijdens gebruik van de app”, dan worden ritten alleen herkend als de app open staat. De gps gaat pas aan als je rijdt.',
+  },
+  {
+    t: 'Lichamelijke activiteit',
+    d: 'Hiermee merkt je telefoon dat je in een voertuig zit. Zo weet de app dat er een rit begint.',
+  },
+  {
+    t: 'Batterij: niet optimaliseren',
+    d: 'Android zet apps op de achtergrond stil om stroom te sparen. Met deze uitzondering blijft de detectie lopen. Zonder kan de app ritten missen.',
+  },
+  {
+    t: 'Apparaten in de buurt (Bluetooth)',
+    d: 'Alleen nodig als je de Bluetooth van je auto of een beacon koppelt.',
+  },
+  {
+    t: 'Automatisch starten, op sommige telefoons',
+    d: 'Telefoons van Samsung, Xiaomi, Oppo en Huawei sluiten apps extra streng af. Zet de app daar op “niet optimaliseren” en sta automatisch starten toe als je telefoon die instelling heeft.',
+  },
+];
+
+const vragen = vragenVan('automatisch', 'mist-rit', 'locatie', 'beacon', 'account-nodig', 'export', 'android-iphone');
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'Rittenregistratie bijhouden met de app',
+    description:
+      'In zes stappen een rittenregistratie bijhouden met de Rittenregistratie app voor Android: installeren, auto toevoegen, detectie aanzetten, Bluetooth koppelen, ritten bevestigen en exporteren.',
+    step: stappen.map((s, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: s.t,
+      text: s.d,
+      url: `${SITE.domein}/hoe-het-werkt/#stap-${i + 1}`,
+    })),
+  },
+  faqSchema(vragen),
+];
 ---
 
 <Layout
-  title="Hoe het werkt"
-  description="Zo werkt automatische rittenregistratie: installeren, auto toevoegen, detectie aanzetten, rijden, zakelijk/privé bevestigen en exporteren naar PDF of Excel — Belastingdienst-proof."
+  title="Hoe werkt de rittenregistratie app? Uitleg in zes stappen"
+  description="Zo houd je je rittenregistratie bij met de app: installeren op Android, auto toevoegen met kenteken, detectie aanzetten, Bluetooth koppelen en exporteren."
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● In een paar stappen geregeld</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          Hoe je <span class="gradient-text">rittenregistratie</span> volledig automatisch werkt
+  <section class="aurora">
+    <div class="container-x grid items-center gap-10 py-16 lg:grid-cols-[1.4fr_0.6fr] lg:py-20">
+      <div>
+        <p class="eyebrow">Hoe het werkt</p>
+        <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">
+          Hoe de rittenregistratie app werkt, stap voor stap
         </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Eénmalig instellen, daarna nooit meer omkijken. De app herkent je ritten,
-          legt je kilometers sluitend vast en levert een Belastingdienst-proof export —
-          zonder dat jij een knop hoeft in te drukken.
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+          Van installeren tot het bestand voor je boekhouder. Instellen doe je één keer. Daarna houd je je
+          rittenregistratie bij door te rijden en je ritten te bevestigen.
         </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/functies" class="btn-ghost">Bekijk alle functies →</a>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/download/" class="btn-primary">Download voor Android</a>
+          <a href="/functies/" class="btn-ghost">Alle functies</a>
         </div>
+        <p class="mt-4 text-sm text-zacht">
+          Alleen voor Android. <a href="/download/#iphone" class="font-semibold underline underline-offset-4 hover:text-ink">iPhone? Nog niet, lees waarom</a>
+        </p>
+      </div>
+      <div class="mx-auto hidden w-[210px] lg:block">
+        <Phone src="/screenshots/v14_lijst.webp" alt="Rittenlijst in de app: per rit de adressen, de afstand en de soort rit" eager />
       </div>
     </div>
   </section>
 
-  <!-- STAPPEN -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Stap voor stap</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Van installeren tot export — in 6 stappen</h2>
-      <p class="mt-4 text-zacht">
-        Je hoeft maar één keer iets in te stellen. Daarna draait je kilometerregistratie
-        volledig op de achtergrond.
-      </p>
-    </div>
-    <div class="mx-auto mt-16 max-w-3xl space-y-6">
+  <!-- Stappen -->
+  <section class="container-x py-16">
+    <h2 class="text-3xl font-extrabold">In zes stappen van installeren tot export</h2>
+    <p class="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700">
+      Stap 1 tot en met 4 doe je één keer. Stap 5 en 6 zijn wat er daarna van je gevraagd wordt.
+    </p>
+    <ol class="mt-10 max-w-3xl space-y-5">
       {stappen.map((s, i) => (
-        <div class="card flex items-start gap-5" data-reveal style={`--reveal-delay:${i * 80}ms`}>
-          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white shadow-glow">{s.n}</span>
+        <li id={`stap-${i + 1}`} class="flex scroll-mt-24 gap-5 rounded-2xl border border-slate-200 p-6">
+          <span class="grid h-10 w-10 flex-none place-items-center rounded-full bg-merk text-base font-extrabold text-white">{i + 1}</span>
           <div>
-            <h3 class="text-lg font-bold">{s.t}</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-zacht">{s.d}</p>
+            <h3 class="text-xl font-bold">{s.t}</h3>
+            <p class="mt-2 text-[16px] leading-relaxed text-slate-700">{s.d}</p>
+            <p class="mt-3 text-[15px] leading-relaxed text-slate-600" set:html={s.meer} />
           </div>
-        </div>
+        </li>
       ))}
-    </div>
+    </ol>
   </section>
 
-  <!-- BATTERIJVRIENDELIJK -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal>
-          <span class="eyebrow">Zuinig op je batterij</span>
-          <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Slim met je accu — geen lege telefoon</h2>
-          <p class="mt-4 text-zacht">
-            De app draait niet de hele dag je GPS leeg. Hij luistert eerst naar beweging
-            van je telefoon en schakelt de nauwkeurige GPS-locatie pas in zodra je
-            daadwerkelijk onderweg bent. Sta je stil, dan slaapt de app.
-          </p>
-          <ul class="mt-6 space-y-3">
-            {[
-              'Bewegingsdetectie eerst, GPS pas bij een echte rit',
-              'Stel werktijden in: buiten je werkuren staat detectie uit',
-              'Geen continue achtergrond-tracking — alleen wanneer nodig',
-              'Merkbaar minder accuverbruik dan altijd-aan GPS-apps',
-            ].map((p) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-                <span class="text-[15px] text-slate-700">{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-          <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-            <p class="text-sm opacity-80">Werktijden</p>
-            <p class="mt-1 text-2xl font-extrabold">Ma–Vr · 07:00–18:00</p>
-            <div class="mt-5 space-y-2 text-sm">
-              <div class="flex items-center justify-between border-b border-white/15 pb-2"><span class="opacity-80">Buiten werktijd</span><span class="font-bold">Detectie uit 🔋</span></div>
-              <div class="flex items-center justify-between border-b border-white/15 pb-2"><span class="opacity-80">In rust</span><span class="font-bold">GPS slaapt</span></div>
-              <div class="flex items-center justify-between pt-1"><span class="opacity-80">Onderweg</span><span class="font-bold">Nauwkeurig ✓</span></div>
+  <!-- Toestemmingen -->
+  <section id="toestemmingen" class="scroll-mt-24 bg-mist py-16">
+    <div class="container-x grid gap-10 lg:grid-cols-[1fr_220px]">
+      <div>
+        <p class="eyebrow">Toestemmingen</p>
+        <h2 class="mt-3 text-3xl font-extrabold">Wat Android je vraagt, en waarom</h2>
+        <p class="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700">
+          Een rit vastleggen terwijl de app dicht is kan alleen als Android dat toestaat. Daarom vraagt de app
+          om meer dan de meeste apps. Onder Instellingen, Achtergrond-detectie, zie je per punt of het goed
+          staat, en brengt de app je naar het juiste scherm van je telefoon.
+        </p>
+        <dl class="mt-8 grid gap-4 sm:grid-cols-2">
+          {toestemmingen.map((x) => (
+            <div class="rounded-2xl border border-slate-200 bg-white p-6">
+              <dt class="text-lg font-bold">{x.t}</dt>
+              <dd class="mt-2 text-[15px] leading-relaxed text-slate-600">{x.d}</dd>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- iBEACON -->
-  <section class="bg-ink py-24 text-white">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-bold text-merk-light">Optioneel · maximale betrouwbaarheid</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Nog zekerder met de iBeacon</h2>
-        <p class="mt-4 text-white/70">
-          Wil je dat écht geen enkele rit gemist wordt — ook niet op de iPhone? Plaats een
-          klein iBeacon-baken in je auto. Zodra je instapt, weet de app dat er een rit begint.
+          ))}
+        </dl>
+        <p class="mt-6 max-w-2xl text-[16px] leading-relaxed text-slate-700">
+          Je locatie wordt gebruikt om ritten vast te leggen. In de app staan geen advertenties en we verkopen
+          je gegevens niet. Wat we precies verwerken, staat in het
+          <a class="font-semibold text-merk underline underline-offset-2" href="/privacy/">privacybeleid</a>.
+          Meer over de techniek lees je bij
+          <a class="font-semibold text-merk underline underline-offset-2" href="/automatische-rittenregistratie/">automatische rittenregistratie</a>.
         </p>
       </div>
-      <div class="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-3">
-        {[
-          { t: 'Werkt ook op iPhone', d: 'Het baken triggert de app betrouwbaar op iOS, waar achtergrond-detectie normaal beperkter is.' },
-          { t: 'Ook als de app dicht is', d: 'De rit start automatisch, zelfs wanneer de app volledig gesloten is. Jij hoeft niets te openen.' },
-          { t: 'Jaren batterij in het baken', d: 'Eén klein knoopcel-baken in je auto gaat jaren mee. Plakken en vergeten.' },
-        ].map((c, i) => (
-          <div class="card border-white/10 bg-white/5 text-white" data-reveal style={`--reveal-delay:${i * 90}ms`}>
-            <h3 class="text-lg font-bold">{c.t}</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-white/70">{c.d}</p>
-          </div>
-        ))}
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/beacon" class="btn-primary">Meer over de beacon →</a>
+      <div class="mx-auto w-full max-w-[220px] lg:pt-14">
+        <Phone
+          src="/screenshots/05_achtergrond_setup.png"
+          alt="Het scherm Achtergrond-detectie: de app laat per toestemming zien of die goed staat"
+          w={720}
+          h={1600}
+        />
       </div>
     </div>
   </section>
+
+  <!-- Werktijden -->
+  <section class="container-x py-16">
+    <div class="grid gap-10 lg:grid-cols-[220px_1fr]">
+      <div class="order-last mx-auto w-full max-w-[220px] lg:order-first">
+        <Phone
+          src="/screenshots/06_werktijden.png"
+          alt="Het scherm Werktijden: detectie op maandag tot en met vrijdag, van 07:00 tot 18:00"
+          w={720}
+          h={1600}
+        />
+      </div>
+      <div class="lg:pt-6">
+        <p class="eyebrow">Werktijden</p>
+        <h2 class="mt-3 text-3xl font-extrabold">Detectie alleen op de uren dat je werkt</h2>
+        <p class="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700">
+          Onder Instellingen, Werktijden, kies je de dagen en het tijdvenster waarin de detectie aan staat.
+          Daarbuiten slaapt de detectie: geen gps en geen automatische ritten. Dat past als je de auto
+          ’s avonds en in het weekend privé gebruikt.
+        </p>
+        <p class="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700">
+          Let op bij een auto van de zaak. Wil je aantonen dat je onder de 500 kilometer privé blijft, dan
+          moeten ook je privéritten in de registratie staan. Ritten buiten het venster worden niet vastgelegd;
+          die voer je zelf in. Hoe dat bewijs werkt, lees je bij de
+          <a class="font-semibold text-merk underline underline-offset-2" href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>.
+        </p>
+
+        <h2 class="mt-12 text-3xl font-extrabold">Als er een rit ontbreekt</h2>
+        <ol class="mt-6 max-w-2xl space-y-4 text-[16px] leading-relaxed text-slate-700">
+          <li class="flex gap-4">
+            <span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-merk font-bold text-white">1</span>
+            <span><strong>Open Instellingen, Achtergrond-detectie.</strong> Bijna altijd ligt het aan een instelling van de telefoon. De app zegt welke.</span>
+          </li>
+          <li class="flex gap-4">
+            <span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-merk font-bold text-white">2</span>
+            <span><strong>Kijk naar je telefoonmerk.</strong> Samsung, Xiaomi, Oppo en Huawei sluiten apps extra streng af. Zet de app op “niet optimaliseren”.</span>
+          </li>
+          <li class="flex gap-4">
+            <span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-merk font-bold text-white">3</span>
+            <span><strong>Voer de rit zelf in.</strong> Dat kan altijd, met dezelfde gegevens. Je administratie blijft zo sluitend.</span>
+          </li>
+        </ol>
+        <p class="mt-6 max-w-2xl text-[16px] leading-relaxed text-slate-700">
+          Kom je er niet uit, kijk dan bij de
+          <a class="font-semibold text-merk underline underline-offset-2" href="/faq/#mist-rit">veelgestelde vragen</a>
+          of <a class="font-semibold text-merk underline underline-offset-2" href="/support/">stuur ons een bericht</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gratis of Premium, en iPhone -->
+  <section class="bg-mist py-16">
+    <div class="container-x grid gap-5 md:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-7">
+        <h2 class="text-xl font-extrabold">Gratis of Premium</h2>
+        <p class="mt-3 text-[16px] leading-relaxed text-slate-700">
+          Alle zes de stappen doe je met de gratis versie: onbeperkt zelf ritten invoeren, tien automatisch
+          vastgelegde ritten per maand, één voertuig en de Excel-export. Premium kost {PRIJZEN.maand} per maand
+          of {PRIJZEN.jaar} per jaar en voegt onbeperkt automatisch vastleggen, het PDF-rapport, het maandrapport
+          per mail, meerdere voertuigen en back-up met een account toe.
+        </p>
+        <p class="mt-4">
+          <a href="/prijzen/" class="font-bold text-merk underline underline-offset-4">Gratis en Premium naast elkaar</a>
+        </p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-7">
+        <h2 class="text-xl font-extrabold">Nog geen iPhone-versie</h2>
+        <p class="mt-3 text-[16px] leading-relaxed text-slate-700">
+          Op een iPhone kun je de app nog niet gebruiken. De iPhone-versie is in ontwikkeling en komt pas uit als ritten
+          daar net zo betrouwbaar vanzelf worden vastgelegd als op Android. Een datum noemen we niet.
+        </p>
+        <p class="mt-4">
+          <a href="/download/#iphone" class="font-bold text-merk underline underline-offset-4">Waarom de iPhone-versie er nog niet is</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x py-16">
+    <h2 class="text-3xl font-extrabold">Vragen over het instellen</h2>
+    <div class="mt-8 max-w-3xl">
+      <Faq vragen={vragen} />
+    </div>
+    <p class="mt-6"><a href="/faq/" class="font-bold text-merk underline underline-offset-4">Alle vragen en antwoorden</a></p>
+  </section>
+
+  <Verder titel="Meer lezen" links={verwant(Astro.url.pathname)} />
 
   <CtaBand />
 </Layout>

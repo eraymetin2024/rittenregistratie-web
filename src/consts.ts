@@ -3,45 +3,73 @@
 export const SITE = {
   naam: 'Rittenregistratie.app',
   domein: 'https://rittenregistratie.app',
-  slogan: 'Automatische rittenregistratie, Belastingdienst-proof',
+  slogan: 'Rittenregistratie app: automatisch je kilometers bijhouden',
   beschrijving:
-    'Leg je zakelijke kilometers automatisch vast — Belastingdienst-proof, ' +
-    'batterijvriendelijk en met PDF/Excel-export. Gratis beginnen, Premium voor automatisering.',
+    'Rittenregistratie app voor Android die je ritten vanzelf vastlegt, met de gegevens die de ' +
+    'Belastingdienst vraagt. Gratis te gebruiken, met Excel-export.',
   email: 'hello@raysel.nl',
   bedrijf: 'Raysel Digital Solutions',
   kvk: '42063011',
   btw: 'NL005467477B07',
   adres: 'Sloestraat 15, 4456 AN Lewedorp',
-  // Google Play is live; App Store volgt zodra de EU-uitrol (DSA) rond is.
+  // Google Play is live. De iPhone-versie is nog in ontwikkeling: geen datum beloven.
   playUrl: 'https://play.google.com/store/apps/details?id=app.rittenregistratie',
   appStoreUrl: '#',
 };
 
 export const NAV = [
-  { label: 'Functies', href: '/functies' },
-  { label: 'Hoe het werkt', href: '/hoe-het-werkt' },
-  { label: 'Voor ZZP', href: '/voor-zzp' },
-  { label: 'Beacon', href: '/beacon' },
-  { label: 'Prijzen', href: '/prijzen' },
-  { label: 'FAQ', href: '/faq' },
+  { label: 'Functies', href: '/functies/' },
+  { label: 'Hoe het werkt', href: '/hoe-het-werkt/' },
+  { label: 'Prijzen', href: '/prijzen/' },
+  { label: 'Voor ZZP', href: '/voor-zzp/' },
+  { label: 'Kennisbank', href: '/kennisbank/' },
+  { label: 'FAQ', href: '/faq/' },
 ];
 
 // SEO-pillarpagina's (voor interne links in footer + home).
 export const TOPICS = [
-  { label: 'Gratis rittenregistratie app', href: '/gratis-rittenregistratie-app' },
-  { label: 'Kilometerregistratie app', href: '/kilometerregistratie-app' },
-  { label: 'Rittenregistratie Belastingdienst', href: '/rittenregistratie-belastingdienst' },
-  { label: 'Automatische rittenregistratie', href: '/automatische-rittenregistratie' },
-  { label: 'Rittenregistratie software', href: '/rittenregistratie-software' },
-  { label: 'Rittenregistratie Excel', href: '/rittenregistratie-excel' },
-  { label: 'Rittenregistratie kastje', href: '/rittenregistratie-kastje' },
-  { label: 'Kilometers bijhouden', href: '/kilometers-bijhouden' },
-  { label: 'Kilometervergoeding 2026', href: '/kilometervergoeding' },
-  { label: 'Beste rittenregistratie app', href: '/beste-rittenregistratie-app' },
+  { label: 'Gratis rittenregistratie app', href: '/gratis-rittenregistratie-app/' },
+  { label: 'Kilometerregistratie app', href: '/kilometerregistratie-app/' },
+  { label: 'Rittenregistratie Belastingdienst', href: '/rittenregistratie-belastingdienst/' },
+  { label: 'Automatische rittenregistratie', href: '/automatische-rittenregistratie/' },
+  { label: 'Rittenregistratie software', href: '/rittenregistratie-software/' },
+  { label: 'Rittenregistratie Excel', href: '/rittenregistratie-excel/' },
+  { label: 'Rittenregistratie kastje', href: '/rittenregistratie-kastje/' },
+  { label: 'Kilometers bijhouden', href: '/kilometers-bijhouden/' },
+  { label: 'Kilometervergoeding 2026', href: '/kilometervergoeding/' },
+  { label: 'Beste rittenregistratie app', href: '/beste-rittenregistratie-app/' },
+  { label: 'Verklaring geen privégebruik auto', href: '/verklaring-geen-privegebruik-auto/' },
+  { label: 'Kilometervergoeding berekenen', href: '/kilometervergoeding-berekenen/' },
 ];
 
+// Prijzen zoals ze in Google Play staan voor Nederland. In andere landen toont
+// de winkel de prijs in de eigen valuta.
 export const PRIJZEN = {
-  maand: '€3,99',
-  jaar: '€29,99',
-  beacon: '€17,95',
+  maand: '€ 4,99',
+  jaar: '€ 39,99',
+  jaarPerMaand: '€ 3,33',
+  beacon: '€ 17,95',
+};
+
+// De beacon is uitverkocht. Zet op true zodra er weer voorraad is.
+export const BEACON_OP_VOORRAAD = false;
+
+// Onbelaste kilometervergoeding per jaar (bron: Belastingdienst).
+export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25 } as const;
+
+// De laatste versie, voor de aankondiging op de homepage en /updates.
+export const RELEASE = {
+  versie: '1.4.0',
+  maand: 'december 2026',
+  // false = ingediend bij Google Play, nog niet goedgekeurd. Zet op true zodra
+  // de versie in de winkel staat; de teksten op de site passen zich dan aan.
+  live: false,
+  punten: [
+    'Meerdere auto\u2019s: wissel van voertuig vanuit de kop van je rittenlijst',
+    'Postcode staat nu in het adres van nieuwe ritten',
+    'Bijtelling: zie hoe je ervoor staat met je privékilometers',
+    'Maandrapport per mail (Premium): PDF en Excel, vanzelf',
+    'Wachtwoord vergeten? Vraag zelf een nieuwe aan',
+    'Sneller opstarten, en de back-up werkt ook bij een grote administratie',
+  ],
 };

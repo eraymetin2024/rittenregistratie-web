@@ -1,63 +1,105 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN } from '../consts';
+import Faq from '../components/Faq.astro';
+import Phone from '../components/Phone.astro';
+import { SITE, PRIJZEN, KM_TARIEF } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const redenen = [
-  {
-    t: 'Kilometervergoeding claimen',
-    d: 'Voor elke zakelijke kilometer mag je een onbelaste vergoeding van €0,23 rekenen. Zonder een sluitende administratie loop je dat geld mis.',
-  },
-  {
-    t: 'Bijtelling voorkomen',
-    d: 'Rijd je minder dan 500 privé-kilometers met de auto van de zaak? Dan voorkom je bijtelling — mits je het met je kilometers kunt bewijzen.',
-  },
-  {
-    t: 'Klaar voor de Belastingdienst',
-    d: 'Een controle kan tot 7 jaar terug gaan. Wie zijn kilometers netjes bijhoudt, levert in één tik een rapport dat voldoet aan de eisen van de Belastingdienst.',
-  },
-  {
-    t: 'Inzicht in je kosten',
-    d: 'Door je kilometers te registreren zie je precies hoeveel je rijdt, per klant en per project. Handig voor je tarief én je boekhouding.',
-  },
-];
+const BRON = {
+  privevervoer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
+  bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
+};
 
-const faq = [
+const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const voorbeelden = [5000, 10000, 15000, 20000].map((km) => ({
+  km: km.toLocaleString('nl-NL'),
+  jaar: euro(km * KM_TARIEF[2026]),
+  maand: euro((km * KM_TARIEF[2026]) / 12),
+}));
+
+const vragen: Vraag[] = [
   {
+    id: 'beste-manier',
+    groep: 'app',
     v: 'Hoe kan ik het beste mijn kilometers bijhouden?',
-    a: 'De makkelijkste manier om kilometers bij te houden is met een app die ritten automatisch detecteert. Je hoeft dan niets handmatig in te voeren: de app legt vertrek, aankomst, route en afstand vast en jij geeft alleen aan of een rit zakelijk, woon-werk of privé is. Dat is sneller en betrouwbaarder dan een rittenboekje of spreadsheet.',
+    a:
+      'Kies de manier die je elke dag volhoudt. Bij een paar zakelijke ritten per week werkt een boekje of een ' +
+      'Excel-bestand goed. Rijd je dagelijks meerdere ritten, dan is een app die de rit tijdens het rijden ' +
+      'vastlegt praktischer, omdat je dan alleen nog kiest of de rit zakelijk, woon-werk of privé was.',
   },
   {
-    v: 'Welke app om kilometers bij te houden is geschikt?',
-    a: 'Een goede kilometers bijhouden app detecteert ritten automatisch, classificeert ze eenvoudig en exporteert een sluitend rapport. Deze app kilometers bijhouden doet dat via GPS en — op Android — auto-Bluetooth, zodat je zakelijke kilometers vanzelf in je administratie komen. Een betrouwbare km bijhouden app vraagt geen handmatig werk meer en je begint gratis.',
+    id: 'per-rit',
+    groep: 'belasting',
+    v: 'Wat moet ik per rit noteren?',
+    a:
+      'Rijd je zakelijk met je privéauto: de datum, het vertrek- en aankomstadres, het aantal kilometers en het ' +
+      'doel van de rit. Rijd je in een auto van de zaak en wil je geen bijtelling: ook de begin- en eindstand ' +
+      'van de kilometerteller, de route als die afwijkt, en van elke rit of hij zakelijk of privé was.',
   },
   {
-    v: 'Is er een aparte app om zakelijke kilometers bij te houden?',
-    a: 'Je hebt geen losse zakelijke kilometers bijhouden app naast je gewone administratie nodig: dezelfde app houdt zakelijk, woon-werk en privé apart. Wie een app om zakelijke kilometers bij te houden zoekt, krijgt hier automatische detectie én een Belastingdienst-proof export in één. Ook voor wie alleen privé een kilometer bijhouden app wil gebruiken, werkt dit prima.',
+    id: 'prive-ook',
+    groep: 'belasting',
+    v: 'Moet ik privékilometers ook bijhouden?',
+    a:
+      'Met een auto van de zaak wel. Je moet dan aantonen dat je per jaar niet meer dan 500 kilometer privé ' +
+      'rijdt, en dat kan alleen als elke rit in de registratie staat. Met een privéauto houd je alleen de ' +
+      'zakelijke ritten bij.',
   },
   {
-    v: 'Moet ik als zelfstandige mijn kilometers bijhouden?',
-    a: 'Wil je als zelfstandige de kilometervergoeding claimen of bijtelling voorkomen, dan moet je een sluitende rittenregistratie kunnen tonen. Kilometers bijhouden zelfstandige is dus geen luxe maar noodzaak. Een app neemt het werk volledig uit handen en houdt zakelijke kilometers automatisch apart.',
+    id: 'km-of-rit',
+    groep: 'belasting',
+    v: 'Is een km registratie hetzelfde als een rittenregistratie?',
+    a:
+      'De woorden worden door elkaar gebruikt. Met km registratie bedoelen mensen meestal het overzicht van ' +
+      'zakelijke kilometers met een eigen auto. Een rittenregistratie is vollediger: alle ritten, zakelijk en ' +
+      'privé, met de kilometerstanden. Die heb je nodig bij een auto van de zaak.',
   },
   {
-    v: 'Wat is het verschil tussen handmatig en automatisch km bijhouden?',
-    a: 'Handmatig km bijhouden betekent dat je na elke rit zelf de begin- en eindstand, het adres en het doel noteert. Dat is foutgevoelig en je vergeet snel een rit. Automatisch kilometers registreren laat de app dit doen: elke rit wordt gedetecteerd en je hoeft alleen nog te classificeren.',
+    id: 'bedrag',
+    groep: 'belasting',
+    v: 'Hoeveel is een zakelijke kilometer in 2026 waard?',
+    a:
+      'In 2026 is het bedrag € 0,25 per zakelijke kilometer met een eigen auto, motor of fiets. In 2024 en 2025 ' +
+      'was het € 0,23. Een ondernemer trekt dat bedrag af van de winst. Een werkgever mag het onbelast ' +
+      'vergoeden, maar is daartoe niet verplicht.',
   },
   {
-    v: 'Hoe houd ik mijn kilometerstand bij?',
-    a: 'Naast je ritten kun je in de app ook je kilometerstand bijhouden per voertuig. Een kilometerstand bijhouden app sluit je registratie aan op de werkelijke teller van je auto, wat helpt bij een controle. De app waarschuwt bij vreemde sprongen, zodat je km registratie bijhouden altijd sluitend blijft.',
+    id: 'woonwerk',
+    groep: 'belasting',
+    v: 'Telt woon-werkverkeer als zakelijke kilometers?',
+    a:
+      'Voor de inkomstenbelasting en de bijtelling wel. Voor de btw telt woon-werkverkeer als privé. Noteer ' +
+      'woon-werk daarom als aparte soort rit, naast zakelijk en privé.',
   },
   {
-    v: 'Welke gegevens moet ik per rit vastleggen?',
-    a: 'Voor een rittenregistratie die voldoet aan de eisen van de Belastingdienst leg je per rit vast: datum, begin- en eindstand, vertrek- en aankomstadres, de gereden route en het doel van de rit. De app vult dit automatisch in zodra je ritten bijhoudt.',
+    id: 'gratis',
+    groep: 'betalen',
+    v: 'Kan ik kilometers gratis bijhouden met de app?',
+    a:
+      'Ja. In de gratis versie van Rittenregistratie.app voer je onbeperkt zelf ritten in, legt de app tien ' +
+      'ritten per maand automatisch vast en exporteer je naar Excel. Premium kost ' + PRIJZEN.maand +
+      ' per maand of ' + PRIJZEN.jaar + ' per jaar en voegt onder meer onbeperkt automatisch vastleggen en het ' +
+      'PDF-rapport toe.',
   },
   {
-    v: 'Kan ik zakelijke en privé kilometers gescheiden bijhouden?',
-    a: 'Ja. De app houdt zakelijke kilometers, woon-werkverkeer en privéritten als aparte categorieën bij. Zo zie je in één oogopslag je zakelijke km en blijft je administratie netjes gescheiden — precies zoals de fiscus het wil zien.',
+    id: 'iphone',
+    groep: 'app',
+    v: 'Werkt de app ook op een iPhone?',
+    a:
+      'Nee, nog niet. De app is er voor Android en staat in Google Play. Aan een iPhone-versie wordt gewerkt, ' +
+      'maar er is geen datum.',
   },
   {
-    v: 'Werkt kilometers bijhouden ook gratis?',
-    a: 'Je kunt gratis beginnen met ritten bijhouden in de app. Voor volledig automatische detectie en cloud-back-up gebruik je Premium (' + PRIJZEN.maand + ' per maand of ' + PRIJZEN.jaar + ' per jaar). Er is geen verplichte hardware of duur abonnement nodig.',
+    id: 'bewaren',
+    groep: 'belasting',
+    v: 'Hoe lang bewaar ik mijn kilometeradministratie?',
+    a:
+      'Zeven jaar, net als de rest van je administratie. Bewaar aan het eind van elk jaar een kopie van het ' +
+      'overzicht op een tweede plek.',
   },
 ];
 
@@ -65,289 +107,395 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Kilometers bijhouden: handmatig of automatisch?',
-    url: SITE.domein + '/kilometers-bijhouden',
+    headline: 'Kilometers bijhouden: zo leg je zakelijke kilometers vast',
     description:
-      'Hoe houd je (zakelijke) kilometers bij? Handmatig versus automatisch, waarom het loont en tips voor een sluitende administratie.',
+      'Wat je per rit noteert, hoe je zakelijk, woon-werk en privé uit elkaar houdt en vier manieren om kilometers bij te houden: boekje, Excel, kastje of app.',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
     inLanguage: 'nl-NL',
-    author: { '@type': 'Organization', name: SITE.bedrijf },
-    publisher: { '@type': 'Organization', name: SITE.naam },
-    isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/kilometers-bijhouden/`,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Kilometers bijhouden',
-        item: SITE.domein + '/kilometers-bijhouden',
-      },
+      { '@type': 'ListItem', position: 2, name: 'Kilometers bijhouden', item: SITE.domein + '/kilometers-bijhouden/' },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['waarom', 'Waarom je kilometers bijhoudt'],
+  ['wat', 'Wat je per rit noteert'],
+  ['soorten', 'Zakelijk, woon-werk en privé'],
+  ['manieren', 'Vier manieren van bijhouden'],
+  ['routine', 'Een routine die je volhoudt'],
+  ['opbrengst', 'Wat het oplevert in 2026'],
+  ['werknemer', 'Bijhouden als werknemer'],
+  ['app', 'Bijhouden met de app'],
+  ['fouten', 'Vijf fouten die geld kosten'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Kilometers bijhouden: handmatig of automatisch?"
-  description="Kilometers bijhouden voor je administratie? Lees hoe je zakelijke km bijhoudt — handmatig vs automatisch — met een app, Belastingdienst-proof. Gratis beginnen."
+  volledigeTitel="Kilometers bijhouden: zakelijke km registratie in 2026"
+  description="Kilometers bijhouden voor je aangifte of declaratie: wat je per rit noteert, hoe je zakelijk, woon-werk en privé scheidt en welke manier je een jaar volhoudt."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Sluitende administratie</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          <span class="gradient-text">Kilometers bijhouden</span> — eenvoudig en sluitend
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Kilometers bijhouden hoeft geen klus te zijn. In dit artikel lees je
-          waarom je je zakelijke kilometers vastlegt, wat het verschil is tussen
-          handmatig en automatisch km bijhouden, en hoe je met een app een
-          sluitende administratie opbouwt die voldoet aan de eisen van de
-          Belastingdienst — zonder rittenboekje of spreadsheet.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/functies" class="btn-ghost">Bekijk de functies →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ Automatisch</span>
-          <span>✓ Zakelijk & privé apart</span>
-          <span>✓ Belastingdienst-proof</span>
-        </div>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Kilometers bijhouden</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Kilometers bijhouden: zo leg je zakelijke kilometers vast
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Kilometers bijhouden komt neer op één gewoonte: van elke rit vastleggen wanneer je reed, van waar naar
+        waar, hoeveel kilometer en of het zakelijk was. Hoe uitgebreid dat moet, hangt af van de auto. Met een
+        privéauto volstaat een overzicht van je zakelijke ritten. Met een auto van de zaak heb je een volledige
+        rittenregistratie met kilometerstanden nodig.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Een zakelijke kilometer met je eigen auto is in 2026 <strong>€ 0,25</strong> waard, als aftrek of als onbelaste vergoeding.</li>
+          <li>Met een auto van de zaak voorkom je bijtelling als je aantoont dat je <strong>niet meer dan 500 kilometer privé</strong> per jaar rijdt.</li>
+          <li>Noteer per rit <strong>datum, adressen en kilometers</strong>, en bij een auto van de zaak ook de <strong>kilometerstanden</strong>.</li>
+          <li>Houd <strong>zakelijk, woon-werk en privé</strong> apart. Woon-werk telt voor de bijtelling als zakelijk en voor de btw als privé.</li>
+          <li>Een boekje, Excel, een kastje of een app mag allemaal. Kies wat je <strong>elke dag</strong> volhoudt.</li>
+        </ul>
       </div>
-    </div>
-  </section>
 
-  <!-- WAAROM -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">De aanleiding</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Waarom kilometers bijhouden?</h2>
-      <p class="mt-4 text-zacht">
-        Kilometers bijhouden is meer dan een administratieve plicht. Het bepaalt
-        rechtstreeks hoeveel vergoeding je krijgt en of je een naheffing voorkomt.
-      </p>
-    </div>
-    <div class="mx-auto mt-10 max-w-3xl space-y-5 text-[15px] leading-relaxed text-slate-700">
+      <h2 id="waarom">Waarom je kilometers bijhoudt</h2>
       <p>
-        De belangrijkste reden om je kilometers bij te houden is geld. Voor elke
-        zakelijke kilometer mag je een onbelaste
-        <a href="/kilometervergoeding" class="font-semibold text-merk underline-offset-2 hover:underline">kilometervergoeding</a>
-        van €0,23 rekenen. Wie zijn <strong>zakelijke kilometers bijhouden</strong>
-        nalaat, kan die vergoeding niet onderbouwen en laat dus geld liggen. Andersom
-        geldt: rijd je in een auto van de zaak, dan kun je met een sluitende
-        registratie bijtelling voorkomen — mits je minder dan 500 privé-kilometers
-        rijdt en dat kunt bewijzen.
+        Er zijn drie redenen om zakelijke kilometers bij te houden, en ze hebben alle drie met geld te maken.
       </p>
+      <h3>Je rijdt zakelijk met je eigen auto</h3>
       <p>
-        Daarnaast wil de Belastingdienst je administratie kunnen controleren, tot wel
-        zeven jaar terug. Door netjes je <strong>ritten bijhouden</strong> te
-        organiseren, lever je bij een controle in één tik een compleet rapport aan.
-        Tot slot geeft het bijhouden van je <strong>kilometerstand</strong> en je
-        ritten je inzicht: je ziet precies hoeveel je rijdt, voor welke klant en tegen
-        welke kosten. Of je nu elke zakelijke kilometer bijhouden wilt voor je
-        vergoeding of alleen je woon-werkverkeer wilt onderbouwen: hoe consequenter je
-        registreert, hoe sterker je administratie staat.
+        Voor elke zakelijke kilometer met een privéauto geldt in 2026 een bedrag van € 0,25. In 2024 en 2025 was
+        dat € 0,23; de verhoging geldt met terugwerkende kracht vanaf 1 januari 2026. Ben je ondernemer, dan trek
+        je dat bedrag af van je winst. Ben je werknemer, dan mag je werkgever het onbelast vergoeden. In beide
+        gevallen moet je kunnen laten zien hoeveel kilometer je zakelijk reed. De regeling staat bij de
+        Belastingdienst onder
+        <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>,
+        en de uitleg op onze pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>.
       </p>
-    </div>
-    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {redenen.map((r, i) => (
-        <div class="card" data-reveal style={`--reveal-delay:${i * 70}ms`}>
-          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">€</div>
-          <h3 class="mt-5 text-lg font-bold">{r.t}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{r.d}</p>
-        </div>
-      ))}
-    </div>
-  </section>
+      <h3>Je rijdt in een auto van de zaak</h3>
+      <p>
+        Dan gaat het om de bijtelling. Die is in 2026 22% van de cataloguswaarde, of 18% voor een auto zonder
+        CO2-uitstoot, waarvoor voorwaarden gelden. De bijtelling vervalt als je aantoont dat je op jaarbasis niet
+        meer dan 500 kilometer privé rijdt. Dat bewijs lever je met een sluitende rittenregistratie. Wat daarin
+        moet staan, lees je op de pagina over de
+        <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
+      <h3>Je wilt weten wat de auto kost</h3>
+      <p>
+        Ook zonder fiscale reden is het nuttig om te weten hoeveel je rijdt. Wie zijn kilometers kent, kan
+        reiskosten doorrekenen in een offerte en ziet aan het eind van het jaar wat de auto per kilometer heeft
+        gekost.
+      </p>
 
-  <!-- ZAKELIJK ZONDER MOEITE -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="grid items-center gap-12 lg:grid-cols-2">
-        <div data-reveal>
-          <span class="eyebrow">Voor ondernemers</span>
-          <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Zakelijke kilometers bijhouden zonder moeite</h2>
-          <p class="mt-4 text-zacht">
-            Als ondernemer wil je je tijd aan je werk besteden, niet aan het
-            natikken van kilometerstanden. Een app zakelijke kilometers bijhouden
-            doet het zware werk voor je.
-          </p>
-          <ul class="mt-6 space-y-3">
-            {[
-              'Automatische rit-detectie via GPS en auto-Bluetooth (Android)',
-              'Veeg-classificatie: zakelijk, woon-werk of privé in één beweging',
-              'Zakelijke km bijhouden gescheiden van privéritten',
-              'De app leert je vaste adressen en stelt de categorie voor',
-              'Eén tik naar een sluitend PDF- of Excel-rapport',
-            ].map((p) => (
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-                <span class="text-[15px] text-slate-700">{p}</span>
-              </li>
+      <h2 id="wat">Km registratie of rit registratie: wat je per rit noteert</h2>
+      <p>
+        De woorden km registratie, kilometerregistratie, rit registratie en rittenregistratie worden door elkaar
+        gebruikt. Er zit wel een verschil in wat je moet vastleggen, en dat hangt af van de auto waarin je rijdt.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
+          <thead>
+            <tr><th>Per rit</th><th>Privéauto, zakelijk gebruikt</th><th>Auto van de zaak, geen bijtelling</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Datum</td><td>Ja</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Vertrek- en aankomstadres</td><td>Ja</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Aantal kilometers</td><td>Ja</td><td>Volgt uit de standen</td></tr>
+            <tr><td class="font-semibold text-ink">Begin- en eindstand teller</td><td>Niet nodig</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Route, als die afwijkt</td><td>Handig</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Zakelijk of privé</td><td>Alleen zakelijke ritten</td><td>Ja, van elke rit</td></tr>
+            <tr><td class="font-semibold text-ink">Privékilometers bij omrijden</td><td>Trek ze af van de rit</td><td>Ja</td></tr>
+            <tr><td class="font-semibold text-ink">Doel of klant</td><td>Handig</td><td>Handig</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Bij een auto van de zaak horen daar de gegevens van de auto bij: merk, type, kenteken en de periode waarin
+        je hem gebruikte. En de registratie moet sluitend zijn. Dat betekent dat de eindstand van elke rit de
+        beginstand van de volgende is, zodat er geen kilometers ontbreken.
+      </p>
+      <p>
+        Met een privéauto is het eenvoudiger. Je hoeft je privéritten niet te noteren en de tellerstanden zijn
+        niet nodig. Wel moet elke zakelijke rit apart terug te vinden zijn. “Ongeveer 9.000 kilometer voor klanten”
+        is een schatting en geen administratie.
+      </p>
+
+      <h2 id="soorten">Zakelijk, woon-werk en privé uit elkaar houden</h2>
+      <p>
+        De indeling in soorten is waar de meeste twijfel zit. Drie regels helpen.
+      </p>
+      <ul>
+        <li>
+          <strong>Zakelijk</strong> is elke rit die je voor je werk of je onderneming maakt: naar een klant, een
+          leverancier, een opdracht, een cursus voor je vak.
+        </li>
+        <li>
+          <strong>Woon-werk</strong> is de rit tussen je huis en je vaste werkplek. Voor de bijtelling en de
+          inkomstenbelasting telt die als zakelijk. Voor de btw telt hij als privé. Noteer hem daarom apart.
+        </li>
+        <li>
+          <strong>Privé</strong> is de rest: boodschappen, sport, familie, vakantie.
+        </li>
+      </ul>
+      <p>
+        Een rit kan ook gemengd zijn. Rijd je op de terugweg van een klant 5 kilometer om voor de supermarkt, dan
+        blijft de rit zakelijk en zijn die 5 kilometer privé. Bij een auto van de zaak tellen ze mee voor de
+        grens van 500 kilometer. Dat lijkt weinig, maar twee keer per week 5 kilometer omrijden is in een jaar
+        ruim 500 kilometer. Hoe die grens werkt, staat op de pagina over de
+        <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>.
+      </p>
+
+      <h2 id="manieren">Vier manieren om kilometers bij te houden</h2>
+      <p>
+        De Belastingdienst schrijft geen vorm voor. Je kiest zelf, en elke manier heeft een eigen zwakke plek.
+      </p>
+      <h3>1. Een boekje in de auto</h3>
+      <p>
+        Een schrift of een afgedrukt formulier in het dashboardkastje. Je schrijft bij elke stop de datum, de
+        stand en het adres op. Het kost niets en heeft geen accu. De zwakke plek is dat je het bij haast overslaat
+        en dat je alles met de hand moet optellen.
+      </p>
+      <h3>2. Een bestand in Excel</h3>
+      <p>
+        Excel rekent de kilometers per rit uit, telt op per soort en kan controleren of de standen aansluiten. Je
+        typt nog wel elke rit zelf in, meestal achteraf. Een ingevuld voorbeeld en een leeg formulier staan op de
+        pagina <a href="/rittenregistratie-excel/">rittenregistratie formulier en Excel</a>.
+      </p>
+      <h3>3. Een kastje in de auto</h3>
+      <p>
+        Een kastje wordt in de auto aangesloten en legt ritten vast via de auto zelf. Het werkt los van je
+        telefoon. Je betaalt voor het kastje en meestal voor een abonnement, en het zit vast aan één auto. De
+        afweging staat op de pagina over het <a href="/rittenregistratie-kastje/">rittenregistratie kastje</a>.
+      </p>
+      <h3>4. Een app op je telefoon</h3>
+      <p>
+        Een app gebruikt de gps van je telefoon om de rit vast te leggen terwijl je rijdt. Adressen en afstand
+        staan er na de rit in, jij kiest de soort. De zwakke plek is de telefoon zelf: staat de locatie uit of
+        sluit de telefoon de app af om de accu te sparen, dan mist er een rit. Een goede app laat zien welke
+        instelling niet goed staat. Meer daarover bij
+        <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a> en op de pagina over de
+        <a href="/kilometerregistratie-app/">kilometerregistratie app</a>. Waar je apps op vergelijkt, staat bij
+        <a href="/beste-rittenregistratie-app/">de beste rittenregistratie app kiezen</a>.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
+          <thead><tr><th></th><th>Boekje</th><th>Excel</th><th>Kastje</th><th>App</th></tr></thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Rit invoeren</td><td>Zelf</td><td>Zelf</td><td>Vanzelf</td><td>Vanzelf</td></tr>
+            <tr><td class="font-semibold text-ink">Soort kiezen</td><td>Zelf</td><td>Zelf</td><td>Zelf</td><td>Zelf</td></tr>
+            <tr><td class="font-semibold text-ink">Optellen</td><td>Met de hand</td><td>Formules</td><td>Vanzelf</td><td>Vanzelf</td></tr>
+            <tr><td class="font-semibold text-ink">Extra hardware</td><td>Nee</td><td>Nee</td><td>Ja</td><td>Nee</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Wat geen enkele manier overneemt, is de keuze of een rit zakelijk of privé was. Dat weet alleen jij.
+      </p>
+
+      <h2 id="routine">Een routine die je volhoudt</h2>
+      <p>
+        Kilometers bijhouden gaat zelden mis door de methode en bijna altijd door uitstel. Deze vaste momenten
+        houden het klein.
+      </p>
+      <ul>
+        <li>
+          <strong>Bij elke rit.</strong> Leg de rit vast op het moment zelf. Schrijf je, doe het dan zodra je
+          parkeert. Gebruik je een app, kies dan dezelfde dag nog de soort.
+        </li>
+        <li>
+          <strong>Elke week.</strong> Loop de ritten van de week door. Staat bij elke rit een soort, klopt het
+          adres, ontbreekt er een dag waarop je wel hebt gereden.
+        </li>
+        <li>
+          <strong>Elke maand.</strong> Kijk naar de teller in de auto en leg die naast je administratie. Bij een
+          auto van de zaak moeten de standen precies aansluiten. Maak een kopie van de maand.
+        </li>
+        <li>
+          <strong>Op 1 januari en 31 december.</strong> Maak een foto van het dashboard met de tellerstand. Dat is
+          het begin- en eindpunt van je jaar.
+        </li>
+        <li>
+          <strong>Na afloop van het jaar.</strong> Bewaar het overzicht zeven jaar. De regels daarvoor staan bij de
+          Belastingdienst onder <a href={BRON.bewaren} target="_blank" rel="noopener">administratie bewaren</a>.
+        </li>
+      </ul>
+
+      <h2 id="opbrengst">Wat zakelijke kilometers opleveren in 2026</h2>
+      <p>
+        De rekensom is eenvoudig: zakelijke kilometers × € 0,25. Het bedrag is voor iedereen gelijk, ongeacht de
+        auto of de brandstof, en het geldt ook voor een motor of een fiets.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Zakelijke km per jaar</th><th>Bedrag in 2026</th><th>Per maand</th></tr></thead>
+          <tbody>
+            {voorbeelden.map((r) => (
+              <tr><td class="font-semibold text-ink">{r.km} km</td><td>{r.jaar}</td><td>{r.maand}</td></tr>
             ))}
-          </ul>
-          <p class="mt-6 text-[15px] leading-relaxed text-zacht">
-            Speciaal voor zelfstandigen? Bekijk dan ook onze pagina
-            <a href="/voor-zzp" class="font-semibold text-merk underline-offset-2 hover:underline">voor ZZP</a>
-            en de
-            <a href="/gratis-rittenregistratie-app" class="font-semibold text-merk underline-offset-2 hover:underline">gratis rittenregistratie-app</a>.
-          </p>
-        </div>
-        <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-          <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-            <p class="text-sm opacity-80">Deze maand</p>
-            <p class="mt-1 text-3xl font-extrabold">1.480 km <span class="text-base font-semibold opacity-80">zakelijk</span></p>
-            <div class="mt-5 space-y-2 text-sm">
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Zakelijk</span><span class="font-bold">1.480 km</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Woon-werk</span><span class="font-bold">260 km</span></div>
-              <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Privé</span><span class="font-bold">190 km</span></div>
-              <div class="flex justify-between pt-1"><span class="opacity-80">Vergoeding</span><span class="font-bold">€ 340,40</span></div>
-            </div>
-          </div>
-        </div>
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
-
-  <!-- HANDMATIG OF AUTOMATISCH -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">De twee methodes</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Handmatig of automatisch?</h2>
-      <p class="mt-4 text-zacht">
-        Je kunt je kilometers op twee manieren bijhouden. Beide kunnen sluitend
-        zijn, maar verschillen sterk in moeite en betrouwbaarheid.
-      </p>
-    </div>
-    <div class="mt-12 grid gap-6 md:grid-cols-2">
-      <div class="card" data-reveal>
-        <h3 class="text-lg font-bold">Handmatig km bijhouden</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          Je noteert na elke rit zelf de gegevens — in een boekje, spreadsheet of
-          notitie-app. Goedkoop, maar foutgevoelig: je vergeet snel een rit of een
-          kilometerstand, en bij een controle blijken er gaten te zitten.
-        </p>
-        <ul class="mt-4 space-y-2 text-[15px] text-slate-700">
-          <li>− Tijdrovend na elke rit</li>
-          <li>− Makkelijk een rit vergeten</li>
-          <li>− Foutgevoelige kilometerstanden</li>
-        </ul>
-      </div>
-      <div class="card border-merk/30" data-reveal style="--reveal-delay:90ms">
-        <h3 class="text-lg font-bold gradient-text">Automatisch met een app</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          De app detecteert elke rit en legt vertrek, aankomst, route en afstand
-          vast. Jij classificeert alleen nog. Zo blijft je administratie sluitend
-          en mis je nooit een kilometer.
-        </p>
-        <ul class="mt-4 space-y-2 text-[15px] text-slate-700">
-          <li>✓ Ritten worden vanzelf herkend</li>
-          <li>✓ Niets meer vergeten</li>
-          <li>✓ Direct exporteren als PDF/Excel</li>
-        </ul>
-      </div>
-    </div>
-    <div class="mx-auto mt-10 max-w-3xl text-center text-[15px] leading-relaxed text-zacht" data-reveal>
       <p>
-        Voor de meeste rijders is automatisch <strong>kilometers registreren</strong>
-        de beste keuze. Lees meer over de
-        <a href="/automatische-rittenregistratie" class="font-semibold text-merk underline-offset-2 hover:underline">automatische rittenregistratie</a>
-        of bekijk hoe de
-        <a href="/kilometerregistratie-app" class="font-semibold text-merk underline-offset-2 hover:underline">kilometerregistratie-app</a>
-        precies werkt.
+        Voor een ondernemer is dit het bedrag dat van de winst af gaat. Losse autokosten, zoals brandstof en
+        onderhoud, trek je er niet nog eens naast af. Elke rit die je vergeet te noteren, is aftrek die je niet
+        gebruikt. Reken je eigen situatie door met de
+        <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>. Voor ritten uit 2025
+        reken je met € 0,23: het bedrag hoort bij het jaar waarin je reed.
       </p>
-    </div>
-  </section>
 
-  <!-- TIPS -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Praktisch</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Tips voor een sluitende administratie</h2>
-        <p class="mt-4 text-zacht">
-          Of je nu handmatig of automatisch werkt: met deze tips houd je je
-          kilometers zo bij dat je registratie voldoet aan de eisen van de
-          Belastingdienst.
+      <h2 id="werknemer">Kilometers bijhouden als werknemer</h2>
+      <p>
+        Rijd je voor je werk in je eigen auto, dan mag je werkgever je in 2026 tot € 0,25 per kilometer onbelast
+        vergoeden. Dat is een maximum en geen recht. Of je iets krijgt en hoeveel, staat in je cao of je
+        arbeidscontract. Werkgevers vragen bij een declaratie vaak om een overzicht per rit, met datum,
+        bestemming en kilometers. Een maandoverzicht uit Excel of uit een app kun je daarvoor gebruiken.
+      </p>
+      <p>
+        Heb je een auto van de zaak, dan krijg je geen kilometervergoeding. Dan houd je kilometers bij om onder de
+        500 privékilometers te blijven, en vraag je zelf een Verklaring geen privégebruik auto aan bij de
+        Belastingdienst.
+      </p>
+
+      <h2 id="app">Kilometers bijhouden met Rittenregistratie.app</h2>
+      <p>
+        Rittenregistratie.app is een app voor Android die ritten vastlegt terwijl je rijdt. Een iPhone-versie is
+        er nog niet; de reden staat op de <a href="/download/#iphone">downloadpagina</a>.
+      </p>
+      <div class="mt-8 grid items-start gap-8 sm:grid-cols-[220px_1fr]">
+        <Phone
+          src="/screenshots/v14_ritten.webp"
+          alt="Rittenscherm van de app: het bedrag van het jaar, de zakelijke kilometers, de privékilometers ten opzichte van 500 en een rit met adressen en kilometerstand"
+          class="mx-auto w-full max-w-[220px]"
+        />
+        <ul class="!mt-0">
+          <li>
+            <strong>De rit start vanzelf.</strong> Je telefoon herkent via bewegingsherkenning en gps dat je
+            rijdt. De app hoeft niet open te staan. Koppel je de Bluetooth van je auto, dan start de rit bij het
+            instappen.
+          </li>
+          <li>
+            <strong>De gegevens staan erin.</strong> Datum, vertrek- en aankomstadres met postcode, afstand,
+            kilometerstand en een schets van de route.
+          </li>
+          <li>
+            <strong>Jij kiest de soort.</strong> Zakelijk, woon-werk of privé. Je kunt de naam van de klant of
+            het doel erbij zetten.
+          </li>
+          <li>
+            <strong>Je ziet waar je staat.</strong> Bovenaan staan het bedrag van dit jaar en je privékilometers
+            ten opzichte van de 500.
+          </li>
+          <li>
+            <strong>De app controleert mee.</strong> Hij wijst aan waar een gat tussen twee kilometerstanden zit
+            en of locatie, batterij-instelling en meldingen goed staan.
+          </li>
+        </ul>
+      </div>
+      <p>
+        Met werktijden bepaal je op welke dagen en uren de app ritten vastlegt. Daarbuiten legt hij niets vast.
+        Een rit die ontbreekt voer je zelf in, met dezelfde gegevens. Voor auto’s zonder Bluetooth is er een losse
+        beacon die de rit start. Die is op dit moment uitverkocht; de stand van zaken staat op de
+        <a href="/beacon/">beaconpagina</a>. Hoe het vastleggen stap voor stap gaat, lees je bij
+        <a href="/hoe-het-werkt/">hoe het werkt</a>.
+      </p>
+      <p>
+        De gratis versie blijft gratis: onbeperkt zelf ritten invoeren, tien automatisch vastgelegde ritten per
+        maand, één voertuig en de export naar Excel. Premium kost {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per
+        jaar. Daarmee legt de app onbeperkt automatisch vast en krijg je het PDF-rapport, een maandrapport per
+        mail, meerdere voertuigen en een back-up met een account. De vergelijking staat op de pagina over de
+        <a href="/gratis-rittenregistratie-app/">gratis rittenregistratie app</a> en bij de
+        <a href="/prijzen/">prijzen</a>. Ben je ondernemer, lees dan ook
+        <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>.
+      </p>
+
+      <h2 id="fouten">Vijf fouten die geld kosten</h2>
+      <ol>
+        <li>
+          <strong>Aan het eind van het jaar terugrekenen.</strong> Uit je agenda en je facturen haal je de
+          grote ritten terug, de korte niet. En een registratie die achteraf is opgebouwd, houdt bij een controle
+          zelden stand.
+        </li>
+        <li>
+          <strong>Maandtotalen noteren.</strong> “Maart: 1.200 km zakelijk” is geen onderbouwing. Het gaat om de
+          ritten waaruit dat totaal bestaat.
+        </li>
+        <li>
+          <strong>Woon-werk bij zakelijk optellen.</strong> Voor de inkomstenbelasting gaat dat goed, voor de btw
+          niet. Wie het apart noteert, hoeft later niets uit te zoeken.
+        </li>
+        <li>
+          <strong>Kilometers én kosten aftrekken.</strong> Met een privéauto is het bedrag per kilometer de hele
+          aftrek. De tankbonnen komen er niet bij.
+        </li>
+        <li>
+          <strong>De korte ritten overslaan.</strong> Vier kilometer naar de groothandel lijkt de moeite niet.
+          Drie keer per week is het in een jaar ruim 600 kilometer.
+        </li>
+      </ol>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf}, niet verbonden aan of goedgekeurd door de Belastingdienst. De bedragen komen van de
+          Belastingdienst; de bronnen staan hieronder. Vraag bij twijfel over je eigen situatie je boekhouder.
         </p>
       </div>
-      <div class="mx-auto mt-12 max-w-3xl space-y-4">
-        {[
-          {
-            t: 'Leg alle verplichte velden vast',
-            d: 'Datum, begin- en eindstand, vertrek- en aankomstadres, de gereden route en het doel. Een app vult deze automatisch in zodra je ritten bijhoudt.',
-          },
-          {
-            t: 'Houd zakelijk, woon-werk en privé apart',
-            d: 'Een sluitende administratie scheidt de drie categorieën. Zo zie je je zakelijke km direct en voorkom je discussie bij een controle.',
-          },
-          {
-            t: 'Registreer direct, niet achteraf',
-            d: 'Hoe later je een rit invoert, hoe groter de kans op fouten. Automatische detectie lost dit op: de rit staat al klaar voordat je het weet.',
-          },
-          {
-            t: 'Controleer je kilometerstand periodiek',
-            d: 'Laat je kilometerstand bijhouden aansluiten op de echte teller van je auto. De app waarschuwt bij vreemde sprongen.',
-          },
-          {
-            t: 'Bewaar je gegevens veilig',
-            d: 'De Belastingdienst kan tot 7 jaar terug controleren. Met cloud-back-up (EU/AVG) staat je administratie altijd veilig opgeslagen.',
-          },
-        ].map((tip, i) => (
-          <div class="card" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-            <h3 class="text-lg font-bold">{tip.t}</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-zacht">{tip.d}</p>
-          </div>
-        ))}
-      </div>
-      <div class="mt-10 text-center" data-reveal>
-        <a href="/rittenregistratie-belastingdienst" class="btn-ghost">Eisen van de Belastingdienst →</a>
-      </div>
-    </div>
-  </section>
 
-  <!-- FAQ -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Veelgestelde vragen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Kilometers bijhouden — veelgestelde vragen</h2>
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl space-y-4">
-      {faq.map((f, i) => (
-        <details class="card group" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-            {f.v}
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-        </details>
-      ))}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-    </div>
-  </section>
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
 
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.privevervoer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
+        <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+        <li><a href={BRON.bewaren} target="_blank" rel="noopener">Belastingdienst: Administratie bewaren</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Laat je telefoon de ritten vastleggen</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Voor Android. Tien automatische ritten per maand en de export naar Excel zijn gratis.
+        </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
+      </div>
+    </aside>
+  </div>
+
+  <Verder links={verwant(Astro.url.pathname)} />
   <CtaBand />
 </Layout>

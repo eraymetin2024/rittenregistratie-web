@@ -1,366 +1,577 @@
 ---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
 import { SITE, PRIJZEN } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
 
-const velden = [
-  {
-    t: 'Datum van de rit',
-    d: 'Elke zakelijke en privérit krijgt een exacte datum. De app zet die automatisch op het moment van detectie, zodat er geen gaten in je administratie ontstaan.',
-  },
-  {
-    t: 'Begin- en eindstand kilometerteller',
-    d: 'De kilometerstand bij vertrek en aankomst. De app berekent de afstand via GPS en koppelt die aan een doorlopende stand, zodat de teller netjes blijft aansluiten.',
-  },
-  {
-    t: 'Vertrekadres',
-    d: 'Het adres waar de rit begint, automatisch omgezet naar een leesbaar adres via reverse-geocoding — geen losse coördinaten.',
-  },
-  {
-    t: 'Aankomstadres',
-    d: 'Het adres waar de rit eindigt. Samen met het vertrekadres vormt dit de basis van een controleerbare route.',
-  },
-  {
-    t: 'De gereden route',
-    d: 'De daadwerkelijk afgelegde route wordt vastgelegd en is per rit op de kaart terug te zien. Zo is de afstand onderbouwd en niet zomaar een rond getal.',
-  },
-  {
-    t: 'Het doel van de rit',
-    d: 'Het karakter: zakelijk, woon-werkverkeer of privé. Je classificeert met één veeg, of laat de app het op basis van je vaste adressen voorstellen.',
-  },
-  {
-    t: 'Zakelijk of privé',
-    d: 'Per rit leg je vast of die zakelijk, woon-werk of privé is. Deze splitsing bepaalt je kilometervergoeding én je bijtelling.',
-  },
-  {
-    t: 'Bestemming / opmerking',
-    d: 'Een korte toelichting of de naam van de klant of relatie. Handig bij een controle en verplicht voor een echt sluitende onderbouwing.',
-  },
-];
+const BRON = {
+  bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  privevervoer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
+  verklaring: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-en-vervoer/content/verklaring-geen-privegebruik-auto-aanvragen-wijzigen-intrekken',
+  bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
+};
 
-const faq = [
+const vragen: Vraag[] = [
   {
-    v: 'Is deze rittenregistratie app door de Belastingdienst goedgekeurd?',
-    a: 'De Belastingdienst geeft geen officieel keurmerk uit voor rittenregistratie-apps. Wel stelt de fiscus duidelijke eisen aan een sluitende rittenadministratie. Onze rittenregistratie app voldoet aan de eisen van de Belastingdienst: alle verplichte velden worden vastgelegd, de administratie is sluitend en je bewaart hem desgewenst zeven jaar in de cloud.',
+    id: 'verplicht',
+    groep: 'belasting',
+    v: 'Is een rittenregistratie verplicht van de Belastingdienst?',
+    a:
+      'Niet voor iedereen. Je hebt hem nodig als je in een auto van de zaak rijdt en geen bijtelling wilt ' +
+      'betalen: dan moet je aantonen dat je per kalenderjaar niet meer dan 500 kilometer privé rijdt. ' +
+      'Rijd je zakelijk met je privéauto, dan onderbouw je de zakelijke kilometers met een overzicht van je ritten.',
   },
   {
-    v: 'Welke gegevens eist de Belastingdienst per rit?',
-    a: 'Per rit leg je datum, begin- en eindkilometerstand, vertrek- en aankomstadres, de gereden route en het doel (zakelijk, woon-werk of privé) vast. Dat zijn de acht verplichte gegevens. De app registreert ze automatisch, zodat je niets handmatig hoeft bij te houden.',
+    id: 'gegevens',
+    groep: 'belasting',
+    v: 'Welke gegevens vraagt de Belastingdienst in een rittenregistratie?',
+    a:
+      'Bij de auto: merk, type, kenteken en de periode waarin je de auto gebruikte. Per rit: de datum, de begin- ' +
+      'en eindstand van de kilometerteller, het vertrek- en aankomstadres, de route als je niet de gebruikelijke ' +
+      'weg nam, of de rit zakelijk of privé was en bij een gemengde rit het aantal privékilometers dat je omreed.',
   },
   {
-    v: 'Wat betekent een sluitende rittenadministratie?',
-    a: 'Sluitend betekent dat er geen kilometers ontbreken: de eindstand van de ene rit sluit aan op de beginstand van de volgende, en het totaal komt overeen met je werkelijke kilometerstand. De app bewaakt dit doorlopend en signaleert gaten of verdachte ronde getallen.',
+    id: 'sluitend',
+    groep: 'belasting',
+    v: 'Wat is een sluitende rittenregistratie?',
+    a:
+      'Een registratie waarin geen kilometers ontbreken. De eindstand van elke rit is de beginstand van de ' +
+      'volgende, en alle ritten samen verklaren het verschil tussen de tellerstand aan het begin en aan het ' +
+      'eind van de periode.',
   },
   {
-    v: 'Wat is de 500 km privé-grens?',
-    a: 'Rijd je met een auto van de zaak minder dan 500 privékilometers per kalenderjaar, dan hoef je geen bijtelling te betalen. Daarvoor heb je een sluitende rittenregistratie nodig als bewijs. De app houdt je privékilometers bij en waarschuwt voordat je de grens nadert.',
+    id: 'app-mag',
+    groep: 'belasting',
+    v: 'Mag ik een app gebruiken voor mijn rittenregistratie?',
+    a:
+      'Ja. De Belastingdienst schrijft geen vorm voor. Een boekje, een Excel-bestand en een app mogen allemaal, ' +
+      'zolang de gegevens compleet zijn en de kilometerstanden op elkaar aansluiten.',
   },
   {
-    v: 'Wat is een verklaring geen privégebruik?',
-    a: 'Met een verklaring geen privégebruik auto vraag je de Belastingdienst om geen bijtelling toe te passen. Je moet dan kunnen aantonen dat je onder de 500 privékilometers blijft, met een sluitende rittenregistratie. Zonder dat bewijs riskeer je een naheffing met boete.',
+    id: 'goedgekeurd',
+    groep: 'belasting',
+    v: 'Is Rittenregistratie.app goedgekeurd door de Belastingdienst?',
+    a:
+      'Nee. Rittenregistratie.app is een onafhankelijke app, niet verbonden aan de Belastingdienst en zonder ' +
+      'keurmerk. De app legt per rit de gegevens vast die de Belastingdienst vraagt en controleert of de ' +
+      'kilometerstanden aansluiten. Of jouw administratie wordt geaccepteerd, beoordeelt de Belastingdienst zelf.',
   },
   {
-    v: 'Kan ik mijn rittenregistratie ook gratis bijhouden?',
-    a: `Ja. De gratis versie van de rittenregistratie app belastingdienst laat je ritten handmatig vastleggen met alle verplichte velden en exporteren. Wil je automatische detectie en cloud-back-up, dan kies je Premium (${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar).`,
+    id: 'woonwerk',
+    groep: 'belasting',
+    v: 'Telt woon-werkverkeer als zakelijk of als privé?',
+    a:
+      'Voor de bijtelling telt woon-werkverkeer als zakelijk, dus die kilometers gaan niet af van je 500 ' +
+      'privékilometers. Voor de btw telt woon-werkverkeer juist als privé. Houd het daarom als aparte soort rit bij.',
   },
   {
-    v: 'Wat is het verschil tussen een ritregistratie app en een spreadsheet?',
-    a: 'Een spreadsheet dwingt niets af: je moet zelf onthouden om je rittenregistratie bijhouden vol te houden en elke kolom correct in te vullen. Een echte ritregistratie app legt de verplichte velden automatisch vast en bewaakt dat je administratie sluitend blijft. Een digitale rittenregistratie via een app is daardoor doorgaans nauwkeuriger en kost je minder tijd dan een los Excel-bestand.',
+    id: 'prive-noteren',
+    groep: 'belasting',
+    v: 'Moet ik privéritten ook noteren?',
+    a:
+      'Ja, bij een auto van de zaak wel. Zonder de privéritten sluiten de kilometerstanden niet op elkaar aan en ' +
+      'kun je niet laten zien hoeveel kilometer je privé reed. Elke rit staat erin, ook de korte.',
   },
   {
-    v: 'Voor wie is een eenvoudige rittenregistratie geschikt?',
-    a: 'Een eenvoudige rittenregistratie is ideaal voor ondernemers, ZZP&rsquo;ers en werknemers met een auto van de zaak die zonder gedoe willen voldoen aan de eisen van de Belastingdienst. Of je nu kiest voor een rittenadministratie app of een ritten registratie app: zolang alle verplichte gegevens per rit worden vastgelegd en de standen aansluiten, is je ritten registratie volledig controleerbaar.',
+    id: 'verschil-km',
+    groep: 'belasting',
+    v: 'Wat is het verschil tussen een rittenregistratie en een kilometerregistratie?',
+    a:
+      'In de praktijk bedoelen mensen hetzelfde. Rittenregistratie is het woord dat bij de auto van de zaak en ' +
+      'de 500 kilometer hoort: alle ritten, met kilometerstanden. Kilometerregistratie wordt vaker gebruikt voor ' +
+      'het overzicht van zakelijke kilometers met een privéauto, waarmee je de € 0,25 per kilometer onderbouwt.',
   },
   {
-    v: 'Kan ik de rittenregistratie exporteren als Belastingdienst-rapport?',
-    a: 'Ja. Je exporteert je rittenregistratie als PDF of Excel, per maand of per jaar. Het rapport bevat alle verplichte velden en is direct te delen met je boekhouder of bij een controle aan te leveren — een alternatief voor rittenregistratie via een belastingdienst excel-bestand.',
-  },
-  {
+    id: 'bewaren',
+    groep: 'belasting',
     v: 'Hoe lang moet ik mijn rittenregistratie bewaren?',
-    a: 'De Belastingdienst kan tot zeven jaar terug controleren, dus bewaar je administratie minstens zo lang. Met cloud-back-up (EU/AVG, data in Nederland) staat je rittenregistratie veilig en blijft die al die jaren beschikbaar.',
+    a:
+      'Zeven jaar, net als de rest van je administratie. Bewaar ook de stukken die erbij horen, zoals ' +
+      'garagefacturen met een kilometerstand.',
+  },
+  {
+    id: 'achteraf',
+    groep: 'belasting',
+    v: 'Kan ik mijn rittenregistratie achteraf nog maken?',
+    a:
+      'Je kunt ritten achteraf aanvullen, maar een registratie die je maanden later uit je geheugen en je agenda ' +
+      'opbouwt, houdt bij een controle zelden stand. Leg ritten vast op de dag zelf, of laat een app dat tijdens ' +
+      'het rijden doen.',
   },
 ];
 
 const jsonld = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Rittenregistratie app Belastingdienst',
+    '@type': 'Article',
+    headline: 'Rittenregistratie voor de Belastingdienst: eisen, gegevens en controle',
     description:
-      'Hoe een rittenregistratie app voldoet aan de eisen van de Belastingdienst: 8 verplichte velden, sluitende administratie, 500 km privé-grens en bijtelling.',
-    url: `${SITE.domein}/rittenregistratie-belastingdienst`,
-    isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
+      'Welke gegevens de Belastingdienst in een rittenregistratie vraagt, wanneer een registratie sluitend is, hoe de grens van 500 kilometer werkt en waar een controle op let.',
+    datePublished: '2026-12-21',
+    dateModified: '2026-12-21',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/rittenregistratie-belastingdienst/`,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Rittenregistratie app Belastingdienst',
-        item: `${SITE.domein}/rittenregistratie-belastingdienst`,
-      },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Rittenregistratie en de Belastingdienst', item: SITE.domein + '/rittenregistratie-belastingdienst/' },
     ],
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({
-      '@type': 'Question',
-      name: f.v,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
-  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['wanneer', 'Wanneer heb je hem nodig?'],
+  ['gegevens', 'Welke gegevens erin moeten'],
+  ['voorbeeld', 'Voorbeeld van een registratie'],
+  ['sluitend', 'Wat sluitend betekent'],
+  ['soorten', 'Zakelijk, woon-werk of privé'],
+  ['vorm', 'Boekje, Excel, kastje of app'],
+  ['kilometerregistratie', 'Kilometerregistratie bij een privéauto'],
+  ['controle', 'Waar een controle op let'],
+  ['mis', 'Als de registratie niet klopt'],
+  ['bewaren', 'Zeven jaar bewaren'],
+  ['wie', 'Werknemer, dga of zzp’er'],
+  ['app', 'Zo legt de app het vast'],
+  ['fouten', 'Zes fouten die vaak voorkomen'],
+  ['vragen', 'Veelgestelde vragen'],
 ];
 ---
 
 <Layout
-  title="Rittenregistratie app Belastingdienst: voldoet aan de eisen"
-  description="Rittenregistratie app belastingdienst: leg automatisch de 8 verplichte velden vast, houd een sluitende rittenadministratie bij en voorkom bijtelling. Gratis beginnen."
+  volledigeTitel="Rittenregistratie Belastingdienst: eisen en voorbeeld 2026"
+  description="Rittenregistratie voor de Belastingdienst: welke gegevens per rit erin moeten staan, wanneer hij sluitend is, de grens van 500 km en waar een controle op let."
+  ogType="article"
   jsonld={jsonld}
 >
-  <!-- HERO -->
-  <section class="relative overflow-hidden">
-    <div class="aurora absolute inset-0 -z-10"></div>
-    <div class="grid-mask absolute inset-0 -z-10"></div>
-    <div class="container-x py-20 lg:py-24">
-      <div class="mx-auto max-w-3xl text-center">
-        <span class="eyebrow" data-reveal>● Voldoet aan de eisen van de Belastingdienst</span>
-        <h1
-          data-reveal
-          style="--reveal-delay:60ms"
-          class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          Rittenregistratie app <span class="gradient-text">belastingdienst</span>
-        </h1>
-        <p data-reveal style="--reveal-delay:140ms" class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-zacht">
-          Een rittenregistratie app belastingdienst-proof houden lijkt ingewikkeld, maar dat is het niet:
-          je legt simpelweg de juiste gegevens per rit vast en houdt je administratie sluitend. Op deze
-          pagina lees je welke eisen de Belastingdienst stelt en hoe de app daar automatisch aan voldoet —
-          inclusief de 500 km privé-grens, bijtelling en de verklaring geen privégebruik.
-        </p>
-        <div data-reveal style="--reveal-delay:220ms" class="mt-8 flex flex-wrap justify-center gap-3">
-          <a href="/download" class="btn-primary">Gratis beginnen</a>
-          <a href="/hoe-het-werkt" class="btn-ghost">Hoe het werkt →</a>
-        </div>
-        <div data-reveal style="--reveal-delay:300ms" class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-zacht">
-          <span>✓ 8 verplichte velden</span>
-          <span>✓ Sluitende administratie</span>
-          <span>✓ 7 jaar bewaren</span>
-        </div>
-      </div>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Rittenregistratie en de Belastingdienst</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie voor de Belastingdienst: eisen, gegevens en controle
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        De Belastingdienst vraagt om een rittenregistratie als je in een auto van de zaak rijdt en geen bijtelling
+        wilt betalen. Je moet dan aantonen dat je per jaar niet meer dan 500 kilometer privé rijdt. De vorm mag je
+        zelf kiezen, de inhoud ligt vast. Hieronder staat welke gegevens erin horen, wanneer een registratie
+        sluitend is en waar een controle op let.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 10 minuten</p>
     </div>
   </section>
 
-  <!-- EERLIJK OVER KEURMERK -->
-  <section class="container-x py-20">
-    <div class="mx-auto max-w-3xl card" data-reveal>
-      <span class="eyebrow">Eerlijk over &lsquo;goedgekeurd&rsquo;</span>
-      <h2 class="mt-4 text-2xl font-extrabold sm:text-3xl">Geen keurmerk — wél aan de eisen van de Belastingdienst</h2>
-      <p class="mt-4 text-[15px] leading-relaxed text-zacht">
-        Veel aanbieders roepen dat hun software &lsquo;door de Belastingdienst is goedgekeurd&rsquo;. Dat klopt niet:
-        de Belastingdienst geeft geen officieel keurmerk uit voor een rittenregistratie belastingdienst app.
-        Wat de fiscus wél doet, is duidelijke eisen stellen aan je rittenadministratie. Onze app is daarop gebouwd
-        en voldoet aan de eisen van de Belastingdienst — niets meer en niets minder. Zo weet je precies waar je aan toe bent.
-      </p>
-    </div>
-  </section>
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Geen bijtelling voor een auto van de zaak als je aantoont dat je per jaar <strong>niet meer dan 500 kilometer privé</strong> rijdt.</li>
+          <li>Het bewijs is een <strong>sluitende rittenregistratie</strong>: elke rit staat erin en de kilometerstanden sluiten op elkaar aan.</li>
+          <li>Per rit noteer je <strong>datum, begin- en eindstand, vertrek- en aankomstadres</strong>, de route als die afwijkt, en zakelijk of privé.</li>
+          <li>De Belastingdienst schrijft <strong>geen vorm</strong> voor. Een boekje, Excel of een app mag.</li>
+          <li>Je bewaart de registratie <strong>zeven jaar</strong>.</li>
+        </ul>
+      </div>
 
-  <!-- WAT EIST DE BELASTINGDIENST -->
-  <section class="container-x py-12">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">De spelregels</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Wat eist de Belastingdienst van een rittenregistratie?</h2>
-      <p class="mt-4 text-zacht">
-        Een rittenregistratie belastingdienst is verplicht zodra je de onbelaste kilometervergoeding wilt claimen
-        of bijtelling op je auto van de zaak wilt voorkomen. De fiscus vraagt dan om een sluitende, controleerbare administratie.
-      </p>
-    </div>
-    <div class="mt-14 grid gap-6 md:grid-cols-3">
-      <div class="card" data-reveal>
-        <p class="text-3xl font-extrabold gradient-text">8 velden</p>
-        <h3 class="mt-3 text-lg font-bold">Verplichte gegevens per rit</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          Datum, kilometerstanden, adressen, route en doel: alle acht verplichte gegevens worden per rit vastgelegd.
-        </p>
-      </div>
-      <div class="card" data-reveal style="--reveal-delay:90ms">
-        <p class="text-3xl font-extrabold gradient-text">Sluitend</p>
-        <h3 class="mt-3 text-lg font-bold">Geen kilometers kwijt</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          De eindstand van elke rit sluit aan op de volgende. De app bewaakt dat je sluitende rittenadministratie klopt.
-        </p>
-      </div>
-      <div class="card" data-reveal style="--reveal-delay:180ms">
-        <p class="text-3xl font-extrabold gradient-text">7 jaar</p>
-        <h3 class="mt-3 text-lg font-bold">Bewaarplicht</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-zacht">
-          De Belastingdienst kan zeven jaar terug controleren. Je back-up staat veilig in de cloud (EU/AVG, data in Nederland).
-        </p>
-      </div>
-    </div>
-    <div class="mx-auto mt-10 max-w-3xl text-[15px] leading-relaxed text-zacht" data-reveal>
+      <h2 id="wanneer">Wanneer heb je een rittenregistratie nodig?</h2>
       <p>
-        Rittenregistratie is dus niet altijd verplicht, maar wel het moment dat er een fiscaal voordeel mee gemoeid is.
-        Heb je een auto van de zaak en wil je bijtelling vermijden? Dan is de rittenregistratie belastingdienst je
-        belangrijkste bewijsstuk. Claim je als ondernemer of werknemer de onbelaste kilometervergoeding? Ook dan moet je
-        per rit kunnen aantonen waar je naartoe reed en waarom. De app neemt dit volledig uit handen, zodat je nooit
-        achteraf hoeft te reconstrueren. Wil je liever zelf de losse functies vergelijken, kijk dan op de
-        <a href="/functies">functiepagina</a> of bekijk <a href="/prijzen">de prijzen</a>.
+        Niet iedereen die auto rijdt hoeft ritten bij te houden. De rittenregistratie komt in beeld zodra er een
+        fiscaal voordeel van afhangt. Dat is in drie situaties zo.
       </p>
-    </div>
-  </section>
+      <h3>Je rijdt in een auto van de zaak en wilt geen bijtelling</h3>
+      <p>
+        Mag je een auto van de zaak ook privé gebruiken, dan telt de Belastingdienst een percentage van de
+        cataloguswaarde bij je inkomen. In 2026 is dat 22%, of 18% voor een auto zonder CO2-uitstoot, waarvoor
+        voorwaarden gelden. Voor auto’s ouder dan 16 jaar geldt een verhoogde bijtelling. De percentages staan bij
+        de Belastingdienst op de pagina over de
+        <a href={BRON.bijtelling} target="_blank" rel="noopener">bijtelling privégebruik auto in 2026</a>.
+      </p>
+      <p>
+        Die bijtelling vervalt als je aantoont dat je op jaarbasis niet meer dan 500 kilometer privé rijdt. Het
+        woord aantonen is belangrijk. Het is niet genoeg dat het zo is, je moet het kunnen laten zien. Dat doe
+        je met een rittenregistratie.
+      </p>
+      <h3>Je bent ondernemer en de auto staat op de zaak</h3>
+      <p>
+        Voor een zzp’er of eenmanszaak geldt dezelfde grens van 500 kilometer. Het verschil is dat je geen
+        verklaring aanvraagt: je verwerkt het in je aangifte en bewaart de rittenregistratie als bewijs. Meer
+        daarover staat op de pagina <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>.
+      </p>
+      <h3>Je rijdt zakelijk met je privéauto</h3>
+      <p>
+        Dan gaat het niet om bijtelling maar om de kilometervergoeding. In 2026 is dat € 0,25 per zakelijke
+        kilometer. Je hebt dan geen volledige rittenregistratie met alle privéritten nodig, wel een overzicht van
+        de zakelijke ritten. Dat staat <a href="#kilometerregistratie">verderop</a> uitgelegd.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th>Situatie</th><th>Wat je aantoont</th><th>Wat je bijhoudt</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="font-semibold text-ink">Werknemer met auto van de zaak</td>
+              <td>Niet meer dan 500 km privé per jaar</td>
+              <td>Alle ritten, met kilometerstanden</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Ondernemer met auto op de zaak</td>
+              <td>Niet meer dan 500 km privé per jaar</td>
+              <td>Alle ritten, met kilometerstanden</td>
+            </tr>
+            <tr>
+              <td class="font-semibold text-ink">Zakelijk rijden met een privéauto</td>
+              <td>Het aantal zakelijke kilometers</td>
+              <td>De zakelijke ritten, met datum, adressen en afstand</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-  <!-- DE 8 VERPLICHTE GEGEVENS -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-2xl text-center" data-reveal>
-        <span class="eyebrow">Checklist</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">De 8 verplichte gegevens</h2>
-        <p class="mt-4 text-zacht">
-          Dit zijn de gegevens die de Belastingdienst per rit wil zien. De app legt ze automatisch vast — handmatig
-          natikken hoeft niet meer.
-        </p>
-      </div>
-      <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {velden.map((v, i) => (
-          <div class="card" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-merk to-violet text-lg font-extrabold text-white">{i + 1}</div>
-            <h3 class="mt-5 text-base font-bold">{v.t}</h3>
-            <p class="mt-2 text-[14px] leading-relaxed text-zacht">{v.d}</p>
-          </div>
-        ))}
-      </div>
-      <div class="mx-auto mt-10 max-w-3xl text-[15px] leading-relaxed text-zacht" data-reveal>
-        <p>
-          Doordat de app deze acht gegevens automatisch invult, voorkom je de meest gemaakte fout bij een controle:
-          ontbrekende of geschatte ritten. Een spreadsheet dwingt niets af, maar een goede app voor rittenregistratie
-          wel: een betrouwbare rit registratie app houdt je administratie sluitend zonder dat je iets hoeft te onthouden.
-          Wil je toch nog eens een
-          rittenregistratie via belastingdienst excel vergelijken met een echte app? Lees dan onze uitleg over
-          <a href="/rittenregistratie-excel">rittenregistratie in Excel</a> en waarom een
-          <a href="/kilometerregistratie-app">kilometerregistratie app</a> bijna altijd nauwkeuriger en sluitender is.
-        </p>
-      </div>
-    </div>
-  </section>
+      <h2 id="gegevens">Welke gegevens moeten in een rittenregistratie staan?</h2>
+      <p>
+        De Belastingdienst noemt de gegevens die in de registratie moeten staan. Ze vallen in twee groepen: wat je
+        één keer vastlegt bij de auto, en wat je bij elke rit noteert.
+      </p>
+      <p>Bij de auto:</p>
+      <ul>
+        <li>het merk en het type;</li>
+        <li>het kenteken;</li>
+        <li>de periode waarin je de auto tot je beschikking had.</li>
+      </ul>
+      <p>Per rit:</p>
+      <ul>
+        <li>de datum;</li>
+        <li>de beginstand en de eindstand van de kilometerteller;</li>
+        <li>het adres van vertrek en het adres van aankomst;</li>
+        <li>de route, als je niet de gebruikelijke weg hebt genomen;</li>
+        <li>of de rit zakelijk of privé was;</li>
+        <li>bij een rit die deels privé was: het aantal privékilometers dat je omreed.</li>
+      </ul>
+      <h3>De kilometerstanden</h3>
+      <p>
+        De begin- en eindstand zijn het hart van de registratie. Een losse afstand, zoals “51 km naar Bergen op
+        Zoom”, is niet genoeg. Aan de tellerstanden is te zien dat er tussen twee ritten niets is gereden wat niet in de
+        registratie staat.
+      </p>
+      <h3>De adressen</h3>
+      <p>
+        Noteer een adres dat terug te vinden is: straat, huisnummer en plaats, liefst met postcode. Alleen
+        “Utrecht” of “klant” zegt te weinig. Met een volledig adres kan iemand anders de afstand narekenen, en
+        dat is wat een controleur doet.
+      </p>
+      <h3>De route</h3>
+      <p>
+        De route hoef je alleen te beschrijven als je afweek van de weg die je normaal zou nemen. Reed je 20
+        kilometer om vanwege een afgesloten snelweg, dan verklaar je daarmee waarom de rit langer was dan een
+        routeplanner aangeeft.
+      </p>
+      <h3>Gemengde ritten</h3>
+      <p>
+        Een rit kan deels zakelijk en deels privé zijn. Breng je op weg naar een klant een pakket weg voor jezelf
+        en rijd je daarvoor 6 kilometer om, dan zijn die 6 kilometer privé. Je noteert de rit als zakelijk en
+        zet het aantal privékilometers erbij.
+      </p>
 
-  <!-- SLUITEND + 500 KM -->
-  <section class="container-x py-24">
-    <div class="grid items-center gap-12 lg:grid-cols-2">
-      <div data-reveal>
-        <span class="eyebrow">Sluitend bewijs</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Sluitende administratie &amp; de 500 km privé-grens</h2>
-        <p class="mt-4 text-zacht">
-          Een sluitende rittenadministratie is het hart van de eisen van de Belastingdienst. Sluitend wil zeggen:
-          álle kilometers zijn verklaard en de standen lopen netjes in elkaar over. Zodra er een gat zit, kan de fiscus
-          de hele administratie verwerpen.
+      <h2 id="voorbeeld">Voorbeeld van een correcte rittenregistratie</h2>
+      <p>
+        Zo zien vier ritten eruit als alles erin staat. De auto is in dit voorbeeld een Volkswagen Golf met
+        kenteken XX-123-X, in gebruik van 1 januari tot en met 31 december 2026.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[720px]">
+          <thead>
+            <tr>
+              <th>Datum</th><th>Beginstand</th><th>Eindstand</th><th>Van</th><th>Naar</th><th>Soort</th><th>Privé-km</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>02-03-2026</td><td>48210</td><td>48261</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 9, Bergen op Zoom</td><td>Zakelijk</td><td>0</td></tr>
+            <tr><td>02-03-2026</td><td>48261</td><td>48318</td><td>Stationsplein 9, Bergen op Zoom</td><td>Sloestraat 15, Lewedorp</td><td>Zakelijk, 6 km om</td><td>6</td></tr>
+            <tr><td>03-03-2026</td><td>48318</td><td>48328</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 1, Goes</td><td>Woon-werk</td><td>0</td></tr>
+            <tr><td>03-03-2026</td><td>48328</td><td>48338</td><td>Stationsplein 1, Goes</td><td>Sloestraat 15, Lewedorp</td><td>Woon-werk</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Let op drie dingen. De heen- en de terugrit staan elk op een eigen regel. De eindstand van elke regel is
+        de beginstand van de volgende. En bij de tweede rit staat het omrijden apart vermeld. Een leeg formulier
+        met deze kolommen, om af te drukken of over te nemen in Excel, staat op de pagina
+        <a href="/rittenregistratie-excel/">rittenregistratie formulier en Excel</a>.
+      </p>
+
+      <h2 id="sluitend">Wat sluitend betekent</h2>
+      <p>
+        Een rittenregistratie is sluitend als er geen kilometers ontbreken. Dat controleer je met een eenvoudige
+        som: de tellerstand aan het eind van het jaar min de tellerstand aan het begin moet gelijk zijn aan alle
+        ritten bij elkaar.
+      </p>
+      <p>
+        Een voorbeeld. Je teller staat op 1 januari op 31.400 en op 31 december op 48.200. Je hebt dat jaar dus
+        16.800 kilometer gereden. Tellen de ritten in je registratie op tot 16.250, dan ontbreekt er 550
+        kilometer. De Belastingdienst mag aannemen dat die kilometers privé waren. Daarmee kom je boven de 500,
+        ook als je in werkelijkheid alleen een paar zakelijke ritten bent vergeten.
+      </p>
+      <p>
+        Wacht daarom niet tot december met die som. Wie elke maand even kijkt of de standen aansluiten, vindt een
+        vergeten rit terwijl hij nog weet waar hij die dag was.
+      </p>
+
+      <h2 id="soorten">Zakelijk, woon-werk of privé</h2>
+      <p>
+        De Belastingdienst vraagt per rit of hij zakelijk of privé was. In de praktijk is er een derde soort die je
+        beter apart houdt: woon-werkverkeer. Voor de bijtelling telt de rit tussen je huis en je werk als
+        zakelijk. Voor de btw telt dezelfde rit als privé. Wie woon-werk apart noteert, kan later beide kanten
+        uitrekenen.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Rit</th><th>Voor de bijtelling</th></tr></thead>
+          <tbody>
+            <tr><td>Naar een klant, leverancier of opdracht</td><td>Zakelijk</td></tr>
+            <tr><td>Van huis naar je vaste werkplek en terug</td><td>Zakelijk (woon-werk)</td></tr>
+            <tr><td>Naar een cursus of beurs voor je werk</td><td>Zakelijk</td></tr>
+            <tr><td>Boodschappen op de terugweg, 4 km om</td><td>4 km privé</td></tr>
+            <tr><td>Familiebezoek, sport, vakantie</td><td>Privé</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Vijfhonderd kilometer per jaar is minder dan tien kilometer per week. De grens geldt per kalenderjaar; heb
+        je de auto maar een deel van het jaar, dan geldt hij naar evenredigheid. Hoe dat werkt en hoe je de
+        verklaring aanvraagt, lees je op de pagina over de
+        <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>.
+      </p>
+
+      <h2 id="vorm">Boekje, Excel, kastje of app: de vorm is vrij</h2>
+      <p>
+        De Belastingdienst schrijft geen vorm voor. Wat telt is dat de gegevens compleet zijn en dat de registratie
+        sluit. Er zijn vier gangbare manieren.
+      </p>
+      <ul>
+        <li>
+          <strong>Een boekje in de auto.</strong> Kost bijna niets en werkt zolang je na elke rit de stand
+          opschrijft. Optellen en controleren doe je met de hand.
+        </li>
+        <li>
+          <strong>Een formulier in Excel.</strong> Rekent voor je, maar je typt elke rit zelf in. Zie
+          <a href="/rittenregistratie-excel/">rittenregistratie in Excel</a> voor een voorbeeld.
+        </li>
+        <li>
+          <strong>Een kastje in de auto.</strong> Legt ritten vast via de auto zelf. Je betaalt voor de hardware
+          en meestal voor een abonnement. De verschillen staan bij
+          <a href="/rittenregistratie-kastje/">rittenregistratie kastje</a>.
+        </li>
+        <li>
+          <strong>Een app op je telefoon.</strong> Legt de rit vast terwijl je rijdt. Lees hoe dat werkt bij
+          <a href="/automatische-rittenregistratie/">automatische rittenregistratie</a>.
+        </li>
+      </ul>
+      <p>
+        Een rittenregistratie app is dus toegestaan, net als de andere drie. Let bij het kiezen van een app op de
+        inhoud: staan de kilometerstanden erin, kun je een rit achteraf aanvullen, en krijg je een overzicht dat
+        je kunt bewaren en doorsturen. Die punten staan uitgewerkt op de pagina over de
+        <a href="/kilometerregistratie-app/">kilometerregistratie app</a>. Zoek je iets voor een bedrijf met
+        meerdere auto’s, lees dan <a href="/rittenregistratie-software/">rittenregistratie software</a>.
+      </p>
+
+      <h2 id="kilometerregistratie">Kilometerregistratie bij een privéauto</h2>
+      <p>
+        Rijd je zakelijk met je eigen auto, dan is er geen bijtelling en geen grens van 500 kilometer. Wel is er
+        een bedrag per zakelijke kilometer: € 0,25 in 2026, en € 0,23 in 2024 en 2025. De verhoging geldt met
+        terugwerkende kracht vanaf 1 januari 2026. Een ondernemer trekt dat bedrag af van de winst. Een werkgever
+        mag het onbelast vergoeden; voor een werknemer is het een maximum en geen recht. De regeling staat bij de
+        Belastingdienst onder
+        <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
+      </p>
+      <p>
+        Om dat bedrag te onderbouwen houd je een kilometerregistratie bij: per zakelijke rit de datum, het
+        vertrek- en aankomstadres en het aantal kilometers. Zet er ook bij voor wie of waarvoor je reed. Dat
+        maakt een rit controleerbaar als iemand er later naar vraagt. De achtergrond staat op de pagina over de
+        <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>, en met de
+        <a href="/kilometervergoeding-berekenen/">rekenhulp</a> zie je wat het per jaar oplevert.
+      </p>
+
+      <h2 id="controle">Waar een controle op let</h2>
+      <p>
+        Een controleur leest je registratie niet alleen door, hij legt hem naast andere gegevens. Denk aan:
+      </p>
+      <ul>
+        <li>facturen van de garage of de bandenwissel, waar een kilometerstand op staat;</li>
+        <li>het APK-rapport, met de tellerstand op de dag van de keuring;</li>
+        <li>tankbonnen en laadsessies, met plaats en tijd;</li>
+        <li>je agenda en je facturen aan klanten;</li>
+        <li>bekeuringen, met plaats en tijdstip.</li>
+      </ul>
+      <p>
+        Staat er op een dinsdag een rit naar een klant in Zwolle terwijl de auto volgens de garagefactuur die dag
+        in onderhoud was, dan valt dat op. Hetzelfde geldt voor afstanden die steeds op een rond getal uitkomen,
+        of voor weken waarin de teller oploopt zonder dat er ritten zijn genoteerd.
+      </p>
+
+      <h2 id="mis">Als de registratie niet klopt</h2>
+      <p>
+        Kun je niet aantonen dat je onder de 500 kilometer bleef, dan gaat de Belastingdienst ervan uit dat je de
+        auto privé gebruikte. De bijtelling geldt dan voor het hele kalenderjaar, en dus niet alleen voor de
+        maanden waarin het misging. Voor een werknemer met een verklaring betekent dat een naheffing van de
+        loonheffingen die te weinig zijn betaald. Daar kan een boete bovenop komen.
+      </p>
+      <p>
+        Het maakt daarbij niet uit of je de grens echt hebt overschreden. Een registratie met gaten is geen bewijs,
+        ook als je in werkelijkheid netjes onder de 500 bleef.
+      </p>
+
+      <h2 id="bewaren">Zeven jaar bewaren</h2>
+      <p>
+        De rittenregistratie hoort bij je administratie en daarvoor geldt een bewaartermijn van zeven jaar. De
+        regels staan bij de Belastingdienst op de pagina
+        <a href={BRON.bewaren} target="_blank" rel="noopener">administratie bewaren</a>. Een boekje bewaar je dus
+        zeven jaar, een Excel-bestand ook. Maak van een digitale registratie aan het eind van elk jaar een kopie
+        en zet die op een plek waar je hem over zes jaar nog terugvindt.
+      </p>
+
+      <h2 id="wie">Werknemer, dga of zzp’er: wie doet wat</h2>
+      <p>
+        De inhoud van de registratie is voor iedereen gelijk. Wat verschilt, is hoe je de Belastingdienst laat
+        weten dat je onder de 500 kilometer blijft.
+      </p>
+      <ul>
+        <li>
+          <strong>Werknemer.</strong> Je vraagt zelf, via Mijn Belastingdienst, een
+          <a href={BRON.verklaring} target="_blank" rel="noopener">Verklaring geen privégebruik auto</a> aan en
+          geeft een kopie aan je werkgever. Je werkgever kan dat niet voor je doen.
+        </li>
+        <li>
+          <strong>Dga.</strong> Sta je bij je eigen bv op de loonlijst, dan ben je voor de loonheffingen werknemer
+          en vraag je dezelfde verklaring aan.
+        </li>
+        <li>
+          <strong>Zzp’er of eenmanszaak.</strong> Je vraagt geen verklaring aan. Je laat het in je aangifte zien
+          en bewaart de rittenregistratie.
+        </li>
+      </ul>
+      <p>
+        Voor een bestelauto bestaat daarnaast de Verklaring uitsluitend zakelijk gebruik bestelauto. Daarmee
+        verklaar je dat je de bestelauto helemaal niet privé gebruikt. Een rittenregistratie is dan niet
+        verplicht, maar je mag ook geen enkele privékilometer rijden, en de Belastingdienst controleert onder meer
+        met camerabeelden.
+      </p>
+
+      <h2 id="app">Zo legt Rittenregistratie.app het vast</h2>
+      <p>
+        Rittenregistratie.app is een app voor Android die deze gegevens tijdens het rijden vastlegt. Een
+        iPhone-versie is er nog niet; waarom staat op de <a href="/download/#iphone">downloadpagina</a>.
+      </p>
+      <ul>
+        <li>
+          <strong>De auto.</strong> Je vult het kenteken in en de app haalt merk, type, brandstof en APK-datum op
+          bij de RDW.
+        </li>
+        <li>
+          <strong>De rit.</strong> Je telefoon herkent dat je rijdt, via bewegingsherkenning en gps. De app hoeft
+          daarvoor niet open te staan. Koppel je de Bluetooth van je auto, dan start de rit bij het instappen.
+        </li>
+        <li>
+          <strong>De gegevens.</strong> Bij elke rit staan de datum, de begin- en eindstand, het vertrek- en
+          aankomstadres met postcode en een schets van de route. Jij kiest zakelijk, woon-werk of privé en kunt de
+          naam van de klant of het doel erbij zetten.
+        </li>
+        <li>
+          <strong>De controle.</strong> De app kijkt of de administratie compleet is en wijst aan waar een gat
+          tussen twee kilometerstanden zit. Een rit die ontbreekt voer je zelf in, met dezelfde gegevens.
+        </li>
+        <li>
+          <strong>Het overzicht.</strong> Je exporteert per maand of per jaar naar Excel. Dat is gratis.
+        </li>
+      </ul>
+      <p>
+        In de gratis versie legt de app tien ritten per maand automatisch vast; zelf invoeren kan onbeperkt.
+        Premium kost {PRIJZEN.maand} per maand of {PRIJZEN.jaar} per jaar en voegt onbeperkt automatisch vastleggen
+        toe, het PDF-rapport, een maandrapport per mail en het overzicht van je bijtelling en je privékilometers.
+        Wat er precies in zit, staat bij de <a href="/prijzen/">prijzen</a> en de <a href="/functies/">functies</a>.
+      </p>
+
+      <h2 id="fouten">Zes fouten die vaak voorkomen</h2>
+      <ol>
+        <li>
+          <strong>Alleen de zakelijke ritten noteren.</strong> Bij een auto van de zaak horen ook de privéritten
+          erin. Zonder die ritten sluiten de standen niet.
+        </li>
+        <li>
+          <strong>Afstanden in plaats van tellerstanden.</strong> “Bergen op Zoom, 51 km” mist het bewijs dat er
+          tussendoor niets is gereden.
+        </li>
+        <li>
+          <strong>Heen en terug op één regel.</strong> Elke rit krijgt een eigen regel met een eigen begin- en
+          eindstand.
+        </li>
+        <li>
+          <strong>Plaatsnamen zonder adres.</strong> “Amsterdam” is geen adres. Straat en huisnummer horen erbij.
+        </li>
+        <li>
+          <strong>Een week in één keer invullen.</strong> Op vrijdag weet je niet meer of je dinsdag eerst langs
+          de groothandel reed. Ritten die je samenvat als “diverse klanten” tellen niet.
+        </li>
+        <li>
+          <strong>Pas beginnen als het jaar al loopt.</strong> De registratie moet het hele jaar dekken, vanaf de
+          eerste dag dat je de auto hebt.
+        </li>
+      </ol>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf}, niet verbonden aan of goedgekeurd door de Belastingdienst en zonder keurmerk. De regels
+          en bedragen kunnen veranderen; de officiële tekst staat op belastingdienst.nl. Vraag bij twijfel over
+          je eigen situatie je boekhouder.
         </p>
-        <ul class="mt-6 space-y-3">
-          {[
-            'Elke rit telt door op de vorige — geen losse, niet-aansluitende standen',
-            'De app signaleert verdachte ronde getallen en te laat ingevoerde ritten',
-            'Je privékilometers worden apart geteld voor de 500 km grens',
-            'Een waarschuwing voordat je de 500 km privé nadert',
-            'Woon-werkverkeer als aparte, derde categorie geregistreerd',
-          ].map((p) => (
-            <li class="flex items-start gap-3">
-              <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-groen/10 text-sm text-groen">✓</span>
-              <span class="text-[15px] text-slate-700">{p}</span>
-            </li>
+      </div>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+        <li><a href={BRON.verklaring} target="_blank" rel="noopener">Belastingdienst: Verklaring geen privégebruik auto aanvragen, wijzigen of intrekken</a></li>
+        <li><a href={BRON.privevervoer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
+        <li><a href={BRON.bewaren} target="_blank" rel="noopener">Belastingdienst: Administratie bewaren</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
           ))}
         </ul>
-        <p class="mt-6 text-[15px] leading-relaxed text-zacht">
-          De grens van 500 km privé per kalenderjaar is bepalend voor je bijtelling. Blijf je eronder met een auto van
-          de zaak, en kun je dat met een sluitende rittenregistratie aantonen, dan vervalt de bijtelling. De app houdt
-          de teller bij, zodat je nooit per ongeluk over de grens gaat. Meer weten over hoe je
-          <a href="/kilometers-bijhouden">kilometers bijhouden</a> in de praktijk werkt?
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Laat de app je ritten vastleggen</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Voor Android. Datum, adressen en kilometerstanden staan er na de rit in, en de Excel-export is gratis.
         </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
       </div>
-      <div class="flex justify-center" data-reveal style="--reveal-delay:120ms">
-        <div class="card w-full max-w-sm bg-gradient-to-br from-merk to-violet text-white">
-          <p class="text-sm opacity-80">Privékilometers · 2026</p>
-          <p class="mt-1 text-3xl font-extrabold">312 <span class="text-base font-semibold opacity-80">/ 500 km</span></p>
-          <div class="mt-4 h-3 w-full rounded-full bg-white/20">
-            <div class="h-3 rounded-full bg-white" style="width:62%"></div>
-          </div>
-          <div class="mt-5 space-y-2 text-sm">
-            <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Zakelijk</span><span class="font-bold">4.180 km</span></div>
-            <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Woon-werk</span><span class="font-bold">920 km</span></div>
-            <div class="flex justify-between border-b border-white/15 pb-2"><span class="opacity-80">Privé</span><span class="font-bold">312 km</span></div>
-            <div class="flex justify-between pt-1"><span class="opacity-80">Status</span><span class="font-bold">✓ Sluitend</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </aside>
+  </div>
 
-  <!-- VERKLARING GEEN PRIVEGEBRUIK + BIJTELLING -->
-  <section class="bg-mist/60 py-24">
-    <div class="container-x">
-      <div class="mx-auto max-w-3xl" data-reveal>
-        <span class="eyebrow">Auto van de zaak</span>
-        <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Verklaring geen privégebruik &amp; bijtelling</h2>
-        <p class="mt-5 text-[15px] leading-relaxed text-zacht">
-          Heb je een auto van de zaak, dan rekent de Belastingdienst standaard bijtelling: een percentage van de
-          cataloguswaarde wordt bij je inkomen opgeteld. Wil je die bijtelling vermijden, dan vraag je een
-          <strong>verklaring geen privégebruik auto</strong> aan. Met die verklaring zeg je toe dat je de auto voor
-          maximaal 500 km per jaar privé gebruikt.
-        </p>
-        <p class="mt-4 text-[15px] leading-relaxed text-zacht">
-          Het cruciale punt: zo&rsquo;n verklaring is alleen waterdicht als je het ook kúnt bewijzen. En dat bewijs is
-          precies een sluitende rittenregistratie. Kun je bij een controle geen kloppende administratie overleggen, dan
-          legt de Belastingdienst alsnog bijtelling op — vaak met een naheffing en boete over meerdere jaren. Daarom is
-          een rittenregistratie belastingdienst app die automatisch, sluitend en zeven jaar bewaarbaar registreert geen
-          luxe, maar je verzekering tegen een dure verrassing.
-        </p>
-        <p class="mt-4 text-[15px] leading-relaxed text-zacht">
-          De app helpt je hierbij op drie manieren. Ten eerste worden je privékilometers continu geteld en bewaakt ten
-          opzichte van de 500 km grens. Ten tweede staat elke rit sluitend in de administratie, met datum, adressen,
-          route en doel. Ten derde exporteer je in één tik een compleet rapport (PDF of Excel) dat je direct bij de
-          verklaring geen privégebruik kunt voegen. Zo is je rittenregistratie belastingdienst-proof, ook als de fiscus
-          jaren later nog terugkijkt. Ben je zelfstandig? Bekijk dan ook onze pagina
-          <a href="/voor-zzp">rittenregistratie voor ZZP&rsquo;ers</a>.
-        </p>
-        <p class="mt-4 text-[15px] leading-relaxed text-zacht">
-          Let op het verschil tussen de twee voordelen. De <strong>kilometervergoeding</strong> draait om je zakelijke
-          kilometers met een eigen of privéauto: die mag je onbelast vergoed krijgen. De <strong>bijtelling</strong>
-          draait om de auto van de zaak en je privégebruik. In beide gevallen is de onderbouwing identiek: een
-          sluitende rittenregistratie die voldoet aan de eisen van de Belastingdienst. Of je nu kiest voor de
-          gratis versie om handmatig te registreren of voor Premium met automatische detectie ({PRIJZEN.maand} per maand,
-          {PRIJZEN.jaar} per jaar) — de verplichte velden zitten er altijd in.
-        </p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/download" class="btn-primary">Download de app</a>
-          <a href="/" class="btn-ghost">Naar de homepage →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="container-x py-24">
-    <div class="mx-auto max-w-2xl text-center" data-reveal>
-      <span class="eyebrow">Veelgestelde vragen</span>
-      <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Rittenregistratie &amp; Belastingdienst — uitgelegd</h2>
-    </div>
-    <div class="mx-auto mt-12 max-w-3xl space-y-4">
-      {faq.map((f, i) => (
-        <details class="card group" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
-            {f.v}
-            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-merk/10 text-merk transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-[15px] leading-relaxed text-zacht">{f.a}</p>
-        </details>
-      ))}
-    </div>
-    <div class="mt-10 text-center" data-reveal>
-      <a href="/faq" class="btn-ghost">Alle veelgestelde vragen →</a>
-    </div>
-  </section>
-
+  <Verder links={verwant(Astro.url.pathname)} />
   <CtaBand />
 </Layout>
