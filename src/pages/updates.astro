@@ -131,7 +131,7 @@ const jsonld = {
         </p>
         <p class="mt-5 inline-block rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-700">
           {RELEASE.live ? (
-            <span><strong>Nu in Google Play.</strong> Staat automatisch bijwerken aan, dan heb je hem al.</span>
+            <span><strong>Sinds {RELEASE.datum} in Google Play.</strong> Staat automatisch bijwerken aan, dan heb je hem al. Anders <a href={SITE.playUrl} target="_blank" rel="noopener" class="font-semibold text-merk underline underline-offset-2">werk je hem bij in Google Play</a>.</span>
           ) : (
             <span><strong>Status:</strong> ingediend bij Google Play. Zodra Google de versie heeft goedgekeurd, krijg je de update vanzelf.</span>
           )}

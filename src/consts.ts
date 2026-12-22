@@ -61,9 +61,10 @@ export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25 } as const;
 export const RELEASE = {
   versie: '1.4.0',
   maand: 'december 2026',
-  // false = ingediend bij Google Play, nog niet goedgekeurd. Zet op true zodra
-  // de versie in de winkel staat; de teksten op de site passen zich dan aan.
-  live: false,
+  datum: '21 december 2026',
+  // true = staat in Google Play (sinds 21 december 2026). Bij een volgende versie die nog
+  // wacht op goedkeuring: op false zetten, dan zegt de site "komt eraan".
+  live: true,
   punten: [
     'Meerdere auto\u2019s: wissel van voertuig vanuit de kop van je rittenlijst',
     'Postcode staat nu in het adres van nieuwe ritten',
