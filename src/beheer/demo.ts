@@ -146,7 +146,13 @@ export function maakDemo(): Bron {
 
   // ?demo=leeg: zo ziet het paneel eruit zolang de migratie niet is uitgevoerd
   // en de functie niet op de server staat. Alleen support werkt dan.
-  const leeg = new URLSearchParams(location.search).get('demo') === 'leeg';
+  const variant = new URLSearchParams(location.search).get('demo');
+  const leeg = variant === 'leeg';
+  // ?demo=sleutel: database en functie staan er, maar RevenueCat is nog niet
+  // gekoppeld. Zo ziet Systeem eruit op het moment dat je de sleutel invult.
+  const nieuw = variant === 'sleutel';
+  let gekoppeld = !nieuw;
+  let hook = !nieuw;
   let syncRonde = 0;
   const lijst = <T>(rijen: T[]) => Promise.resolve({ rijen, ontbreekt: false });
   const mist = <T>() => Promise.resolve({ rijen: [] as T[], ontbreekt: true, fout: 'bestaat niet' });
@@ -158,10 +164,10 @@ export function maakDemo(): Bron {
     inloggen: () => Promise.resolve(null),
     uitloggen: () => Promise.resolve(),
     isBeheerder: () => Promise.resolve(true),
-    abonnementen: () => (leeg ? mist() : lijst(abos)),
-    events: () => leeg ? mist() : lijst([...events].sort((a, b) => (a.event_op < b.event_op ? 1 : -1))),
-    maandcijfers: () => (leeg ? mist() : lijst(cijfers)),
-    status: () => (leeg ? mist() : lijst(status)),
+    abonnementen: () => (leeg ? mist() : lijst(nieuw ? [] : abos)),
+    events: () => leeg ? mist() : nieuw ? lijst([]) : lijst([...events].sort((a, b) => (a.event_op < b.event_op ? 1 : -1))),
+    maandcijfers: () => (leeg ? mist() : lijst(nieuw ? [] : cijfers)),
+    status: () => (leeg ? mist() : lijst(nieuw ? [] : status)),
     tickets: () => lijst(tickets),
     notities: () => leeg ? mist() : lijst([...notities.entries()].map(([ticket_id, notitie]) => ({ ticket_id, notitie }))),
     bewaarTicket(id, velden) {
@@ -186,10 +192,26 @@ export function maakDemo(): Bron {
     },
     kerncijfers: () => leeg ? Promise.resolve(null) : Promise.resolve({ accounts: 214, accounts_7d: 9, accounts_30d: 41, ingelogd_30d: 96, voertuigen: 131, ritten: 18422, ritten_30d: 2310, ritten_auto_30d: 1984, rijders_30d: 58, tickets_open: 4, tickets_totaal: tickets.length }),
     gebruikers: (zoek) => leeg ? mist() : lijst(gebruikers.filter((g) => !zoek || (g.email ?? '').includes(zoek.toLowerCase()))),
-    async functie(actie): Promise<Antwoord> {
+    async functie(actie, extra): Promise<Antwoord> {
       await wacht(250);
       if (leeg) return { fout: 'niet-uitgerold' };
-      if (actie === 'status') return { env: { v1: true, v2: true, project: true, webhook: true, database: true }, revenuecat_v2: 200 };
+      if (actie === 'status') {
+        return {
+          env: { v1: true, v2: gekoppeld, project: gekoppeld, webhook: hook, database: true },
+          bron: { v2: gekoppeld ? 'paneel' : null, project: gekoppeld ? 'paneel' : null, webhook: hook ? 'paneel' : null },
+          revenuecat_v2: gekoppeld ? 200 : null,
+        };
+      }
+      if (actie === 'instellen') {
+        if (String(extra?.v2 ?? '').length < 10) return { fout: 'sleutel-ongeldig' };
+        if (String(extra?.v2).includes('fout')) return { fout: 'sleutel-geweigerd' };
+        gekoppeld = true;
+        return { ok: true, omzet_mag: true };
+      }
+      if (actie === 'webhookgeheim') {
+        hook = true;
+        return { url: 'https://api.rittenregistratie.app/functions/v1/beheer', bron: 'paneel', geheim: 'demo0000demo0000demo0000demo0000demo0000demo0000demo0000demo0000' };
+      }
       if (actie === 'sync') {
         syncRonde++;
         return { bron: 'revenuecat', verwerkt: 40, met_aankoop: 3, aankopen: 3, fouten: 0, volgende: syncRonde % 4 ? 'x' : null, klaar: syncRonde % 4 === 0 };

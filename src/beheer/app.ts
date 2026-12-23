@@ -148,6 +148,8 @@ const S = {
   tf: { status: 'open', zoek: '' },
   ticket: null as string | null,
   gz: '',
+  hook: null as Antwoord | null,
+  sleutelMelding: null as null | { tekst: string; goed: boolean },
   sync: null as null | { verwerkt: number; gevonden: number; fouten: number; klaar: boolean; fout: string | null },
   omzetBezig: false,
 };
@@ -808,13 +810,115 @@ function foutUitleg(f: string): string {
     'sleutel-ontbreekt': 'een sleutel van RevenueCat ontbreekt op de server',
     'revenuecat': 'RevenueCat weigerde het verzoek; controleer de sleutel en de rechten',
     'revenuecat-onbereikbaar': 'RevenueCat was niet bereikbaar',
+    'sleutel-ongeldig': 'dit lijkt geen sleutel: plak hem in zijn geheel, zonder spaties',
+    'project-ongeldig': 'het project-id klopt niet: alleen letters en cijfers, zonder spaties',
+    'sleutel-geweigerd': 'RevenueCat kent deze sleutel niet. Is het een sleutel voor API v2, en is hij volledig gekopieerd?',
+    'sleutel-rechten': 'RevenueCat accepteert de sleutel maar hij mag geen klanten lezen. Zet bij de sleutel "Customer information" op lezen',
+    'project-onbekend': 'RevenueCat kent dit project-id niet bij deze sleutel',
+    'tabel-ontbreekt': 'de database mist een tabel. Voer het SQL-script opnieuw uit in Supabase Studio',
+    'opslag-mislukt': 'opslaan in de database is mislukt',
+    'staat-op-server': 'deze instellingen staan al op de server en gaan voor',
+    'onbekende-actie': 'op de server staat nog een oudere versie van de functie. Zet het nieuwe bestand erop en herstart',
   } as Record<string, string>)[f] ?? f;
+}
+
+/// De twee dingen die je zelf moet doen om RevenueCat te koppelen: de sleutel
+/// hier invullen, en het adres met het geheim in RevenueCat plakken. De sleutel
+/// gaat rechtstreeks naar de server en komt niet meer terug in het paneel.
+function koppelBlok(env: Record<string, boolean>, bron: Record<string, string | null>): string {
+  const opServer = bron.v2 === 'server' && bron.project === 'server';
+  const klaar = !!env.v2 && !!env.project;
+  const stap1 = opServer
+    ? '<p class="text-slate-600">De sleutel en het project-id staan als omgevingsvariabele op de server. Aanpassen kan alleen daar.</p>'
+    : `<ol class="list-decimal space-y-1 pl-5 text-slate-600">
+        <li>Open RevenueCat, kies het project en ga naar <strong>API keys</strong>.</li>
+        <li>Maak een nieuwe <strong>secret API key</strong>, versie <strong>V2</strong>. Zet alleen <em>Customer information</em> en <em>Charts metrics</em> op lezen (read only); de rest mag dicht blijven.</li>
+        <li>Kopieer de sleutel en plak hem hieronder. Het project-id staat in de adresbalk van RevenueCat, direct na <code>projects/</code>.</li>
+      </ol>
+      <div class="mt-3 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
+        <label class="block"><span class="block font-semibold">Sleutel (API v2)</span>
+          <input id="rc-sleutel" type="password" autocomplete="off" spellcheck="false" placeholder="${klaar ? 'Leeg laten om de huidige te houden' : 'sk_...'}" class="${veld} mt-1 w-full font-mono" /></label>
+        <label class="block"><span class="block font-semibold">Project-id</span>
+          <input id="rc-project" type="text" autocomplete="off" spellcheck="false" class="${veld} mt-1 w-full font-mono" /></label>
+        <button data-actie="rc-opslaan" class="${knopVol}">Testen en opslaan</button>
+      </div>
+      <p id="rc-melding" class="mt-2 min-h-[1.25rem] font-semibold ${S.sleutelMelding && !S.sleutelMelding.goed ? 'text-red-700' : 'text-emerald-700'}" role="status">${S.sleutelMelding ? esc(S.sleutelMelding.tekst) : klaar ? 'Er is al een werkende sleutel opgeslagen. Invullen hoeft alleen als je hem wilt vervangen.' : ''}</p>`;
+
+  const h = S.hook;
+  let stap2: string;
+  if (bron.webhook === 'server') {
+    stap2 = '<p class="text-slate-600">Het geheim staat als omgevingsvariabele op de server (REVENUECAT_WEBHOOK_SECRET). Vul in RevenueCat dezelfde tekst in.</p>';
+  } else if (h && h.geheim) {
+    const kopie = (id: string, label: string, waarde: string) => `<label class="block"><span class="block font-semibold">${label}</span>
+      <span class="mt-1 flex gap-2"><input id="${id}" readonly value="${esc(waarde)}" class="${veld} min-w-0 flex-1 font-mono" />
+      <button data-actie="kopieer" data-doel="${id}" class="${knop}">Kopieer</button></span></label>`;
+    stap2 = `<ol class="list-decimal space-y-1 pl-5 text-slate-600">
+        <li>Open RevenueCat, ga naar <strong>Integrations</strong>, kies <strong>Webhooks</strong> en voeg een nieuwe toe.</li>
+        <li>Plak het adres bij <strong>Webhook URL</strong> en het geheim bij <strong>Authorization header value</strong>.</li>
+        <li>Laat de overige keuzes staan (alle berichten, productie en sandbox), sla op en stuur een testbericht.</li>
+      </ol>
+      <div class="mt-3 space-y-3">${kopie('hook-url', 'Webhook URL', String(h.url ?? ''))}${kopie('hook-geheim', 'Authorization header value', String(h.geheim))}</div>
+      <p id="hook-melding" class="mt-2 min-h-[1.25rem] text-slate-600" role="status">Daarna hier op Verversen klikken: bij "Berichten van RevenueCat" hoort dan het testbericht te staan.</p>`;
+  } else {
+    stap2 = `<p class="text-slate-600">RevenueCat meldt elke aankoop, verlenging en opzegging aan het paneel. Daarvoor heeft het een adres en een geheim nodig.</p>
+      <button data-actie="hook-toon" class="${knopVol} mt-3">${env.webhook ? 'Toon adres en geheim' : 'Maak geheim en toon de gegevens'}</button>
+      <p id="hook-melding" class="mt-2 min-h-[1.25rem] font-semibold text-red-700" role="status"></p>`;
+  }
+  const stap3 = `<p class="text-slate-600">Als stap 1 gelukt is: haal alle bestaande abonnementen op met de knop <strong>Alle abonnementen synchroniseren</strong> hieronder.</p>`;
+  const deel = (nr: number, titel: string, inhoud: string) => `<div class="px-4 py-4"><h3 class="font-bold">Stap ${nr}. ${titel}</h3><div class="mt-2">${inhoud}</div></div>`;
+  return blok('RevenueCat koppelen', `<div class="divide-y divide-slate-100 text-sm">${deel(1, 'Sleutel van RevenueCat', stap1)}${deel(2, 'Webhook in RevenueCat', stap2)}${deel(3, 'Eerste keer ophalen', stap3)}</div>`);
+}
+
+async function bewaarSleutel() {
+  const meld = (tekst: string, goed = false) => {
+    S.sleutelMelding = { tekst, goed };
+    const el = document.getElementById('rc-melding');
+    if (el) {
+      el.textContent = tekst;
+      el.className = `mt-2 min-h-[1.25rem] font-semibold ${goed ? 'text-emerald-700' : 'text-red-700'}`;
+    }
+  };
+  const sleutelEl = $<HTMLInputElement>('rc-sleutel');
+  const v2 = sleutelEl.value.trim();
+  const project = ($<HTMLInputElement>('rc-project')).value.trim();
+  if (!v2 || !project) {
+    meld('Vul de sleutel en het project-id allebei in.');
+    return;
+  }
+  meld('Bezig met testen bij RevenueCat.', true);
+  const r = await S.bron.functie('instellen', { v2, project });
+  if (r.fout || !r.ok) {
+    const uitleg = foutUitleg(String(r.fout ?? 'onbekend'));
+    meld(r.wacht_ms ? 'RevenueCat vraagt even te wachten. Probeer het over een minuut opnieuw.' : `Niet opgeslagen: ${uitleg}${/[.?!]$/.test(uitleg) ? '' : '.'}`);
+    return;
+  }
+  // De sleutel hoort na het opslaan nergens meer in de pagina te staan.
+  sleutelEl.value = '';
+  S.fn = await S.bron.functie('status');
+  teken();
+  meld(r.omzet_mag === false
+    ? 'Opgeslagen. Let op: deze sleutel mag geen omzetcijfers lezen. Zet bij de sleutel in RevenueCat ook "Charts metrics" op lezen, anders blijft Inkomsten leeg.'
+    : 'Opgeslagen en getest. Ga door met stap 2.', r.omzet_mag !== false);
+  void achtergrond();
+}
+
+async function toonHook() {
+  const r = await S.bron.functie('webhookgeheim');
+  if (r.fout) {
+    const el = document.getElementById('hook-melding');
+    if (el) el.textContent = `Mislukt: ${foutUitleg(String(r.fout))}.`;
+    return;
+  }
+  S.hook = r;
+  S.fn = await S.bron.functie('status');
+  teken();
 }
 
 function toonSysteem(): string {
   const env = (S.fn?.env ?? {}) as Record<string, boolean>;
   const hook = S.status.get('webhook');
   const sync = S.status.get('sync');
+  const bron = (S.fn?.bron ?? {}) as Record<string, string | null>;
   const v2 = S.fn?.revenuecat_v2 as number | null | undefined;
   const regel = (goed: boolean | null, titel: string, uitleg: string) => `
     <li class="flex gap-3 px-4 py-3">
@@ -828,19 +932,22 @@ function toonSysteem(): string {
       : 'De tabellen voor abonnementen, omzet en notities bestaan.'),
     regel(fn, 'Serverfunctie "beheer"', fn ? 'Bereikbaar en je bent herkend als beheerder.' : `Niet bereikbaar: ${esc(foutUitleg(String(S.fn?.fout ?? 'niet-uitgerold')))}. Zet <code>backend/edge/beheer/index.ts</code> op de server in <code>volumes/functions/beheer/</code> en herstart de functions-container.`),
     regel(fn ? !!env.v1 : null, 'Sleutel REVENUECAT_SECRET_KEY', 'Nodig om per klant de aankopen op te halen. Dit is de sleutel die het maandrapport al gebruikt.'),
-    regel(fn ? !!env.v2 && !!env.project : null, 'Sleutels REVENUECAT_V2_KEY en REVENUECAT_PROJECT_ID', fn && env.v2 && env.project
-      ? (v2 === 200 ? 'Aanwezig, en RevenueCat accepteert ze.' : `Aanwezig, maar RevenueCat antwoordt met ${esc(v2 ?? 'geen verbinding')}. ${v2 === 401 ? 'De sleutel klopt niet.' : v2 === 403 ? 'De sleutel mist het recht customer_information:customers:read.' : v2 === 404 ? 'Het project-id klopt niet.' : ''}`)
-      : 'Nodig voor de omzetcijfers en om ook klanten zonder account te vinden. Maak in RevenueCat een geheime sleutel voor API v2 met alleen leesrechten.'),
-    regel(fn ? !!env.webhook : null, 'Geheim REVENUECAT_WEBHOOK_SECRET', 'Een zelfbedachte tekst van minstens 16 tekens. Dezelfde tekst vul je in RevenueCat in bij de webhook, als "Authorization header value".'),
+    regel(fn ? !!env.v2 && !!env.project : null, 'Leessleutel van RevenueCat en project-id', fn && env.v2 && env.project
+      ? (v2 === 200 ? `Ingevuld${bron.v2 === 'server' ? ' op de server' : ''}, en RevenueCat accepteert ze.` : `Ingevuld, maar RevenueCat antwoordt met ${esc(v2 ?? 'geen verbinding')}. ${v2 === 401 ? 'De sleutel klopt niet.' : v2 === 403 ? 'De sleutel mag geen klanten lezen.' : v2 === 404 ? 'Het project-id klopt niet.' : ''} Vul ze hieronder opnieuw in.`)
+      : 'Nodig voor de omzetcijfers en om ook klanten zonder account te vinden. Vul ze hieronder in bij stap 1.'),
+    regel(fn ? !!env.webhook : null, 'Geheim voor de webhook', fn && env.webhook
+      ? 'Aangemaakt. RevenueCat moet hetzelfde geheim meesturen; zie stap 2 hieronder.'
+      : 'Wordt aangemaakt zodra je hieronder bij stap 2 op de knop klikt.'),
     regel(hook ? true : (S.ontbreekt.abonnementen ? null : false), 'Berichten van RevenueCat', hook
       ? `Laatste bericht: ${esc(String(hook.waarde.type ?? ''))}, ${dagTijd(hook.bijgewerkt_op)}.`
-      : 'Nog niets ontvangen. Stel in RevenueCat bij Integrations, Webhooks het adres <code>https://api.rittenregistratie.app/functions/v1/beheer</code> in en stuur een testbericht.'),
+      : 'Nog niets ontvangen. Vul in RevenueCat de gegevens van stap 2 in en stuur een testbericht.'),
     regel(sync ? true : (S.ontbreekt.abonnementen ? null : false), 'Synchronisatie', sync
       ? `Laatste volledige ronde: ${dagTijd(sync.bijgewerkt_op)}, via ${sync.waarde.bron === 'revenuecat' ? 'de klantenlijst van RevenueCat' : 'de accounts (alleen klanten met een account)'}.`
       : 'Nog niet gedaan. De eerste keer haalt alle bestaande abonnementen op; daarna houdt de webhook het bij.'),
   ];
   return `${S.bron.demo ? `<div class="mb-4">${melding('info', 'Dit is de demoweergave met verzonnen gegevens.')}</div>` : ''}
     ${blok('Koppeling met RevenueCat', `<ul class="divide-y divide-slate-100">${regels.join('')}</ul>`)}
+    ${fn ? `<div class="mt-5">${koppelBlok(env, bron)}</div>` : ''}
     <div class="mt-5">${blok('Handmatig bijwerken', `<div class="space-y-4 px-4 py-4 text-sm">
       <div>
         <button data-actie="sync" class="${knopVol}"${fn && env.v1 && !(S.sync && !S.sync.klaar && !S.sync.fout) ? '' : ' disabled'}>Alle abonnementen synchroniseren</button>
@@ -855,6 +962,7 @@ function toonSysteem(): string {
     </div>`)}</div>
     <div class="mt-5">${blok('Goed om te weten', `<ul class="list-disc space-y-2 px-8 py-4 text-sm leading-relaxed text-slate-700">
       <li>De bedragen komen van RevenueCat, die ze afleidt uit de aankopen bij Google. Wat Google werkelijk overmaakt staat in de Play Console bij Betalingen en kan een paar euro afwijken door wisselkoersen en late terugbetalingen.</li>
+      <li>De sleutel van RevenueCat en het geheim van de webhook staan in de database in een tabel die alleen de serverfunctie kan lezen. Het paneel krijgt de sleutel nooit terug.</li>
       <li>De volledige stappen voor het inrichten staan in <code>backend/EDGE_FUNCTIES.md</code> in de app-repository.</li>
       <li>Wie geen beheerder is ziet niets, ook niet met het adres van deze pagina: de database geeft alleen gegevens aan accounts in de tabel <code>admins</code>.</li>
     </ul>`)}</div>`;
@@ -934,6 +1042,8 @@ async function laadAbonnementen() {
 
 async function laad() {
   $('ververs').setAttribute('disabled', '');
+  S.hook = null;
+  S.sleutelMelding = null;
   const [, cijfers, tickets, notities, kerncijfers, fn] = await Promise.all([
     laadAbonnementen(), S.bron.maandcijfers(), S.bron.tickets(), S.bron.notities(), S.bron.kerncijfers(), S.bron.functie('status'),
   ]);
@@ -982,7 +1092,12 @@ function veiligTeken() {
   else if (S.view === 'abonnementen') {
     const el = document.getElementById('abo-tabel');
     if (el) el.innerHTML = aboTabel();
-  } else if (S.view === 'systeem' && !(S.sync && !S.sync.klaar && !S.sync.fout)) teken();
+  } else if (S.view === 'systeem' && !(S.sync && !S.sync.klaar && !S.sync.fout)) {
+    const bezig = document.activeElement instanceof HTMLInputElement
+      || !!(document.getElementById('rc-sleutel') as HTMLInputElement | null)?.value
+      || !!(document.getElementById('rc-project') as HTMLInputElement | null)?.value;
+    if (!bezig) teken();
+  }
 }
 
 function teken() {
@@ -1155,6 +1270,21 @@ document.addEventListener('click', (ev) => {
     case 'sync':
       void synchroniseer();
       break;
+    case 'rc-opslaan':
+      void bewaarSleutel();
+      break;
+    case 'hook-toon':
+      void toonHook();
+      break;
+    case 'kopieer': {
+      const bronEl = document.getElementById(d.doel ?? '') as HTMLInputElement | null;
+      if (!bronEl) break;
+      void navigator.clipboard.writeText(bronEl.value).then(
+        () => { el.textContent = 'Gekopieerd'; },
+        () => { bronEl.select(); el.textContent = 'Selecteer en kopieer zelf'; },
+      );
+      break;
+    }
     case 'omzet':
       void haalOmzet(true);
       break;
