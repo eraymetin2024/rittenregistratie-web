@@ -74,3 +74,9 @@ export const RELEASE = {
     'Sneller opstarten, en de back-up werkt ook bij een grote administratie',
   ],
 };
+
+// Het adres van het beheerpaneel, zonder schuine strepen. Bewust geen /admin,
+// /beheer of /login: daar zoeken scanners als eerste. Nergens naar linken.
+// Verander je dit, verander dan ook de location in nginx.conf: die zet de
+// koppen die zoekmachines en caches weghouden.
+export const BEHEER_PAD = 'kantoor-7h3k';

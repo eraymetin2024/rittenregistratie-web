@@ -1,0 +1,131 @@
+---
+// Het beheerpaneel. Het adres staat in consts.ts (BEHEER_PAD) en nergens op de
+// site: geen link, niet in de sitemap, niet in robots.txt. Dat laatste is met
+// opzet: een Disallow-regel zou het adres juist publiek maken, en een pagina
+// die Google niet mag ophalen kan ook zijn noindex niet laten zien.
+//
+// Het adres is geen beveiliging. Die zit in de database: alleen een account uit
+// de tabel admins krijgt gegevens terug. Het adres houdt alleen zoekmachines en
+// scanners weg die /admin en /login afgaan.
+//
+// Bewust geen Layout: geen navigatie, geen canonical, geen gedeelde koppen.
+import '../styles/global.css';
+import { BEHEER_PAD } from '../consts';
+
+export function getStaticPaths() {
+  return [{ params: { paneel: BEHEER_PAD } }];
+}
+
+const menu = [
+  ['overzicht', 'Overzicht'],
+  ['abonnementen', 'Abonnementen'],
+  ['inkomsten', 'Inkomsten'],
+  ['support', 'Support'],
+  ['gebruikers', 'Gebruikers'],
+  ['systeem', 'Systeem'],
+];
+---
+
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Beheer</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      /* Kleuren van de grafiek: drie vaste rollen, getoetst op kleurenblindheid. */
+      .grafiek {
+        color-scheme: light;
+        --reeks-1: #257de0;
+        --reeks-2: #f47230;
+        --reeks-3: #00b894;
+      }
+      .grafiek .staaf {
+        outline: none;
+      }
+      .grafiek .staaf:hover > rect:first-child,
+      .grafiek .staaf:focus-visible > rect:first-child {
+        fill: rgba(15, 16, 32, 0.05);
+      }
+      code {
+        border-radius: 4px;
+        background: #f1f5f9;
+        padding: 1px 5px;
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body class="bg-mist text-ink antialiased">
+    <p id="laden" class="grid min-h-screen place-items-center text-slate-500">Laden.</p>
+
+    <div id="inlog" class="grid hidden min-h-screen place-items-center px-4">
+      <form id="inlogformulier" class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8">
+        <img src="/logo.png" alt="" width="40" height="40" class="h-10 w-10 rounded-lg" />
+        <h1 class="mt-4 text-xl font-extrabold">Beheer</h1>
+        <p class="mt-1 text-sm text-slate-500">Alleen voor beheerders van Rittenregistratie.</p>
+        <label class="mt-6 block text-sm font-semibold" for="email">E-mailadres</label>
+        <input id="email" type="email" required autocomplete="username" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <label class="mt-4 block text-sm font-semibold" for="wachtwoord">Wachtwoord</label>
+        <input id="wachtwoord" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" />
+        <button id="inlogknop" type="submit" class="mt-6 w-full rounded-lg bg-merk px-4 py-2.5 font-semibold text-white hover:bg-merk-dark disabled:opacity-50">Inloggen</button>
+        <p id="inlogfout" class="mt-3 min-h-[1.25rem] text-sm text-red-700" role="alert"></p>
+      </form>
+    </div>
+
+    <div id="paneel" class="hidden">
+      <div class="min-h-screen lg:flex">
+        <aside class="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:flex-none lg:flex-col">
+          <div class="flex items-center gap-3 px-5 py-4">
+            <img src="/logo.png" alt="" width="32" height="32" class="h-8 w-8 rounded-lg" />
+            <span class="font-extrabold">Beheer</span>
+            <span id="demo" class="hidden rounded-full bg-goud px-2 py-0.5 text-xs font-bold text-ink">demo</span>
+          </div>
+          <nav id="menu" class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0" aria-label="Beheer">
+            {menu.map(([id, naam]) => (
+              <button
+                type="button"
+                data-view={id}
+                class="flex flex-none items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white data-[actief=true]:bg-white/15 data-[actief=true]:text-white"
+              >
+                {naam}
+                {id === 'support' && <span id="badge-support" class="ml-auto hidden rounded-full bg-merk px-1.5 text-xs font-bold text-white" />}
+              </button>
+            ))}
+          </nav>
+          <div class="hidden border-t border-white/10 px-5 py-4 text-sm lg:block">
+            <p id="wie" class="truncate text-slate-300"></p>
+            <button id="uitloggen" type="button" class="mt-1 text-slate-400 underline hover:text-white">Uitloggen</button>
+          </div>
+        </aside>
+
+        <div class="min-w-0 flex-1">
+          <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-5 py-4 sm:px-8">
+            <h1 id="titel" class="text-xl font-extrabold"></h1>
+            <span id="bijgewerkt" class="text-sm text-slate-500"></span>
+            <button id="ververs" type="button" class="ml-auto rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold hover:border-merk hover:text-merk disabled:opacity-50">Verversen</button>
+            <button id="uitloggen-mobiel" type="button" class="text-sm text-slate-500 underline lg:hidden">Uitloggen</button>
+          </header>
+          <main id="inhoud" class="px-5 py-6 sm:px-8"></main>
+        </div>
+      </div>
+    </div>
+
+    <div id="lade" class="fixed inset-0 z-50 hidden">
+      <div data-actie="lade-dicht" class="absolute inset-0 bg-ink/40"></div>
+      <aside id="lade-inhoud" class="absolute inset-y-0 right-0 w-full max-w-xl overflow-y-auto bg-white p-6 shadow-soft" aria-label="Abonnement"></aside>
+    </div>
+
+    <script>
+      import '../beheer/app';
+    </script>
+  </body>
+</html>

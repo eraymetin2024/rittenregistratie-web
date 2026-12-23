@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
+import { BEHEER_PAD } from './src/consts.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -8,8 +9,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     tailwind(),
-    // /admin is het interne beheerpaneel: noindex én niet in de sitemap.
-    sitemap({ filter: (page) => !page.includes('/admin') && !page.includes('/wachtwoord') }),
+    // Het beheerpaneel en de wachtwoordpagina horen niet in de sitemap.
+    sitemap({ filter: (page) => !page.includes('/' + BEHEER_PAD) && !page.includes('/wachtwoord') }),
   ],
   build: { inlineStylesheets: 'auto' },
   compressHTML: true,
