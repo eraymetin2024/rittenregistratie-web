@@ -46,6 +46,8 @@ const jsonldArray = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
     <title>{volledigeTitel}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <!-- Eigendomsbewijs voor Google Search Console. Laten staan: zonder deze regel vervalt de verificatie. -->
+    <meta name="google-site-verification" content="q3n53D04jyViwwl47XBzSa5B2unzjY40tJJRX6tFIas" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#0B1020" />
     <meta name="generator" content={Astro.generator} />
