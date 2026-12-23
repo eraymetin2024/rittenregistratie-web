@@ -9,7 +9,10 @@
 // lege lijsten terug (Row-Level Security) en van de functie een weigering.
 
 import { supabase, SUPABASE_ANON, SUPABASE_URL } from '../lib/supabase';
+import type { Gebruiker, Gebruiksanalyse } from './analyse';
 import type { Abonnement, Maandcijfer, RcEvent } from './reken';
+
+export type { Gebruiker, Gebruiksanalyse } from './analyse';
 
 export interface Ticket {
   id: string;
@@ -27,19 +30,6 @@ export interface Ticket {
   status: string;
   antwoord: string | null;
   beantwoord_op: string | null;
-}
-
-export interface Gebruiker {
-  id: string;
-  email: string | null;
-  aangemaakt_op: string;
-  laatst_ingelogd: string | null;
-  bevestigd: boolean;
-  voertuigen: number;
-  ritten: number;
-  laatste_rit: string | null;
-  tickets: number;
-  totaal: number;
 }
 
 export interface StatusRij {
@@ -75,7 +65,11 @@ export interface Bron {
   bewaarNotitie(id: string, tekst: string): Promise<string | null>;
   verwijderTicket(id: string): Promise<string | null>;
   kerncijfers(): Promise<Record<string, number> | null>;
-  gebruikers(zoek: string): Promise<Lijst<Gebruiker>>;
+  /// Alle accounts met hun gebruik. `beperkt` is waar zolang de analysemigratie
+  /// niet is uitgevoerd: dan komt de lijst uit de oude functie, zonder de
+  /// kolommen over gebruik.
+  gebruikers(): Promise<Lijst<Gebruiker> & { beperkt: boolean }>;
+  analyse(): Promise<Gebruiksanalyse | null>;
   functie(actie: string, extra?: Record<string, unknown>): Promise<Antwoord>;
 }
 
@@ -150,7 +144,7 @@ const echt: Bron = {
     const { data, error } = await supabase.from('support_tickets').delete().eq('id', id).select('id');
     if (error) return error.message;
     // Zonder de verwijderregel in de database gebeurt er niets, zonder foutmelding.
-    return data && data.length > 0 ? null : 'Verwijderen is nog niet toegestaan: voer eerst de migratie uit.';
+    return data && data.length > 0 ? null : 'Silme henüz açık değil: önce SQL dosyasını çalıştır (Ayarlar sayfası).';
   },
 
   async kerncijfers() {
@@ -158,10 +152,28 @@ const echt: Bron = {
     return error || !data ? null : (data as Record<string, number>);
   },
 
-  async gebruikers(zoek) {
-    const { data, error } = await supabase.rpc('admin_gebruikers', { p_zoek: zoek || null, p_limit: 300, p_offset: 0 });
-    if (error) return { rijen: [], ontbreekt: BESTAAT_NIET.includes(error.code ?? ''), fout: error.message };
-    return { rijen: (data ?? []) as Gebruiker[], ontbreekt: false };
+  async gebruikers() {
+    const nieuw = await supabase.rpc('admin_gebruikers_alles');
+    if (!nieuw.error) return { rijen: (nieuw.data ?? []) as Gebruiker[], ontbreekt: false, beperkt: false };
+    if (!BESTAAT_NIET.includes(nieuw.error.code ?? '')) {
+      return { rijen: [], ontbreekt: false, beperkt: false, fout: nieuw.error.message };
+    }
+    const rijen: Gebruiker[] = [];
+    while (rijen.length < 20000) {
+      const { data, error } = await supabase.rpc('admin_gebruikers', { p_zoek: null, p_limit: 500, p_offset: rijen.length });
+      if (error) return { rijen, ontbreekt: BESTAAT_NIET.includes(error.code ?? ''), beperkt: true, fout: error.message };
+      const stuk = (data ?? []) as Partial<Gebruiker>[];
+      if (stuk.length === 0) break;
+      rijen.push(...stuk.map((g) => ({
+        aanmelding: null, ritten_7d: 0, ritten_30d: 0, ritten_auto: 0, km: 0, eerste_rit: null, kosten: 0, laatst_actief: null, ...g,
+      }) as Gebruiker));
+    }
+    return { rijen, ontbreekt: false, beperkt: true };
+  },
+
+  async analyse() {
+    const { data, error } = await supabase.rpc('admin_analyse');
+    return error || !data ? null : (data as Gebruiksanalyse);
   },
 
   async functie(actie, extra = {}) {

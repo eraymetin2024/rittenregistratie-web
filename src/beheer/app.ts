@@ -1,121 +1,32 @@
 // Het beheerpaneel. Draait in de browser tegen Supabase; de site blijft een
-// statische build. Rekenen gebeurt in reken.ts, gegevens ophalen in data.ts,
-// hier staat alleen wat je ziet en waar je op klikt.
+// statische build. Rekenen gebeurt in reken.ts en analyse.ts, gegevens ophalen
+// in data.ts, bouwstenen staan in ui.ts en het analysescherm in analiz.ts. Hier
+// staat de rest van wat je ziet en waar je op klikt.
+//
+// Het paneel is Turks, voor de eigenaar; de standaardantwoorden aan klanten zijn
+// Nederlands. Bedragen zijn in euro's.
 //
 // Alles wat uit de database komt gaat door esc() voor het in de pagina
 // belandt: een supportbericht is tekst van een onbekende.
 
-import { kiesBron, type Antwoord, type Bron, type Gebruiker, type StatusRij, type Ticket } from './data';
+import { kiesBron, type Antwoord, type Bron, type Gebruiker, type Gebruiksanalyse, type StatusRij, type Ticket } from './data';
+import * as A from './analyse';
 import * as R from './reken';
 import type { Abonnement, Maandcijfer, RcEvent, Status } from './reken';
+import { aannames, aiBlok, DOEL, leesAanname, projectieUit, toonAnaliz, type AnalizStand } from './analiz';
 import { SJABLONEN } from './sjablonen';
+import {
+  afstand, badge, blok, CATEGORIE, chip, csvBedrag, csvDatum, dag, dagTijd, downloadCsv, esc, euro, euro0, eventNaam, getal, klantNaam,
+  knop, knopVol, leeg, maandNaam, melding, naarView, periodeNaam, procent, REDEN, sorteerKop, statusBadge, STATUS_KLEUR, staven, tegel,
+  TICKET_KLEUR, TICKET_STATUS, TITEL, toonTip, veld, vergelijk, voet, type Sortering, type View,
+} from './ui';
 import { PRIJZEN } from '../consts';
 
-type View = 'overzicht' | 'abonnementen' | 'inkomsten' | 'support' | 'gebruikers' | 'systeem';
-
-const TITEL: Record<View, string> = {
-  overzicht: 'Overzicht',
-  abonnementen: 'Abonnementen',
-  inkomsten: 'Inkomsten',
-  support: 'Support',
-  gebruikers: 'Gebruikers',
-  systeem: 'Systeem',
-};
-
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const esc = (s: unknown) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const slaap = (msec: number) => new Promise((r) => setTimeout(r, msec));
 
 const bedrag = (s: string) => Number(s.replace(/[^\d,]/g, '').replace(',', '.'));
 const STANDAARD = { maand: bedrag(PRIJZEN.maand), jaar: bedrag(PRIJZEN.jaar) };
-
-const EUR = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
-const euro = (n: number | null | undefined, geschat = false) =>
-  n === null || n === undefined || !Number.isFinite(n) ? '-' : (geschat && Math.abs(n) >= 0.005 ? '≈ ' : '') + EUR.format(n);
-const dag = (s: string | Date | null | undefined) =>
-  s ? new Date(s).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-const dagTijd = (s: string | null | undefined) =>
-  s ? new Date(s).toLocaleString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
-const maandNaam = (m: string, kort = false) => {
-  const [j, mnd] = m.split('-').map(Number);
-  return new Date(j, mnd - 1, 1).toLocaleDateString('nl-NL', kort ? { month: 'short' } : { month: 'long', year: 'numeric' });
-};
-/// "over 3 dagen", "gisteren", "5 dagen geleden"
-function afstand(s: string | Date | null | undefined): string {
-  if (!s) return '';
-  const d = new Date(s);
-  const nu = new Date();
-  const dagen = Math.round(
-    (new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() -
-      new Date(nu.getFullYear(), nu.getMonth(), nu.getDate()).getTime()) / 86400000,
-  );
-  if (dagen === 0) return 'vandaag';
-  if (dagen === 1) return 'morgen';
-  if (dagen === -1) return 'gisteren';
-  return dagen > 0 ? `over ${dagen} dagen` : `${-dagen} dagen geleden`;
-}
-
-const STATUS_KLEUR: Record<Status, string> = {
-  actief: 'bg-emerald-50 text-emerald-800',
-  proef: 'bg-sky-50 text-sky-800',
-  opgezegd: 'bg-amber-50 text-amber-900',
-  betaalprobleem: 'bg-red-50 text-red-800',
-  verlopen: 'bg-slate-100 text-slate-600',
-  terugbetaald: 'bg-rose-50 text-rose-800',
-  eenmalig: 'bg-violet-50 text-violet-800',
-  cadeau: 'bg-slate-100 text-slate-600',
-};
-const badge = (tekst: string, kleur: string) =>
-  `<span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${kleur}">${esc(tekst)}</span>`;
-const statusBadge = (s: Status) => badge(R.STATUS_NAAM[s], STATUS_KLEUR[s]);
-
-const REDEN: Record<string, string> = {
-  UNSUBSCRIBE: 'zelf opgezegd',
-  COMMITMENT_UNSUBSCRIBE: 'zelf opgezegd',
-  BILLING_ERROR: 'betaling mislukt',
-  DEVELOPER_INITIATED: 'door ons beëindigd',
-  PRICE_INCREASE: 'prijsverhoging niet geaccepteerd',
-  CUSTOMER_SUPPORT: 'terugbetaald door Google',
-  SUBSCRIPTION_PAUSED: 'gepauzeerd',
-  UNKNOWN: 'reden onbekend',
-};
-
-function eventNaam(e: RcEvent): string {
-  if (e.type === 'INITIAL_PURCHASE') return e.periode_type === 'trial' ? 'Proefperiode gestart' : 'Nieuwe aankoop';
-  if (e.type === 'RENEWAL') return e.proef_conversie ? 'Proef werd betaald' : 'Verlenging';
-  if (e.type === 'CANCELLATION') return e.reden === 'CUSTOMER_SUPPORT' || (e.prijs ?? 0) < 0 ? 'Terugbetaling' : 'Opzegging';
-  return ({
-    UNCANCELLATION: 'Opzegging ingetrokken',
-    EXPIRATION: 'Verlopen',
-    BILLING_ISSUE: 'Betaling mislukt',
-    PRODUCT_CHANGE: 'Ander abonnement gekozen',
-    SUBSCRIPTION_PAUSED: 'Gepauzeerd',
-    SUBSCRIPTION_EXTENDED: 'Periode verlengd',
-    NON_RENEWING_PURCHASE: 'Eenmalige aankoop',
-    TRANSFER: 'Overgedragen naar ander account',
-    REFUND_REVERSED: 'Terugbetaling teruggedraaid',
-    TEST: 'Testbericht',
-  } as Record<string, string>)[e.type] ?? e.type;
-}
-
-const klantNaam = (a: { email: string | null; klant_id: string }) =>
-  a.email ?? (a.klant_id.startsWith('$RCAnonymousID:') ? `Zonder account (${a.klant_id.slice(-6)})` : a.klant_id.slice(0, 13));
-const periodeNaam = (p: string | null) =>
-  ({ maand: 'Maand', jaar: 'Jaar', week: 'Week', eenmalig: 'Eenmalig' } as Record<string, string>)[p ?? ''] ?? 'Onbekend';
-
-const CATEGORIE: Record<string, string> = {
-  hulp: 'Hulp nodig', bug: 'Er gaat iets mis', factuur: 'Facturen & abonnement', idee: 'Idee of verzoek', overig: 'Iets anders',
-};
-const TICKET_STATUS: Record<string, string> = {
-  nieuw: 'Nieuw', in_behandeling: 'In behandeling', beantwoord: 'Beantwoord', gesloten: 'Afgerond',
-};
-const TICKET_KLEUR: Record<string, string> = {
-  nieuw: 'bg-merk/10 text-merk-dark',
-  in_behandeling: 'bg-amber-50 text-amber-900',
-  beantwoord: 'bg-emerald-50 text-emerald-800',
-  gesloten: 'bg-slate-100 text-slate-600',
-};
 
 // ---------------------------------------------------------------------------
 // Stand
@@ -133,7 +44,9 @@ const S = {
   notities: new Map<string, string>(),
   kerncijfers: null as Record<string, number> | null,
   gebruikers: null as Gebruiker[] | null,
-  gebruikersOntbreekt: false,
+  gebruikersBeperkt: false,
+  gebruikersFout: null as string | null,
+  gebruik: null as Gebruiksanalyse | null,
   fn: null as Antwoord | null,
   rc: null as Antwoord | null,
   ontbreekt: { abonnementen: false, notities: false },
@@ -143,13 +56,22 @@ const S = {
   factor: { factor: 0.7, bron: 'aanname' } as R.NettoFactor,
   verwacht: [] as R.MaandVerwachting[],
   perAbo: new Map<string, RcEvent[]>(),
+  perGebruiker: new Map<string, Gebruiker>(),
+  aboBij: new Map<string, Abonnement>(),
+  an: null as A.Analyse | null,
   // weergave
-  af: { status: 'lopend', periode: 'alle', zoek: '', sandbox: false, sorteer: 'volgende' },
+  af: { status: 'lopend', periode: 'alle', gebruik: 'alle', zoek: '', sandbox: false },
+  as: { kolom: 'volgende', af: false } as Sortering,
   tf: { status: 'open', zoek: '' },
   ticket: null as string | null,
-  gz: '',
+  gf: { filter: 'alle', zoek: '', max: 200 },
+  gs: { kolom: 'kayit', af: true } as Sortering,
+  scenario: 'mevcut' as A.Scenario,
+  eigen: {} as Partial<A.Aannames>,
+  ai: { bezig: false, fout: null as string | null },
   hook: null as Antwoord | null,
   sleutelMelding: null as null | { tekst: string; goed: boolean },
+  aiMelding: null as null | { tekst: string; goed: boolean },
   sync: null as null | { verwerkt: number; gevonden: number; fouten: number; klaar: boolean; fout: string | null },
   omzetBezig: false,
 };
@@ -167,42 +89,19 @@ function herbereken() {
     lijst.push(e);
     S.perAbo.set(e.abonnement_id, lijst);
   }
+  S.perGebruiker = new Map((S.gebruikers ?? []).map((g) => [g.id, g]));
+  const per = new Map<string, Abonnement[]>();
+  for (const a of S.abos) if (a.user_id) per.set(a.user_id, [...(per.get(a.user_id) ?? []), a]);
+  S.aboBij = new Map();
+  for (const [id, rijen] of per) {
+    const a = A.aboVan(rijen, id, nu);
+    if (a) S.aboBij.set(id, a);
+  }
+  S.an = A.analyseer(S.abos, S.gebruikers, nu, S.kader, S.factor.factor);
 }
 
 const fnWerkt = () => !!S.fn && !S.fn.fout;
 const openTickets = () => S.tickets.filter((t) => t.status === 'nieuw' || t.status === 'in_behandeling').length;
-
-// ---------------------------------------------------------------------------
-// Bouwstenen
-// ---------------------------------------------------------------------------
-
-const tegel = (label: string, waarde: string, sub = '', nadruk = '') => `
-  <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">${label}</p>
-    <p class="mt-1 text-2xl font-extrabold tabular-nums ${nadruk}">${waarde}</p>
-    ${sub ? `<p class="mt-1 text-xs leading-snug text-slate-500">${sub}</p>` : ''}
-  </div>`;
-
-const blok = (titel: string, inhoud: string, rechts = '') => `
-  <section class="min-w-0 rounded-xl border border-slate-200 bg-white">
-    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
-      <h2 class="font-bold">${titel}</h2>${rechts ? `<div class="ml-auto">${rechts}</div>` : ''}
-    </div>
-    ${inhoud}
-  </section>`;
-
-const melding = (soort: 'info' | 'let-op' | 'fout', tekst: string) => {
-  const kleur = soort === 'fout' ? 'border-red-200 bg-red-50 text-red-900'
-    : soort === 'let-op' ? 'border-amber-200 bg-amber-50 text-amber-900'
-    : 'border-slate-200 bg-white text-slate-700';
-  return `<div class="rounded-xl border px-4 py-3 text-sm ${kleur}">${tekst}</div>`;
-};
-
-const leeg = (tekst: string) => `<p class="px-4 py-8 text-center text-sm text-slate-500">${tekst}</p>`;
-const knop = 'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold hover:border-merk hover:text-merk disabled:opacity-50';
-const knopVol = 'rounded-lg bg-merk px-3 py-1.5 text-sm font-semibold text-white hover:bg-merk-dark disabled:opacity-50';
-const veld = 'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm';
-const naarView = (v: View, tekst: string) => `<button data-actie="view" data-view="${v}" class="font-semibold text-merk underline">${tekst}</button>`;
 
 // ---------------------------------------------------------------------------
 // Overzicht
@@ -213,16 +112,16 @@ const naarView = (v: View, tekst: string) => `<button data-actie="view" data-vie
 function meldingen(metVandaag = false): string {
   const uit: string[] = [];
   if (S.ontbreekt.abonnementen) {
-    uit.push(melding('let-op', `De database kent nog geen abonnementen. Voer eerst het SQL-script uit; de stappen staan bij ${naarView('systeem', 'Systeem')}.`));
+    uit.push(melding('let-op', `Veritabanında abonelik tabloları henüz yok. Önce SQL dosyasını çalıştır; adımlar ${naarView('systeem', 'Ayarlar')} sayfasında.`));
   } else if (!fnWerkt()) {
-    uit.push(melding('let-op', `De serverfunctie voor het beheer is niet bereikbaar. Abonnementen en omzet worden daardoor niet bijgewerkt. Zie ${naarView('systeem', 'Systeem')}.`));
+    uit.push(melding('let-op', `Sunucudaki yönetim fonksiyonuna ulaşılamıyor, bu yüzden abonelikler ve gelir güncellenmiyor. ${naarView('systeem', 'Ayarlar')} sayfasına bak.`));
   } else if (S.kern && S.abos.length > 0 && !S.status.has('webhook')) {
-    uit.push(melding('let-op', `Er is nog geen bericht van RevenueCat binnengekomen. Zonder de webhook zie je verlengingen en opzeggingen pas na een synchronisatie. Zie ${naarView('systeem', 'Systeem')}.`));
+    uit.push(melding('let-op', `RevenueCat'ten henüz mesaj gelmedi. Webhook olmadan yenileme ve iptaller ancak senkronizasyondan sonra görünür. ${naarView('systeem', 'Ayarlar')} sayfasına bak.`));
   }
   const open = metVandaag ? openTickets() : 0;
-  if (open > 0) uit.push(melding('info', `${open} supportbericht${open === 1 ? '' : 'en'} wacht${open === 1 ? '' : 'en'} op antwoord. ${naarView('support', 'Naar support')}`));
+  if (open > 0) uit.push(melding('info', `${open} destek mesajı cevap bekliyor. ${naarView('support', 'Desteğe git')}`));
   const bp = metVandaag ? S.kern?.status.betaalprobleem ?? 0 : 0;
-  if (bp > 0) uit.push(melding('info', `Bij ${bp} abonnement${bp === 1 ? '' : 'en'} is de betaling mislukt. Google probeert het nog een paar dagen opnieuw.`));
+  if (bp > 0) uit.push(melding('info', `${bp} abonelikte ödeme alınamadı. Google birkaç gün daha tekrar dener.`));
   return uit.length ? `<div class="mb-5 space-y-2">${uit.join('')}</div>` : '';
 }
 
@@ -230,25 +129,25 @@ function uitbetalingBlok(): string {
   const rijen = R.uitbetalingen(S.cijfers, new Date()).map((u) => {
     const nogTeKomen = u.lopend ? (S.verwacht[0]?.bruto ?? 0) * S.factor.factor : 0;
     const toelichting = u.lopend
-      ? `stand tot nu toe${nogTeKomen > 0 ? `, nog ${euro(nogTeKomen, true)} verwacht deze maand` : ''}`
-      : 'maand is afgesloten';
+      ? `şu ana kadarki tutar${nogTeKomen > 0 ? `, bu ay ${euro(nogTeKomen, true)} daha bekleniyor` : ''}`
+      : 'ay kapandı';
     return `<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3">
       <div class="min-w-0 flex-1">
-        <p class="font-semibold">Opbrengst ${esc(maandNaam(u.over))}</p>
-        <p class="text-xs text-slate-500">Op je rekening rond ${dag(u.rond)} (${afstand(u.rond)}); ${toelichting}</p>
+        <p class="font-semibold">${esc(maandNaam(u.over))} geliri</p>
+        <p class="text-xs text-slate-500">Hesabına yaklaşık ${dag(u.rond)} (${afstand(u.rond)}); ${toelichting}</p>
       </div>
       <p class="text-lg font-extrabold tabular-nums">${u.netto === null ? '-' : euro(u.netto)}</p>
     </div>`;
   });
-  return blok('Uitbetaling door Google', `<div class="divide-y divide-slate-100">${rijen.join('')}</div>
-    <p class="border-t border-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-500">Netto volgens RevenueCat, na btw en de commissie van Google. Het bedrag dat Google overmaakt kan iets afwijken; het definitieve bedrag staat in de Play Console bij Betalingen.</p>`);
+  return blok('Google ödemesi', `<div class="divide-y divide-slate-100">${rijen.join('')}</div>
+    ${voet("RevenueCat'e göre net tutar, KDV ve Google komisyonu düşülmüş. Google'ın yatırdığı tutar biraz farklı olabilir; kesin tutar Play Console'da Ödemeler bölümünde.")}`);
 }
 
 function toonOverzicht(): string {
   // Zolang de database nog niet is ingericht valt er niets te tellen. Dan geen
   // rij nullen, alleen wat al wel werkt.
   if (S.ontbreekt.abonnementen) {
-    return `${meldingen(true)}<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">${tegel('Open supportberichten', String(openTickets()), `${S.tickets.length} berichten in totaal`)}</div>`;
+    return `${meldingen(true)}<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">${tegel('Açık destek mesajı', String(openTickets()), `Toplam ${S.tickets.length} mesaj`)}</div>`;
   }
   const k = S.kern!;
   const nu = new Date();
@@ -259,31 +158,31 @@ function toonOverzicht(): string {
   const f = S.factor.factor;
 
   const geld = [
-    tegel('Maandomzet (MRR)', euro(k.mrr, k.mrrGeschat), `Per jaar ${euro(k.mrr * 12, k.mrrGeschat)}. Jaarabonnementen tellen voor een twaalfde mee.`),
-    tegel('Netto deze maand', cijfer?.netto != null ? euro(cijfer.netto) : '-', cijfer?.bruto != null ? `Bruto ${euro(cijfer.bruto)}, tot en met vandaag` : (S.omzetBezig ? 'Cijfers worden opgehaald' : 'Nog geen cijfers van RevenueCat')),
-    tegel('Nog verwacht deze maand', v0 ? euro(v0.bruto * f, true) : '-', v0 ? `${v0.aantal} verlenging${v0.aantal === 1 ? '' : 'en'}, bruto ${euro(v0.bruto)}` : ''),
-    tegel('Verwacht volgende maand', v1 ? euro(v1.bruto * f, true) : '-', v1 ? `${v1.aantal} verlenging${v1.aantal === 1 ? '' : 'en'}, bruto ${euro(v1.bruto)}${v1.proefAantal ? `; plus ${euro(v1.proefBruto)} als proefklanten blijven` : ''}` : ''),
+    tegel('Aylık gelir (MRR)', euro(k.mrr, k.mrrGeschat), `Yılda ${euro(k.mrr * 12, k.mrrGeschat)}. Yıllık aboneliklerin on ikide biri sayılır.`),
+    tegel('Bu ay net', cijfer?.netto != null ? euro(cijfer.netto) : '-', cijfer?.bruto != null ? `Brüt ${euro(cijfer.bruto)}, bugüne kadar` : (S.omzetBezig ? 'Rakamlar alınıyor' : "RevenueCat'ten henüz rakam yok")),
+    tegel('Bu ay daha beklenen', v0 ? euro(v0.bruto * f, true) : '-', v0 ? `${v0.aantal} yenileme, brüt ${euro(v0.bruto)}` : ''),
+    tegel('Gelecek ay beklenen', v1 ? euro(v1.bruto * f, true) : '-', v1 ? `${v1.aantal} yenileme, brüt ${euro(v1.bruto)}${v1.proefAantal ? `; denemedekiler kalırsa ${euro(v1.proefBruto)} daha` : ''}` : ''),
   ];
   const zeven = nu.getTime() + 7 * 86400000;
   const proefBijnaKlaar = S.abos.filter((a) => !a.sandbox && R.statusVan(a, nu) === 'proef' && new Date(a.verloopt_op!).getTime() < zeven).length;
   const klanten = [
-    tegel('Betalende abonnementen', String(k.betalend), `${k.betalendMaand} per maand, ${k.betalendJaar} per jaar. Nieuw in 30 dagen: ${k.nieuw30}`),
-    tegel('Proefperiodes', String(k.status.proef), `${proefBijnaKlaar} lopen binnen een week af`),
-    tegel('Opgezegd, loopt nog', String(k.status.opgezegd), `Opgezegd in 30 dagen: ${k.opgezegd30}. Verlopen in 30 dagen: ${k.verlopen30}`),
-    tegel('Betaalproblemen', String(k.status.betaalprobleem), 'Betaling mislukt, Google probeert opnieuw', k.status.betaalprobleem > 0 ? 'text-red-700' : ''),
+    tegel('Ücretli abonelik', String(k.betalend), `${k.betalendMaand} aylık, ${k.betalendJaar} yıllık. Son 30 günde yeni: ${k.nieuw30}`),
+    tegel('Deneme süresinde', String(k.status.proef), `${proefBijnaKlaar} tanesi bir hafta içinde bitiyor`),
+    tegel('İptal etti, süresi devam ediyor', String(k.status.opgezegd), `Son 30 günde iptal: ${k.opgezegd30}, biten: ${k.verlopen30}`),
+    tegel('Ödeme sorunu', String(k.status.betaalprobleem), 'Ödeme alınamadı, Google tekrar deniyor', k.status.betaalprobleem > 0 ? 'text-red-700' : ''),
   ];
 
   const komend = R.afschrijvingen(S.abos, nu, new Date(nu.getTime() + 45 * 86400000), S.kader).slice(0, 8);
-  const komendHtml = komend.length === 0 ? leeg('Geen afschrijvingen in de komende 45 dagen.') : `<ul class="divide-y divide-slate-100">${komend.map((x) => `
+  const komendHtml = komend.length === 0 ? leeg('Önümüzdeki 45 günde ödeme yok.') : `<ul class="divide-y divide-slate-100">${komend.map((x) => `
     <li><button data-actie="abo" data-id="${esc(x.abonnement.id)}" class="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-mist">
       <span class="w-24 flex-none text-sm tabular-nums text-slate-600">${dag(x.datum)}</span>
       <span class="min-w-0 flex-1 truncate text-sm">${esc(klantNaam(x.abonnement))}</span>
-      ${x.proef ? badge('na proef', STATUS_KLEUR.proef) : ''}
+      ${x.proef ? badge('deneme sonrası', STATUS_KLEUR.proef) : ''}
       <span class="text-sm font-semibold tabular-nums">${euro(x.bedrag, x.geschat)}</span>
     </button></li>`).join('')}</ul>`;
 
   const laatst = S.events.filter((e) => !e.sandbox && e.type !== 'TEST').slice(0, 8);
-  const laatstHtml = laatst.length === 0 ? leeg('Nog geen berichten van RevenueCat.') : `<ul class="divide-y divide-slate-100">${laatst.map((e) => `
+  const laatstHtml = laatst.length === 0 ? leeg("RevenueCat'ten henüz mesaj yok.") : `<ul class="divide-y divide-slate-100">${laatst.map((e) => `
     <li><button ${e.abonnement_id ? `data-actie="abo" data-id="${esc(e.abonnement_id)}"` : 'disabled'} class="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-mist">
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-semibold">${esc(eventNaam(e))}</span>
@@ -293,25 +192,38 @@ function toonOverzicht(): string {
     </button></li>`).join('')}</ul>`;
 
   const kc = S.kerncijfers;
-  const accounts = kc ? `<div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    ${tegel('Accounts', String(kc.accounts ?? 0), `Nieuw: ${kc.accounts_7d ?? 0} in 7 dagen, ${kc.accounts_30d ?? 0} in 30 dagen`)}
-    ${tegel('Ingelogd in 30 dagen', String(kc.ingelogd_30d ?? 0), 'Accounts die de app met inlog gebruikten')}
-    ${tegel('Ritten in de cloud', String(kc.ritten_30d ?? 0), `Laatste 30 dagen, waarvan ${kc.ritten_auto_30d ?? 0} automatisch. Alleen van wie back-up gebruikt.`)}
-    ${tegel('Open supportberichten', String(openTickets()), `${S.tickets.length} berichten in totaal`)}
+  const accounts = kc ? `<div class="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+    ${tegel('Hesap', getal(kc.accounts ?? 0), `Yeni: 7 günde ${kc.accounts_7d ?? 0}, 30 günde ${kc.accounts_30d ?? 0}`)}
+    ${tegel('Son 30 günde giriş yapan', getal(kc.ingelogd_30d ?? 0), 'Hesabıyla yeniden giriş yapanlar')}
+    ${tegel('Buluttaki yolculuklar', getal(kc.ritten_30d ?? 0), `Son 30 gün, ${getal(kc.ritten_auto_30d ?? 0)} tanesi otomatik. Yalnızca yedek kullananlar.`)}
+    ${tegel('Açık destek mesajı', String(openTickets()), `Toplam ${S.tickets.length} mesaj`)}
   </div>` : '';
 
+  const personen = (soort: 'aangemaakt_op' | 'laatst_ingelogd') => {
+    const rijen = [...(S.gebruikers ?? [])].filter((g) => g[soort]).sort((a, b) => vergelijk(a[soort], b[soort], true)).slice(0, 6);
+    return rijen.length === 0 ? leeg(S.gebruikers === null ? 'Yükleniyor.' : 'Henüz yok.') : `<ul class="divide-y divide-slate-100">${rijen.map((g) => `
+      <li><button data-actie="gebruiker" data-id="${esc(g.id)}" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-mist">
+        <span class="min-w-0 flex-1 truncate">${esc(g.email ?? '(e-posta yok)')}</span>${S.aboBij.has(g.id) ? statusBadge(R.statusVan(S.aboBij.get(g.id)!, nu)) : ''}
+        <span class="flex-none text-xs tabular-nums text-slate-500">${dagTijd(g[soort])}</span></button></li>`).join('')}</ul>`;
+  };
+
   const rc = S.rc?.cijfers as { id: string; name: string; value: number; unit: string; period: string }[] | undefined;
-  const rcHtml = rc && rc.length ? `<div class="mt-5">${blok('Volgens RevenueCat', `<dl class="grid gap-x-6 gap-y-3 px-4 py-4 sm:grid-cols-3 xl:grid-cols-6">${rc.map((m) => `
-    <div><dt class="text-xs text-slate-500">${esc(m.name)}${m.period === 'P28D' ? ' (28 dagen)' : ''}</dt>
-    <dd class="font-bold tabular-nums">${m.unit === '$' ? euro(m.value) : esc(new Intl.NumberFormat('nl-NL').format(m.value))}</dd></div>`).join('')}</dl>
-    <p class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">RevenueCat telt zelf, op basis van alle aankopen. Wijkt een getal af van het paneel, dan is een synchronisatie nodig (Systeem).</p>`)}</div>` : '';
+  const RC_NAAM: Record<string, string> = {
+    active_subscriptions: 'Aktif abonelik', active_trials: 'Aktif deneme', mrr: 'MRR', revenue: 'Gelir', new_customers: 'Yeni müşteri', active_users: 'Aktif kullanıcı',
+  };
+  const rcHtml = rc && rc.length ? `<div class="mt-5">${blok("RevenueCat'e göre", `<dl class="grid gap-x-6 gap-y-3 px-4 py-4 sm:grid-cols-3 xl:grid-cols-6">${rc.map((m) => `
+    <div><dt class="text-xs text-slate-500">${esc(RC_NAAM[m.id] ?? m.name)}${m.period === 'P28D' ? ' (28 gün)' : ''}</dt>
+    <dd class="font-bold tabular-nums">${m.unit === '$' ? euro(m.value) : esc(getal(m.value, 2))}</dd></div>`).join('')}</dl>
+    ${voet('RevenueCat bütün satın almalardan kendi sayar. Paneldeki bir rakam buna uymuyorsa Ayarlar sayfasından senkronizasyon yap.')}`)}</div>` : '';
 
   return `${meldingen(true)}
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">${geld.join('')}</div>
-    <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">${klanten.join('')}</div>
+    <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">${geld.join('')}</div>
+    <div class="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4">${klanten.join('')}</div>
     <div class="mt-5 grid gap-5 xl:grid-cols-2">
-      ${blok('Komende afschrijvingen', komendHtml, naarView('abonnementen', 'Alle abonnementen'))}
-      ${blok('Laatste gebeurtenissen', laatstHtml)}
+      ${blok('Yaklaşan ödemeler', komendHtml, naarView('abonnementen', 'Tüm abonelikler'))}
+      ${blok('Son olaylar', laatstHtml)}
+      ${blok('Son kayıt olanlar', personen('aangemaakt_op'), naarView('gebruikers', 'Tüm kullanıcılar'))}
+      ${blok('Son giriş yapanlar', personen('laatst_ingelogd'))}
     </div>
     <div class="mt-5">${uitbetalingBlok()}</div>
     ${accounts}${rcHtml}`;
@@ -335,6 +247,50 @@ function betaaldDoor(a: Abonnement): { n: number; bruto: number } {
   return { n, bruto };
 }
 
+const GEBRUIK_KLEUR: Record<A.Gebruik, string> = {
+  yogun: 'bg-violet-50 text-violet-800',
+  aktif: 'bg-emerald-50 text-emerald-800',
+  pasif: 'bg-amber-50 text-amber-900',
+  bos: 'bg-slate-100 text-slate-600',
+};
+const GEBRUIK_UITLEG: Record<A.Gebruik, string> = {
+  yogun: 'Son 30 günde 20 veya daha fazla yolculuk',
+  aktif: 'Son 30 günde en az bir yolculuk',
+  pasif: 'Eskiden yolculuk kaydetti, son 30 günde hiç yok',
+  bos: 'Bulutta yolculuk yok: ya kullanmıyor ya da yedeği kapalı',
+};
+const gebruikBadge = (g: Gebruiker) => {
+  const s = A.gebruikVan(g);
+  return badge(A.GEBRUIK_NAAM[s], GEBRUIK_KLEUR[s], GEBRUIK_UITLEG[s]);
+};
+const sinds = (s: string | null, dagen: number) => !!s && new Date(s).getTime() > Date.now() - dagen * 86400000;
+
+/// De labels naast een abonnement: hoe trouw is de klant en gebruikt hij de app.
+function aboBadges(a: Abonnement, g: Gebruiker | undefined): string {
+  const uit: string[] = [];
+  const s = R.statusVan(a, new Date());
+  if (g && !S.gebruikersBeperkt) {
+    const u = A.gebruikVan(g);
+    if (u !== 'bos') uit.push(u === 'pasif' && R.betaalt(s) ? badge('Kaybetme riski', GEBRUIK_KLEUR.pasif, 'Ödüyor ama son 30 günde yolculuk kaydetmedi') : gebruikBadge(g));
+    if (g.voertuigen >= 2) uit.push(badge(`${g.voertuigen} araç`, 'bg-slate-100 text-slate-700'));
+  }
+  if (sinds(a.gestart_op, 30) && LOPEND.includes(s)) uit.push(badge('Yeni', 'bg-sky-50 text-sky-800', 'Son 30 günde başladı'));
+  else if (R.betaalt(s) && A.ooitBetaald(a) && a.gestart_op && !sinds(a.gestart_op, 180)) uit.push(badge('Sadık', 'bg-merk/10 text-merk-dark', 'En az altı aydır abone'));
+  return uit.join(' ');
+}
+
+const ABO_WAARDE: Record<string, (a: Abonnement, g: Gebruiker | undefined) => string | number | null> = {
+  klant: (a) => klantNaam(a).toLowerCase(),
+  plan: (a) => a.periode,
+  status: (a) => R.STATUS_NAAM[R.statusVan(a, new Date())],
+  sinds: (a) => a.gestart_op,
+  volgende: (a) => a.verloopt_op,
+  login: (_, g) => g?.laatst_ingelogd ?? null,
+  actief: (_, g) => g?.laatst_actief ?? null,
+  ritten: (_, g) => g?.ritten_30d ?? null,
+  betaald: (a) => betaaldDoor(a).bruto,
+};
+
 function gefilterdeAbos(): Abonnement[] {
   const nu = new Date();
   const z = S.af.zoek.trim().toLowerCase();
@@ -345,50 +301,59 @@ function gefilterdeAbos(): Abonnement[] {
     if (S.af.status === 'overig' && s !== 'eenmalig' && s !== 'cadeau') return false;
     if (!['lopend', 'overig', 'alle'].includes(S.af.status) && s !== S.af.status) return false;
     if (S.af.periode !== 'alle' && a.periode !== S.af.periode) return false;
+    if (S.af.gebruik !== 'alle') {
+      const g = a.user_id ? S.perGebruiker.get(a.user_id) : undefined;
+      if (S.af.gebruik === 'hesapsiz' ? !!a.user_id : !g || A.gebruikVan(g) !== S.af.gebruik) return false;
+    }
     if (z && ![a.email, a.klant_id, a.land, a.store_transactie, a.product, ...a.klant_ids].some((x) => (x ?? '').toLowerCase().includes(z))) return false;
     return true;
   });
-  const t = (s: string | null) => (s ? new Date(s).getTime() : 0);
-  if (S.af.sorteer === 'nieuwste') rijen.sort((a, b) => t(b.gestart_op ?? b.aangemaakt_op) - t(a.gestart_op ?? a.aangemaakt_op));
-  else if (S.af.sorteer === 'omzet') rijen.sort((a, b) => betaaldDoor(b).bruto - betaaldDoor(a).bruto);
-  else rijen.sort((a, b) => (t(a.verloopt_op) || Infinity) - (t(b.verloopt_op) || Infinity));
-  if (S.af.sorteer === 'volgende' && !['lopend', 'actief', 'proef', 'opgezegd', 'betaalprobleem'].includes(S.af.status)) rijen.reverse();
-  return rijen;
+  const w = ABO_WAARDE[S.as.kolom] ?? ABO_WAARDE.volgende;
+  const van = new Map(rijen.map((a) => [a.id, w(a, a.user_id ? S.perGebruiker.get(a.user_id) : undefined)]));
+  return rijen.sort((a, b) => vergelijk(van.get(a.id)!, van.get(b.id)!, S.as.af));
 }
+
+const wanneer = (s: string | null | undefined, nooit = '-') =>
+  s ? `<span title="${esc(dagTijd(s))}">${dag(s)}<span class="block text-xs text-slate-500">${afstand(s)}</span></span>` : `<span class="text-slate-400">${nooit}</span>`;
 
 function aboTabel(): string {
   const nu = new Date();
   const rijen = gefilterdeAbos();
-  if (rijen.length === 0) return leeg('Geen abonnementen in deze weergave.');
+  if (rijen.length === 0) return leeg('Bu görünümde abonelik yok.');
   const toon = rijen.slice(0, 500);
-  return `<div class="overflow-x-auto"><table class="w-full min-w-[820px] text-sm">
-    <thead><tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-      <th class="px-4 py-2 font-semibold">Klant</th><th class="px-3 py-2 font-semibold">Abonnement</th>
-      <th class="px-3 py-2 font-semibold">Status</th><th class="px-3 py-2 font-semibold">Sinds</th>
-      <th class="px-3 py-2 font-semibold">Volgende afschrijving</th><th class="px-4 py-2 text-right font-semibold">Betaald</th>
+  const kop = (k: string, naam: string, rechts = false) => sorteerKop('abo', S.as, k, naam, rechts);
+  return `<div class="overflow-x-auto"><table class="w-full min-w-[1080px] text-sm">
+    <thead><tr class="border-b border-slate-200 text-xs text-slate-500">
+      ${kop('klant', 'Müşteri')}${kop('plan', 'Plan')}${kop('status', 'Durum')}${kop('sinds', 'Başlangıç')}${kop('volgende', 'Sonraki ödeme')}
+      ${kop('login', 'Son giriş')}${kop('actief', 'Son aktivite')}${kop('ritten', 'Yolculuk (30 gün)', true)}${kop('betaald', 'Ödenen', true)}
     </tr></thead>
     <tbody class="divide-y divide-slate-100">${toon.map((a) => {
       const s = R.statusVan(a, nu);
       const p = R.prijsEur(a, S.kader);
       const b = betaaldDoor(a);
+      const g = a.user_id ? S.perGebruiker.get(a.user_id) : undefined;
       let volgende = '-';
       if (a.verloopt_op) {
         if (R.verlengt(a, nu)) volgende = `${dag(a.verloopt_op)}<span class="block text-xs text-slate-500">${afstand(a.verloopt_op)}</span>`;
-        else if (s === 'betaalprobleem') volgende = `<span class="text-red-700">mislukt op ${dag(a.betaalprobleem_op ?? a.verloopt_op)}</span>`;
-        else if (LOPEND.includes(s)) volgende = `<span class="text-slate-500">geen, eindigt ${dag(a.verloopt_op)}</span>`;
-        else volgende = `<span class="text-slate-500">geen, liep af ${dag(a.verloopt_op)}</span>`;
+        else if (s === 'betaalprobleem') volgende = `<span class="text-red-700">${dag(a.betaalprobleem_op ?? a.verloopt_op)}<span class="block text-xs">ödeme alınamadı</span></span>`;
+        else if (LOPEND.includes(s)) volgende = `<span class="text-slate-500">yok<span class="block text-xs">bitiş ${dag(a.verloopt_op)}</span></span>`;
+        else volgende = `<span class="text-slate-500">yok<span class="block text-xs">bitti ${dag(a.verloopt_op)}</span></span>`;
       }
-      return `<tr data-actie="abo" data-id="${esc(a.id)}" class="cursor-pointer hover:bg-mist">
-        <td class="px-4 py-2.5"><span class="block max-w-[260px] truncate font-semibold">${esc(klantNaam(a))}</span>
-          <span class="text-xs text-slate-500">${esc(a.land ?? 'land onbekend')}${a.sandbox ? ' · test' : ''}</span></td>
+      const labels = aboBadges(a, g);
+      return `<tr data-actie="abo" data-id="${esc(a.id)}" class="cursor-pointer align-top hover:bg-mist">
+        <td class="px-3 py-2.5"><span class="block max-w-[260px] truncate font-semibold">${esc(klantNaam(a))}</span>
+          <span class="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-slate-500">${esc(a.land ?? 'ülke bilinmiyor')}${a.sandbox ? ' · test' : ''} ${labels}</span></td>
         <td class="px-3 py-2.5">${esc(periodeNaam(a.periode))}<span class="block text-xs text-slate-500">${p.bedrag === null ? '' : euro(p.bedrag, p.geschat)}</span></td>
         <td class="px-3 py-2.5">${statusBadge(s)}</td>
-        <td class="px-3 py-2.5 tabular-nums">${dag(a.gestart_op)}</td>
+        <td class="px-3 py-2.5 tabular-nums">${wanneer(a.gestart_op)}</td>
         <td class="px-3 py-2.5 tabular-nums">${volgende}</td>
-        <td class="px-4 py-2.5 text-right tabular-nums">${b.n ? `${euro(b.bruto)}<span class="block text-xs text-slate-500">${b.n} betaling${b.n === 1 ? '' : 'en'}</span>` : '<span class="text-slate-400">-</span>'}</td>
+        <td class="px-3 py-2.5 tabular-nums">${g ? wanneer(g.laatst_ingelogd, 'hiç') : `<span class="text-slate-400">${a.user_id ? '-' : 'hesapsız'}</span>`}</td>
+        <td class="px-3 py-2.5 tabular-nums">${wanneer(g?.laatst_actief)}</td>
+        <td class="px-3 py-2.5 text-right tabular-nums">${g && !S.gebruikersBeperkt ? `${g.ritten_30d}<span class="block text-xs text-slate-500">toplam ${getal(g.ritten)}</span>` : '<span class="text-slate-400">-</span>'}</td>
+        <td class="px-3 py-2.5 text-right tabular-nums">${b.n ? `${euro(b.bruto)}<span class="block text-xs text-slate-500">${b.n} ödeme</span>` : '<span class="text-slate-400">-</span>'}</td>
       </tr>`;
     }).join('')}</tbody></table></div>
-    <p class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">${rijen.length} abonnement${rijen.length === 1 ? '' : 'en'}${rijen.length > toon.length ? `, de eerste ${toon.length} getoond; het CSV-bestand bevat ze allemaal` : ''}. "Betaald" telt de betalingen die via de webhook zijn binnengekomen.</p>`;
+    ${voet(`${rijen.length} abonelik${rijen.length > toon.length ? `, ilk ${toon.length} tanesi gösteriliyor; CSV dosyasında hepsi var` : ''}. Sıralamak için sütun başlığına tıkla. "Ödenen", webhook ile gelen ödemeleri sayar. Giriş ve yolculuk bilgisi yalnızca hesabı olan müşterilerde var; yolculuklar bulut yedeği açıksa görünür.`)}`;
 }
 
 function toonAbonnementen(): string {
@@ -404,26 +369,41 @@ function toonAbonnementen(): string {
     if (s === 'eenmalig' || s === 'cadeau') tel.overig++;
   }
   const chips: [string, string][] = [
-    ['lopend', 'Lopend'], ['actief', 'Actief'], ['proef', 'Proef'], ['opgezegd', 'Opgezegd'],
-    ['betaalprobleem', 'Betaalprobleem'], ['verlopen', 'Verlopen'], ['terugbetaald', 'Terugbetaald'],
-    ['overig', 'Eenmalig en cadeau'], ['alle', 'Alle'],
+    ['lopend', 'Devam eden'], ['actief', 'Aktif'], ['proef', 'Deneme'], ['opgezegd', 'İptal edildi'],
+    ['betaalprobleem', 'Ödeme sorunu'], ['verlopen', 'Süresi doldu'], ['terugbetaald', 'İade edildi'],
+    ['overig', 'Tek seferlik ve hediye'], ['alle', 'Tümü'],
   ];
+  const keuze = (id: string, naam: string, nu_: string, opties: [string, string][]) =>
+    `<select data-keuze="${id}" class="${veld}" aria-label="${naam}">${opties.map(([v, n]) => `<option value="${v}"${nu_ === v ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   return `${meldingen()}
-    <div class="flex flex-wrap gap-2">${chips.map(([id, naam]) => `
-      <button data-actie="abo-status" data-status="${id}" class="rounded-full border px-3 py-1 text-sm font-semibold ${S.af.status === id ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white hover:border-merk'}">${naam} <span class="tabular-nums opacity-70">${tel[id] ?? 0}</span></button>`).join('')}
-    </div>
+    <div class="flex flex-wrap gap-2">${chips.map(([id, naam]) => chip(`data-actie="abo-status" data-status="${id}"`, S.af.status === id, naam, tel[id] ?? 0)).join('')}</div>
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <input data-invoer="abo-zoek" value="${esc(S.af.zoek)}" type="search" placeholder="Zoek op e-mail, klantnummer, land of ordernummer" class="${veld} w-full sm:w-96" />
-      <select data-keuze="abo-periode" class="${veld}" aria-label="Looptijd">
-        ${[['alle', 'Maand en jaar'], ['maand', 'Alleen maand'], ['jaar', 'Alleen jaar']].map(([v, n]) => `<option value="${v}"${S.af.periode === v ? ' selected' : ''}>${n}</option>`).join('')}
-      </select>
-      <select data-keuze="abo-sorteer" class="${veld}" aria-label="Sorteren">
-        ${[['volgende', 'Op volgende afschrijving'], ['nieuwste', 'Nieuwste eerst'], ['omzet', 'Meeste betaald eerst']].map(([v, n]) => `<option value="${v}"${S.af.sorteer === v ? ' selected' : ''}>${n}</option>`).join('')}
-      </select>
-      <label class="flex items-center gap-2 text-sm text-slate-600"><input data-keuze="abo-sandbox" type="checkbox"${S.af.sandbox ? ' checked' : ''} /> Testaankopen tonen</label>
-      <button data-actie="abo-csv" class="${knop} ml-auto">Download als CSV</button>
+      <input data-invoer="abo-zoek" value="${esc(S.af.zoek)}" type="search" aria-label="Abonelik ara" placeholder="E-posta, müşteri no, ülke veya sipariş no" class="${veld} w-full sm:w-80" />
+      ${keuze('abo-periode', 'Plan', S.af.periode, [['alle', 'Aylık ve yıllık'], ['maand', 'Yalnızca aylık'], ['jaar', 'Yalnızca yıllık']])}
+      ${keuze('abo-gebruik', 'Kullanım', S.af.gebruik, [['alle', 'Her kullanım'], ['yogun', 'Yoğun kullanıcılar'], ['aktif', 'Kullanıyor'], ['pasif', 'Pasif (risk)'], ['bos', 'Yolculuk yok'], ['hesapsiz', 'Hesapsız']])}
+      <label class="flex items-center gap-2 text-sm text-slate-600"><input data-keuze="abo-sandbox" type="checkbox"${S.af.sandbox ? ' checked' : ''} /> Test satın almalarını göster</label>
+      <button data-actie="abo-csv" class="${knop} ml-auto">CSV indir</button>
     </div>
     <div id="abo-tabel" class="mt-4 rounded-xl border border-slate-200 bg-white">${aboTabel()}</div>`;
+}
+
+const ladeRij = (label: string, waarde: string) => `<div class="flex gap-3 py-1.5"><dt class="w-40 flex-none text-slate-500">${label}</dt><dd class="min-w-0 flex-1 break-words">${waarde}</dd></div>`;
+
+function ladeTickets(tickets: Ticket[]): string {
+  return tickets.length ? `<h3 class="mt-7 font-bold">Destek mesajları</h3><ul class="mt-2 divide-y divide-slate-100 text-sm">${tickets.map((t) => `
+    <li><button data-actie="ticket-open" data-id="${esc(t.id)}" class="flex w-full items-center gap-3 py-2 text-left hover:text-merk">
+      <span class="min-w-0 flex-1 truncate">${esc(t.onderwerp)}</span>${badge(TICKET_STATUS[t.status] ?? t.status, TICKET_KLEUR[t.status] ?? '')}
+      <span class="text-xs text-slate-500">${dag(t.created_at)}</span></button></li>`).join('')}</ul>` : '';
+}
+
+function gebruikRijen(g: Gebruiker): string {
+  return `${ladeRij('Hesap açılışı', dagTijd(g.aangemaakt_op))}
+    ${ladeRij('Son giriş', g.laatst_ingelogd ? `${dagTijd(g.laatst_ingelogd)} (${afstand(g.laatst_ingelogd)})` : 'hiç')}
+    ${S.gebruikersBeperkt ? '' : ladeRij('Son aktivite', g.laatst_actief ? `${dagTijd(g.laatst_actief)} (${afstand(g.laatst_actief)})` : '-')}
+    ${ladeRij('Araç', String(g.voertuigen))}
+    ${ladeRij('Yolculuk', S.gebruikersBeperkt ? getal(g.ritten) : `7 günde ${g.ritten_7d}, 30 günde ${g.ritten_30d}, toplam ${getal(g.ritten)}${g.ritten ? ` (${procent(g.ritten_auto / g.ritten)} otomatik)` : ''}`)}
+    ${S.gebruikersBeperkt ? '' : ladeRij('Kilometre', `${getal(g.km)} km`) + ladeRij('Gider kaydı', getal(g.kosten))}
+    ${ladeRij('Son yolculuk', g.laatste_rit ? `${dag(g.laatste_rit)} (${afstand(g.laatste_rit)})` : '-')}`;
 }
 
 function toonLade(id: string) {
@@ -434,75 +414,67 @@ function toonLade(id: string) {
   const p = R.prijsEur(a, S.kader);
   const ev = S.perAbo.get(a.id) ?? [];
   const b = betaaldDoor(a);
+  const g = a.user_id ? S.perGebruiker.get(a.user_id) : undefined;
   const tickets = S.tickets.filter((t) => (a.user_id && t.user_id === a.user_id) || (a.email && t.email.toLowerCase() === a.email.toLowerCase()));
-  const rij = (label: string, waarde: string) => `<div class="flex gap-3 py-1.5"><dt class="w-40 flex-none text-slate-500">${label}</dt><dd class="min-w-0 flex-1 break-words">${waarde}</dd></div>`;
   let einde = '';
   if (a.verloopt_op) {
     einde = R.verlengt(a, nu)
-      ? rij('Volgende afschrijving', `${dag(a.verloopt_op)} (${afstand(a.verloopt_op)}), ${euro(p.bedrag, p.geschat)}`)
-      : rij(s === 'betaalprobleem' ? 'Betaalde periode tot' : LOPEND.includes(s) ? 'Eindigt op' : 'Liep af op', `${dag(a.verloopt_op)} (${afstand(a.verloopt_op)})`);
+      ? ladeRij('Sonraki ödeme', `${dag(a.verloopt_op)} (${afstand(a.verloopt_op)}), ${euro(p.bedrag, p.geschat)}`)
+      : ladeRij(s === 'betaalprobleem' ? 'Ödenmiş süre sonu' : LOPEND.includes(s) ? 'Bitiş' : 'Bitti', `${dag(a.verloopt_op)} (${afstand(a.verloopt_op)})`);
   }
   $('lade-inhoud').innerHTML = `
     <div class="flex items-start gap-3">
       <div class="min-w-0 flex-1">
         <h2 class="break-words text-lg font-extrabold">${esc(klantNaam(a))}</h2>
-        <p class="mt-1">${statusBadge(s)} <span class="text-sm text-slate-600">${esc(periodeNaam(a.periode))}abonnement${a.sandbox ? ', testaankoop' : ''}</span></p>
+        <p class="mt-1 flex flex-wrap items-center gap-1.5">${statusBadge(s)} ${aboBadges(a, g)} <span class="text-sm text-slate-600">${esc(periodeNaam(a.periode))} abonelik${a.sandbox ? ', test satın alması' : ''}</span></p>
       </div>
-      <button data-actie="lade-dicht" class="${knop}">Sluiten</button>
+      <button data-actie="lade-dicht" class="${knop}">Kapat</button>
     </div>
     <dl class="mt-5 divide-y divide-slate-100 text-sm">
-      ${rij('Prijs per periode', `${euro(p.bedrag, p.geschat)}${p.geschat && p.bedrag !== null ? ' <span class="text-slate-500">(schatting: nog geen betaling in euro ontvangen)</span>' : ''}`)}
-      ${rij('Gestart op', dag(a.gestart_op))}
-      ${rij('Lopende periode vanaf', dag(a.periode_start))}
+      ${ladeRij('Dönem fiyatı', `${euro(p.bedrag, p.geschat)}${p.geschat && p.bedrag !== null ? ' <span class="text-slate-500">(tahmin: euro ile ödeme henüz gelmedi)</span>' : ''}`)}
+      ${ladeRij('Başlangıç', dag(a.gestart_op))}
+      ${ladeRij('Bu dönem başlangıcı', dag(a.periode_start))}
       ${einde}
-      ${a.opgezegd_op ? rij('Opgezegd op', `${dag(a.opgezegd_op)}${a.opzegreden ? `, ${esc(REDEN[a.opzegreden] ?? a.opzegreden)}` : ''}`) : ''}
-      ${a.betaalprobleem_op ? rij('Betaling mislukt op', `${dag(a.betaalprobleem_op)}${a.respijt_tot ? `, toegang tot ${dag(a.respijt_tot)}` : ''}`) : ''}
-      ${a.terugbetaald_op ? rij('Terugbetaald op', dag(a.terugbetaald_op)) : ''}
-      ${rij('Betaald tot nu toe', b.n ? `${euro(b.bruto)} in ${b.n} betaling${b.n === 1 ? '' : 'en'}, netto ongeveer ${euro(b.bruto * S.factor.factor)}` : 'Geen betalingen via de webhook ontvangen')}
-      ${rij('Land', esc(a.land ?? 'onbekend'))}
-      ${rij('Winkel', esc(a.store === 'play_store' ? 'Google Play' : a.store ?? 'onbekend'))}
-      ${rij('Product', `${esc(a.product)}${a.plan ? ` (${esc(a.plan)})` : ''}`)}
-      ${rij('Ordernummer', a.store_transactie ? `<span class="font-mono text-xs">${esc(a.store_transactie)}</span>` : '-')}
-      ${rij('Account', a.email ? `<a class="text-merk underline" href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : 'Geen account: gekocht zonder in te loggen')}
-      ${rij('Klantnummer', `<span class="break-all font-mono text-xs">${esc(a.klant_id)}</span>`)}
-      ${rij('Gegevens van', `${dagTijd(a.status_op)} (${a.gesynchroniseerd_op ? 'synchronisatie' : 'webhook'})`)}
+      ${a.opgezegd_op ? ladeRij('İptal tarihi', `${dag(a.opgezegd_op)}${a.opzegreden ? `, ${esc(REDEN[a.opzegreden] ?? a.opzegreden)}` : ''}`) : ''}
+      ${a.betaalprobleem_op ? ladeRij('Ödeme alınamadı', `${dag(a.betaalprobleem_op)}${a.respijt_tot ? `, erişim ${dag(a.respijt_tot)} tarihine kadar` : ''}`) : ''}
+      ${a.terugbetaald_op ? ladeRij('İade tarihi', dag(a.terugbetaald_op)) : ''}
+      ${ladeRij('Bugüne kadar ödenen', b.n ? `${b.n} ödemede ${euro(b.bruto)}, net yaklaşık ${euro(b.bruto * S.factor.factor)}` : 'Webhook ile ödeme gelmedi')}
+      ${ladeRij('Ülke', esc(a.land ?? 'bilinmiyor'))}
+      ${ladeRij('Mağaza', esc(a.store === 'play_store' ? 'Google Play' : a.store ?? 'bilinmiyor'))}
+      ${ladeRij('Ürün', `${esc(a.product)}${a.plan ? ` (${esc(a.plan)})` : ''}`)}
+      ${ladeRij('Sipariş numarası', a.store_transactie ? `<span class="font-mono text-xs">${esc(a.store_transactie)}</span>` : '-')}
+      ${ladeRij('Hesap', a.email ? `<a class="text-merk underline" href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : 'Hesap yok: giriş yapmadan satın almış')}
+      ${ladeRij('Müşteri numarası', `<span class="break-all font-mono text-xs">${esc(a.klant_id)}</span>`)}
+      ${ladeRij('Bilginin tarihi', `${dagTijd(a.status_op)} (${a.gesynchroniseerd_op ? 'senkronizasyon' : 'webhook'})`)}
     </dl>
     <div class="mt-4 flex flex-wrap items-center gap-2">
-      <button data-actie="abo-ververs" data-id="${esc(a.id)}" class="${knop}"${fnWerkt() ? '' : ' disabled'}>Opnieuw ophalen bij RevenueCat</button>
+      <button data-actie="abo-ververs" data-id="${esc(a.id)}" class="${knop}"${fnWerkt() ? '' : ' disabled'}>RevenueCat'ten yeniden al</button>
       <span id="lade-melding" class="text-sm text-slate-500"></span>
     </div>
-    <h3 class="mt-7 font-bold">Geschiedenis</h3>
-    ${ev.length === 0 ? '<p class="mt-2 text-sm text-slate-500">Nog geen berichten. De geschiedenis begint bij het eerste bericht na het instellen van de webhook.</p>' : `<ol class="mt-2 divide-y divide-slate-100 text-sm">${ev.map((e) => `
+    ${g ? `<h3 class="mt-7 font-bold">Uygulama kullanımı</h3><dl class="mt-2 divide-y divide-slate-100 text-sm">${gebruikRijen(g)}</dl>` : ''}
+    <h3 class="mt-7 font-bold">Geçmiş</h3>
+    ${ev.length === 0 ? '<p class="mt-2 text-sm text-slate-500">Henüz mesaj yok. Geçmiş, webhook kurulduktan sonraki ilk mesajla başlar.</p>' : `<ol class="mt-2 divide-y divide-slate-100 text-sm">${ev.map((e) => `
       <li class="flex items-baseline gap-3 py-2">
         <span class="w-36 flex-none text-xs tabular-nums text-slate-500">${dagTijd(e.event_op)}</span>
         <span class="min-w-0 flex-1">${esc(eventNaam(e))}${e.reden && e.type !== 'CANCELLATION' ? `<span class="text-slate-500">, ${esc(REDEN[e.reden] ?? e.reden)}</span>` : ''}</span>
         ${e.prijs ? `<span class="font-semibold tabular-nums ${e.prijs < 0 ? 'text-red-700' : ''}">${esc(e.valuta === 'EUR' ? euro(e.prijs) : `${e.prijs} ${e.valuta ?? ''}`)}</span>` : ''}
       </li>`).join('')}</ol>`}
-    ${tickets.length ? `<h3 class="mt-7 font-bold">Supportberichten</h3><ul class="mt-2 divide-y divide-slate-100 text-sm">${tickets.map((t) => `
-      <li><button data-actie="ticket-open" data-id="${esc(t.id)}" class="flex w-full items-center gap-3 py-2 text-left hover:text-merk">
-        <span class="min-w-0 flex-1 truncate">${esc(t.onderwerp)}</span>${badge(TICKET_STATUS[t.status] ?? t.status, TICKET_KLEUR[t.status] ?? '')}
-        <span class="text-xs text-slate-500">${dag(t.created_at)}</span></button></li>`).join('')}</ul>` : ''}`;
+    ${ladeTickets(tickets)}`;
   $('lade').classList.remove('hidden');
 }
 
-function downloadCsv() {
+function csvAbos() {
   const nu = new Date();
-  const kop = ['Klant', 'E-mail', 'Klantnummer', 'Land', 'Looptijd', 'Status', 'Prijs (EUR)', 'Gestart op', 'Volgende afschrijving of einde', 'Verlengt', 'Opgezegd op', 'Betaald bruto (EUR)', 'Betalingen', 'Ordernummer', 'Testaankoop'];
-  const cel = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const datum = (s: string | null) => (s ? new Date(s).toISOString().slice(0, 10) : '');
-  const nl = (n: number | null) => (n === null ? '' : n.toFixed(2).replace('.', ','));
-  const regels = gefilterdeAbos().map((a) => {
+  downloadCsv('abonelikler', ['Müşteri', 'E-posta', 'Müşteri no', 'Ülke', 'Plan', 'Durum', 'Fiyat (EUR)', 'Başlangıç', 'Sonraki ödeme veya bitiş', 'Yenileniyor', 'İptal tarihi',
+    'Ödenen brüt (EUR)', 'Ödeme sayısı', 'Son giriş', 'Son aktivite', 'Yolculuk 30 gün', 'Yolculuk toplam', 'Km', 'Araç', 'Kullanım', 'Sipariş no', 'Test'],
+  gefilterdeAbos().map((a) => {
     const b = betaaldDoor(a);
+    const g = a.user_id ? S.perGebruiker.get(a.user_id) : undefined;
     return [klantNaam(a), a.email ?? '', a.klant_id, a.land ?? '', periodeNaam(a.periode), R.STATUS_NAAM[R.statusVan(a, nu)],
-      nl(R.prijsEur(a, S.kader).bedrag), datum(a.gestart_op), datum(a.verloopt_op), R.verlengt(a, nu) ? 'ja' : 'nee',
-      datum(a.opgezegd_op), nl(b.bruto), b.n, a.store_transactie ?? '', a.sandbox ? 'ja' : 'nee'].map(cel).join(';');
-  });
-  const blob = new Blob(['\ufeff' + [kop.map(cel).join(';'), ...regels].join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `abonnementen-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      csvBedrag(R.prijsEur(a, S.kader).bedrag), csvDatum(a.gestart_op), csvDatum(a.verloopt_op), R.verlengt(a, nu) ? 'evet' : 'hayır',
+      csvDatum(a.opgezegd_op), csvBedrag(b.bruto), b.n, csvDatum(g?.laatst_ingelogd), csvDatum(g?.laatst_actief), g?.ritten_30d ?? '', g?.ritten ?? '',
+      g ? Math.round(g.km) : '', g?.voertuigen ?? '', g ? A.GEBRUIK_NAAM[A.gebruikVan(g)] : '', a.store_transactie ?? '', a.sandbox ? 'evet' : 'hayır'];
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -511,60 +483,18 @@ function downloadCsv() {
 
 /// Gestapelde staven per maand: wat wij houden, wat naar Google gaat, wat
 /// belasting is. Samen de hoogte van de staaf: wat klanten betaalden.
-function grafiek(): string {
+function omzetGrafiek(): string {
   const rijen = [...S.cijfers]
     .filter((c) => c.bruto !== null && c.na_btw !== null && c.netto !== null)
     .sort((a, b) => (a.maand < b.maand ? -1 : 1))
     .slice(-12);
-  if (rijen.length === 0) return '';
-  const B = 720, H = 250, links = 58, onder = 28, boven = 22;
-  const hoogste = Math.max(...rijen.map((c) => c.bruto as number), 1);
-  const stap = [1, 2, 2.5, 5, 10].map((m) => m * 10 ** Math.floor(Math.log10(hoogste / 3))).find((s) => hoogste / s <= 4) ?? hoogste;
-  const top = Math.ceil(hoogste / stap) * stap;
-  const y = (v: number) => boven + (H - boven - onder) * (1 - v / top);
-  const vak = (B - links - 8) / rijen.length;
-  const breed = Math.min(34, vak * 0.62);
-  const lijnen: string[] = [];
-  for (let v = 0; v <= top + 1e-9; v += stap) {
-    lijnen.push(`<line x1="${links}" x2="${B - 4}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="1"/>
-      <text x="${links - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#64748b">€ ${esc(new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 }).format(v))}</text>`);
-  }
-  const staven = rijen.map((c, i) => {
-    const x = links + vak * i + (vak - breed) / 2;
-    const delen: [number, string][] = [
-      [c.netto as number, 'var(--reeks-1)'],
-      [(c.na_btw as number) - (c.netto as number), 'var(--reeks-2)'],
-      [(c.bruto as number) - (c.na_btw as number), 'var(--reeks-3)'],
-    ];
-    let onderkant = 0;
-    const blokken = delen.map(([waarde, kleur], n) => {
-      const w = Math.max(0, waarde);
-      const y1 = y(onderkant + w);
-      // twee pixels wit tussen de delen, zodat ze ook zonder kleur te scheiden zijn
-      const h = Math.max(0, y(onderkant) - y1 - (n > 0 ? 2 : 0));
-      onderkant += w;
-      if (h <= 0) return '';
-      const laatste = n === delen.length - 1;
-      return laatste && h >= 6
-        ? `<path d="M${x},${y1 + h} V${y1 + 4} Q${x},${y1} ${x + 4},${y1} H${x + breed - 4} Q${x + breed},${y1} ${x + breed},${y1 + 4} V${y1 + h} Z" fill="${kleur}"/>`
-        : `<rect x="${x}" y="${y1}" width="${breed}" height="${h}" fill="${kleur}"/>`;
-    }).join('');
-    const tip = `${maandNaam(c.maand.slice(0, 7))}|${euro(c.bruto)}|${euro((c.bruto as number) - (c.na_btw as number))}|${euro((c.na_btw as number) - (c.netto as number))}|${euro(c.netto)}`;
-    return `<g class="staaf" tabindex="0" data-tip="${esc(tip)}" data-x="${x + breed / 2}">
-      <rect x="${links + vak * i}" y="${boven}" width="${vak}" height="${H - boven - onder}" fill="transparent"/>
-      ${blokken}
-      <text x="${x + breed / 2}" y="${H - 9}" text-anchor="middle" font-size="11" fill="#64748b">${esc(maandNaam(c.maand.slice(0, 7), true))}</text>
-      ${i === rijen.length - 1 ? `<text x="${x + breed / 2}" y="${y(c.bruto as number) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0B1020">${esc(euro(c.bruto))}</text>` : ''}
-    </g>`;
-  }).join('');
-  const sleutel = (kleur: string, naam: string) => `<span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:${kleur}"></span>${naam}</span>`;
-  return `<div class="grafiek relative px-4 pb-3 pt-4">
-    <div class="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
-      ${sleutel('var(--reeks-1)', 'Netto voor ons')}${sleutel('var(--reeks-2)', 'Commissie Google')}${sleutel('var(--reeks-3)', 'Btw')}
-    </div>
-    <svg viewBox="0 0 ${B} ${H}" class="w-full" role="img" aria-label="Omzet per maand, verdeeld in netto, commissie en btw. De cijfers staan in de tabel eronder.">${lijnen.join('')}${staven}</svg>
-    <div id="tip" class="pointer-events-none absolute z-10 hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-soft"></div>
-  </div>`;
+  return staven({
+    rijen: rijen.map((c) => ({ maand: c.maand.slice(0, 7), waarden: [c.netto as number, (c.na_btw as number) - (c.netto as number), (c.bruto as number) - (c.na_btw as number)] })),
+    reeksen: [{ naam: 'Bize kalan net', kleur: 'var(--reeks-1)' }, { naam: 'Google komisyonu', kleur: 'var(--reeks-2)' }, { naam: 'KDV', kleur: 'var(--reeks-3)' }],
+    stapel: true, toon: (n) => euro(n), as: euro0, topLabel: true,
+    extraTip: (i) => [['Müşterilerin ödediği', euro(rijen[i].bruto)]],
+    uitleg: 'Ay başına gelir: net, komisyon ve KDV. Rakamlar alttaki tabloda.',
+  });
 }
 
 function toonInkomsten(): string {
@@ -575,31 +505,31 @@ function toonInkomsten(): string {
   const cijfer = (m: string) => S.cijfers.find((c) => c.maand.slice(0, 7) === m);
   const uitBerichten = R.omzetUitBerichten(S.events, S.kader);
   const f = S.factor;
-  const factorUitleg = f.bron === 'revenuecat' ? 'gemeten over de laatste afgesloten maand bij RevenueCat'
-    : f.bron === 'berichten' ? 'gemeten over de betalingen die via de webhook binnenkwamen'
-    : 'aanname voor Nederland: 21% btw in de prijs en 15% commissie voor Google';
+  const factorUitleg = f.bron === 'revenuecat' ? "RevenueCat'teki son tam aydan ölçüldü"
+    : f.bron === 'berichten' ? 'webhook ile gelen ödemelerden ölçüldü'
+    : 'Hollanda için varsayım: fiyatın içinde %21 KDV ve %15 Google komisyonu';
 
   const tegels = [
-    tegel(`Netto ${maandNaam(deze)}`, cijfer(deze)?.netto != null ? euro(cijfer(deze)!.netto) : '-', cijfer(deze)?.bruto != null ? `Bruto ${euro(cijfer(deze)!.bruto)}, tot en met vandaag` : 'Nog geen cijfers'),
-    tegel(`Netto ${maandNaam(vorige)}`, cijfer(vorige)?.netto != null ? euro(cijfer(vorige)!.netto) : '-', cijfer(vorige)?.bruto != null ? `Bruto ${euro(cijfer(vorige)!.bruto)}` : 'Nog geen cijfers'),
-    tegel('Verwacht volgende maand', S.verwacht[1] ? euro(S.verwacht[1].bruto * f.factor, true) : '-', S.verwacht[1] ? `Netto, uit ${S.verwacht[1].aantal} verlengingen` : ''),
-    tegel('Wij houden over', `${(f.factor * 100).toFixed(1).replace('.', ',')}%`, `Van elke betaalde euro; ${factorUitleg}`),
+    tegel(`${maandNaam(deze)} net`, cijfer(deze)?.netto != null ? euro(cijfer(deze)!.netto) : '-', cijfer(deze)?.bruto != null ? `Brüt ${euro(cijfer(deze)!.bruto)}, bugüne kadar` : 'Henüz rakam yok'),
+    tegel(`${maandNaam(vorige)} net`, cijfer(vorige)?.netto != null ? euro(cijfer(vorige)!.netto) : '-', cijfer(vorige)?.bruto != null ? `Brüt ${euro(cijfer(vorige)!.bruto)}` : 'Henüz rakam yok'),
+    tegel('Gelecek ay beklenen', S.verwacht[1] ? euro(S.verwacht[1].bruto * f.factor, true) : '-', S.verwacht[1] ? `Net, ${S.verwacht[1].aantal} yenilemeden` : ''),
+    tegel('Bize kalan pay', `%${getal(f.factor * 100, 1)}`, `Ödenen her eurodan; ${factorUitleg}`),
   ];
 
   const maanden = [...new Set([...S.cijfers.map((c) => c.maand.slice(0, 7)), ...uitBerichten.keys()])].sort().reverse().slice(0, 14);
   const cel = 'px-3 py-2 text-right tabular-nums';
-  const maandTabel = maanden.length === 0 ? leeg(S.omzetBezig ? 'De cijfers worden opgehaald bij RevenueCat.' : 'Nog geen omzetcijfers. Die komen van RevenueCat zodra de koppeling werkt (Systeem).') : `
+  const maandTabel = maanden.length === 0 ? leeg(S.omzetBezig ? "Rakamlar RevenueCat'ten alınıyor." : "Henüz gelir rakamı yok. Bağlantı çalışınca RevenueCat'ten gelir (Ayarlar).") : `
     <div class="overflow-x-auto"><table class="w-full min-w-[680px] text-sm">
-      <thead><tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-        <th class="px-4 py-2 text-left font-semibold">Maand</th><th class="${cel} font-semibold">Bruto</th><th class="${cel} font-semibold">Btw</th>
-        <th class="${cel} font-semibold">Commissie Google</th><th class="${cel} font-semibold">Netto</th><th class="${cel} font-semibold">Betalingen</th><th class="${cel} pr-4 font-semibold">Terugbetaald</th>
+      <thead><tr class="border-b border-slate-200 text-xs text-slate-500">
+        <th class="px-4 py-2 text-left font-semibold">Ay</th><th class="${cel} font-semibold">Brüt</th><th class="${cel} font-semibold">KDV</th>
+        <th class="${cel} font-semibold">Google komisyonu</th><th class="${cel} font-semibold">Net</th><th class="${cel} font-semibold">Ödeme</th><th class="${cel} pr-4 font-semibold">İade</th>
       </tr></thead>
       <tbody class="divide-y divide-slate-100">${maanden.map((m) => {
         const c = cijfer(m);
         const e = uitBerichten.get(m);
         const heeft = c && c.bruto !== null && c.na_btw !== null && c.netto !== null;
         return `<tr>
-          <td class="whitespace-nowrap px-4 py-2 font-semibold">${esc(maandNaam(m))}${m === deze ? ' <span class="font-normal text-slate-500">(loopt nog)</span>' : ''}</td>
+          <td class="whitespace-nowrap px-4 py-2 font-semibold">${esc(maandNaam(m))}${m === deze ? ' <span class="font-normal text-slate-500">(sürüyor)</span>' : ''}</td>
           <td class="${cel}">${heeft ? euro(c!.bruto) : e ? euro(e.bruto + e.terug, true) : '-'}</td>
           <td class="${cel}">${heeft ? euro((c!.bruto as number) - (c!.na_btw as number)) : '-'}</td>
           <td class="${cel}">${heeft ? euro((c!.na_btw as number) - (c!.netto as number)) : '-'}</td>
@@ -608,29 +538,29 @@ function toonInkomsten(): string {
           <td class="${cel} pr-4">${e && e.terugbetalingen ? `${e.terugbetalingen} (${euro(e.terug)})` : '-'}</td>
         </tr>`;
       }).join('')}</tbody></table></div>
-      <p class="border-t border-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-500">Bedragen komen van RevenueCat, omgerekend naar euro. Aantallen betalingen komen uit de berichten van de webhook en beginnen dus op de dag dat die is ingesteld. Een bedrag met ≈ is opgeteld uit losse berichten omdat het maandcijfer ontbreekt.</p>`;
+      ${voet("Tutarlar RevenueCat'ten gelir ve euroya çevrilmiştir. Ödeme sayıları webhook mesajlarından gelir, yani webhook'un kurulduğu günden başlar. ≈ işaretli tutar, aylık rakam eksik olduğu için tek tek mesajlardan toplanmıştır.")}`;
 
   const totaal = S.verwacht.reduce((t, v) => ({ aantal: t.aantal + v.aantal, bruto: t.bruto + v.bruto, proef: t.proef + v.proefBruto }), { aantal: 0, bruto: 0, proef: 0 });
   const verwachtTabel = `<div class="overflow-x-auto"><table class="w-full min-w-[600px] text-sm">
-      <thead><tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-        <th class="px-4 py-2 text-left font-semibold">Maand</th><th class="${cel} font-semibold">Verlengingen</th><th class="${cel} font-semibold">Bruto</th>
-        <th class="${cel} font-semibold">Netto</th><th class="${cel} pr-4 font-semibold">Extra als proefklanten blijven</th>
+      <thead><tr class="border-b border-slate-200 text-xs text-slate-500">
+        <th class="px-4 py-2 text-left font-semibold">Ay</th><th class="${cel} font-semibold">Yenileme</th><th class="${cel} font-semibold">Brüt</th>
+        <th class="${cel} font-semibold">Net</th><th class="${cel} pr-4 font-semibold">Denemedekiler kalırsa ek</th>
       </tr></thead>
       <tbody class="divide-y divide-slate-100">${S.verwacht.map((v, i) => `<tr>
-        <td class="whitespace-nowrap px-4 py-2 font-semibold">${esc(maandNaam(v.maand))}${i === 0 ? ' <span class="font-normal text-slate-500">(vanaf vandaag)</span>' : ''}</td>
+        <td class="whitespace-nowrap px-4 py-2 font-semibold">${esc(maandNaam(v.maand))}${i === 0 ? ' <span class="font-normal text-slate-500">(bugünden itibaren)</span>' : ''}</td>
         <td class="${cel}">${v.aantal}</td><td class="${cel}">${euro(v.bruto, v.geschat && v.bruto > 0)}</td>
         <td class="${cel} font-bold">${euro(v.bruto * f.factor, v.bruto > 0)}</td>
         <td class="${cel} pr-4">${v.proefAantal ? `${euro(v.proefBruto * f.factor, true)} (${v.proefAantal})` : '-'}</td></tr>`).join('')}
-        <tr class="bg-mist font-bold"><td class="px-4 py-2">Twaalf maanden</td><td class="${cel}">${totaal.aantal}</td><td class="${cel}">${euro(totaal.bruto)}</td>
+        <tr class="bg-mist font-bold"><td class="px-4 py-2">On iki ay</td><td class="${cel}">${totaal.aantal}</td><td class="${cel}">${euro(totaal.bruto)}</td>
         <td class="${cel}">${euro(totaal.bruto * f.factor, true)}</td><td class="${cel} pr-4">${totaal.proef ? euro(totaal.proef * f.factor, true) : '-'}</td></tr>
       </tbody></table></div>
-      <p class="border-t border-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-500">Dit is wat binnenkomt als iedereen die nu betaalt en niet heeft opgezegd blijft, en er niemand bijkomt. Opgezegde abonnementen en abonnementen met een betaalprobleem tellen niet mee. Een maandabonnement telt elke maand, een jaarabonnement in de maand van verlenging.</p>`;
+      ${voet(`Şu an ödeyen ve iptal etmeyen herkes kalır ve yeni kimse gelmezse gelecek tutar budur. İptal edilen ve ödeme sorunu olan abonelikler sayılmaz. Yeni abone ve kayıp hesaba katılmış tahmin ${naarView('analiz', 'Analiz')} sayfasında.`)}`;
 
   const betalingen = S.events.filter((e) => !e.sandbox && e.prijs).slice(0, 60);
-  const betalingenHtml = betalingen.length === 0 ? leeg('Nog geen betalingen via de webhook ontvangen.') : `<div class="overflow-x-auto"><table class="w-full min-w-[640px] text-sm">
-      <thead><tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-        <th class="px-4 py-2 font-semibold">Datum</th><th class="px-3 py-2 font-semibold">Klant</th><th class="px-3 py-2 font-semibold">Soort</th>
-        <th class="${cel} font-semibold">Betaald</th><th class="${cel} pr-4 font-semibold">Netto</th></tr></thead>
+  const betalingenHtml = betalingen.length === 0 ? leeg('Webhook ile henüz ödeme gelmedi.') : `<div class="overflow-x-auto"><table class="w-full min-w-[640px] text-sm">
+      <thead><tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+        <th class="px-4 py-2 font-semibold">Tarih</th><th class="px-3 py-2 font-semibold">Müşteri</th><th class="px-3 py-2 font-semibold">Tür</th>
+        <th class="${cel} font-semibold">Ödenen</th><th class="${cel} pr-4 font-semibold">Net</th></tr></thead>
       <tbody class="divide-y divide-slate-100">${betalingen.map((e) => {
         const a = S.abos.find((x) => x.id === e.abonnement_id);
         const netto = e.valuta === 'EUR' && e.btw_deel !== null && e.commissie_deel !== null ? (e.prijs as number) * (1 - e.btw_deel - e.commissie_deel) : null;
@@ -642,13 +572,12 @@ function toonInkomsten(): string {
           <td class="${cel} pr-4">${netto === null ? '-' : euro(netto, true)}</td></tr>`;
       }).join('')}</tbody></table></div>`;
 
-  const g = grafiek();
   return `${meldingen()}
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">${tegels.join('')}</div>
+    <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">${tegels.join('')}</div>
     <div class="mt-5">${uitbetalingBlok()}</div>
-    <div class="mt-5">${blok('Omzet per maand', `${g}${maandTabel}`, S.omzetBezig ? '<span class="text-xs text-slate-500">Cijfers worden opgehaald</span>' : '')}</div>
-    <div class="mt-5">${blok('Verwachte inkomsten', verwachtTabel)}</div>
-    <div class="mt-5">${blok('Laatste betalingen', betalingenHtml)}</div>`;
+    <div class="mt-5">${blok('Aylık gelir', `${omzetGrafiek()}${maandTabel}`, S.omzetBezig ? '<span class="text-xs text-slate-500">Rakamlar alınıyor</span>' : '')}</div>
+    <div class="mt-5">${blok('Mevcut abonelerden beklenen gelir', verwachtTabel)}</div>
+    <div class="mt-5">${blok('Son ödemeler', betalingenHtml)}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -667,7 +596,7 @@ function gefilterdeTickets(): Ticket[] {
 
 function ticketLijst(): string {
   const rijen = gefilterdeTickets();
-  if (rijen.length === 0) return leeg('Geen berichten in deze weergave.');
+  if (rijen.length === 0) return leeg('Bu görünümde mesaj yok.');
   return `<ul class="divide-y divide-slate-100">${rijen.map((t) => `
     <li><button data-actie="ticket" data-id="${esc(t.id)}" class="block w-full px-4 py-3 text-left hover:bg-mist ${S.ticket === t.id ? 'bg-mist' : ''}">
       <span class="flex items-center gap-2"><span class="min-w-0 flex-1 truncate font-semibold">${esc(t.onderwerp)}</span>${badge(TICKET_STATUS[t.status] ?? t.status, TICKET_KLEUR[t.status] ?? '')}</span>
@@ -677,14 +606,15 @@ function ticketLijst(): string {
 
 function ticketDetail(): string {
   const t = S.tickets.find((x) => x.id === S.ticket);
-  if (!t) return leeg('Kies links een bericht.');
+  if (!t) return leeg('Listeden bir mesaj seç.');
   const nu = new Date();
   const abo = S.abos.filter((a) => !a.sandbox && ((t.user_id && a.user_id === t.user_id) || (a.email && a.email.toLowerCase() === t.email.toLowerCase())))
     .sort((a, b) => (LOPEND.includes(R.statusVan(a, nu)) ? 0 : 1) - (LOPEND.includes(R.statusVan(b, nu)) ? 0 : 1))[0];
+  const g = (S.gebruikers ?? []).find((x) => x.id === t.user_id || (x.email ?? '').toLowerCase() === t.email.toLowerCase());
   const eerder = S.tickets.filter((x) => x.id !== t.id && x.email.toLowerCase() === t.email.toLowerCase());
   const klant = abo
-    ? `<button data-actie="abo" data-id="${esc(abo.id)}" class="text-left hover:text-merk">${statusBadge(R.statusVan(abo, nu))} ${esc(periodeNaam(abo.periode))}abonnement sinds ${dag(abo.gestart_op)}</button>`
-    : S.ontbreekt.abonnementen ? 'Abonnementen zijn nog niet gekoppeld' : `Geen abonnement gevonden bij dit e-mailadres${t.user_id ? '' : '. Het bericht is zonder account verstuurd, dus een aankoop zonder account vinden we zo niet terug'}`;
+    ? `<button data-actie="abo" data-id="${esc(abo.id)}" class="text-left hover:text-merk">${statusBadge(R.statusVan(abo, nu))} ${esc(periodeNaam(abo.periode))}, ${dag(abo.gestart_op)} tarihinden beri</button>`
+    : S.ontbreekt.abonnementen ? 'Abonelikler henüz bağlı değil' : `Bu e-posta adresinde abonelik bulunamadı${t.user_id ? '' : '. Mesaj hesapsız gönderilmiş; hesapsız yapılan bir satın alma bu şekilde bulunamaz'}`;
   return `<div class="p-5">
     <div class="flex flex-wrap items-start gap-2">
       <h2 class="min-w-0 flex-1 break-words text-lg font-extrabold">${esc(t.onderwerp)}</h2>
@@ -692,38 +622,39 @@ function ticketDetail(): string {
     </div>
     <p class="mt-1 text-sm text-slate-500">
       <a class="text-merk underline" href="mailto:${esc(t.email)}?subject=${encodeURIComponent('Re: ' + t.onderwerp)}">${esc(t.email)}</a>
-      · ${dagTijd(t.created_at)} · versie ${esc(t.app_versie ?? '?')} · ${esc(t.platform ?? '?')} · ${esc(t.land ?? '?')}/${esc(t.taal ?? '?')}
+      · ${dagTijd(t.created_at)} · sürüm ${esc(t.app_versie ?? '?')} · ${esc(t.platform ?? '?')} · ${esc(t.land ?? '?')}/${esc(t.taal ?? '?')}
     </p>
     <div class="mt-3 rounded-lg bg-mist px-3 py-2 text-sm">
-      <p><span class="text-slate-500">Abonnement:</span> ${klant}</p>
-      ${eerder.length ? `<p class="mt-1"><span class="text-slate-500">Eerdere berichten:</span> ${eerder.map((x) => `<button data-actie="ticket" data-id="${esc(x.id)}" class="mr-2 text-merk underline">${esc(x.onderwerp)}</button>`).join('')}</p>` : ''}
+      <p><span class="text-slate-500">Abonelik:</span> ${klant}</p>
+      ${g ? `<p class="mt-1"><span class="text-slate-500">Hesap:</span> <button data-actie="gebruiker" data-id="${esc(g.id)}" class="text-merk underline">${dag(g.aangemaakt_op)} tarihinde açıldı, ${g.voertuigen} araç, ${getal(g.ritten)} yolculuk</button></p>` : ''}
+      ${eerder.length ? `<p class="mt-1"><span class="text-slate-500">Diğer mesajları:</span> ${eerder.map((x) => `<button data-actie="ticket" data-id="${esc(x.id)}" class="mr-2 text-merk underline">${esc(x.onderwerp)}</button>`).join('')}</p>` : ''}
     </div>
     <p class="mt-4 whitespace-pre-wrap break-words text-[15px] leading-relaxed">${esc(t.bericht)}</p>
 
     <div class="mt-6 flex flex-wrap items-center gap-2">
-      <label for="antwoord" class="font-bold">Antwoord</label>
-      <select data-keuze="sjabloon" class="${veld} ml-auto" aria-label="Standaardantwoord invoegen">
-        <option value="">Standaardantwoord invoegen</option>
+      <label for="antwoord" class="font-bold">Cevap</label>
+      <select data-keuze="sjabloon" class="${veld} ml-auto" aria-label="Hazır cevap ekle">
+        <option value="">Hazır cevap ekle (Hollandaca)</option>
         ${SJABLONEN.map((s) => `<option value="${esc(s.id)}">${esc(s.naam)}</option>`).join('')}
       </select>
     </div>
-    <textarea id="antwoord" rows="8" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-[15px] leading-relaxed" placeholder="Je antwoord. De gebruiker leest het in de app.">${esc(t.antwoord ?? '')}</textarea>
-    ${t.beantwoord_op ? `<p class="mt-1 text-xs text-slate-500">Laatst beantwoord op ${dagTijd(t.beantwoord_op)}</p>` : ''}
+    <textarea id="antwoord" rows="8" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-[15px] leading-relaxed" placeholder="Cevabın. Kullanıcı bunu uygulamada okur.">${esc(t.antwoord ?? '')}</textarea>
+    ${t.beantwoord_op ? `<p class="mt-1 text-xs text-slate-500">Son cevap: ${dagTijd(t.beantwoord_op)}</p>` : ''}
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <button data-actie="ticket-verstuur" class="${knopVol}">${t.antwoord ? 'Antwoord bijwerken' : 'Antwoord versturen'}</button>
-      <select id="ticket-status" class="${veld}" aria-label="Status">
+      <button data-actie="ticket-verstuur" class="${knopVol}">${t.antwoord ? 'Cevabı güncelle' : 'Cevabı gönder'}</button>
+      <select id="ticket-status" class="${veld}" aria-label="Durum">
         ${Object.entries(TICKET_STATUS).map(([k, v]) => `<option value="${k}"${k === t.status ? ' selected' : ''}>${v}</option>`).join('')}
       </select>
-      <button data-actie="ticket-status" class="${knop}">Alleen status opslaan</button>
-      <button data-actie="ticket-weg" class="ml-auto text-sm text-slate-500 underline hover:text-red-700">Verwijderen</button>
+      <button data-actie="ticket-status" class="${knop}">Yalnızca durumu kaydet</button>
+      <button data-actie="ticket-weg" class="ml-auto text-sm text-slate-500 underline hover:text-red-700">Sil</button>
     </div>
-    <p id="ticket-melding" class="mt-2 min-h-[1.25rem] text-sm text-emerald-700"></p>
+    <p id="ticket-melding" class="mt-2 min-h-[1.25rem] text-sm text-emerald-700" role="status"></p>
 
     ${S.ontbreekt.notities ? '' : `<div class="mt-4 border-t border-slate-100 pt-4">
-      <label for="notitie" class="font-bold">Interne notitie</label>
-      <p class="text-xs text-slate-500">Alleen zichtbaar in dit paneel, nooit voor de gebruiker.</p>
+      <label for="notitie" class="font-bold">Kendi notum</label>
+      <p class="text-xs text-slate-500">Yalnızca bu panelde görünür, kullanıcı görmez.</p>
       <textarea id="notitie" rows="3" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm">${esc(S.notities.get(t.id) ?? '')}</textarea>
-      <button data-actie="notitie" class="${knop} mt-2">Notitie opslaan</button>
+      <button data-actie="notitie" class="${knop} mt-2">Notu kaydet</button>
       <span id="notitie-melding" class="ml-2 text-sm text-emerald-700"></span>
     </div>`}
   </div>`;
@@ -732,14 +663,14 @@ function ticketDetail(): string {
 function toonSupport(): string {
   const tel = (f: (t: Ticket) => boolean) => S.tickets.filter(f).length;
   const tabs: [string, string, number][] = [
-    ['open', 'Openstaand', openTickets()],
-    ['beantwoord', 'Beantwoord', tel((t) => t.status === 'beantwoord')],
-    ['gesloten', 'Afgerond', tel((t) => t.status === 'gesloten')],
-    ['alle', 'Alles', S.tickets.length],
+    ['open', 'Açık', openTickets()],
+    ['beantwoord', 'Cevaplandı', tel((t) => t.status === 'beantwoord')],
+    ['gesloten', 'Kapandı', tel((t) => t.status === 'gesloten')],
+    ['alle', 'Tümü', S.tickets.length],
   ];
   return `<div class="flex flex-wrap items-center gap-2">
-      ${tabs.map(([id, naam, n]) => `<button data-actie="ticket-filter" data-status="${id}" class="rounded-full border px-3 py-1 text-sm font-semibold ${S.tf.status === id ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white hover:border-merk'}">${naam} <span class="tabular-nums opacity-70">${n}</span></button>`).join('')}
-      <input data-invoer="ticket-zoek" value="${esc(S.tf.zoek)}" type="search" placeholder="Zoek in berichten" class="${veld} ml-auto w-full sm:w-72" />
+      ${tabs.map(([id, naam, n]) => chip(`data-actie="ticket-filter" data-status="${id}"`, S.tf.status === id, naam, n)).join('')}
+      <input data-invoer="ticket-zoek" value="${esc(S.tf.zoek)}" type="search" aria-label="Mesaj ara" placeholder="Mesajlarda ara" class="${veld} ml-auto w-full sm:w-72" />
     </div>
     <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
       <div id="ticket-lijst" class="min-w-0 rounded-xl border border-slate-200 bg-white lg:max-h-[78vh] lg:overflow-y-auto">${ticketLijst()}</div>
@@ -751,74 +682,238 @@ function toonSupport(): string {
 // Gebruikers
 // ---------------------------------------------------------------------------
 
+const lopendAbo = (g: Gebruiker): Status | null => {
+  const a = S.aboBij.get(g.id);
+  return a ? R.statusVan(a, new Date()) : null;
+};
+const heeftPremium = (g: Gebruiker) => {
+  const s = lopendAbo(g);
+  return s !== null && (LOPEND.includes(s) || s === 'eenmalig' || s === 'cadeau');
+};
+
+/// De snelfilters. `gebruik` betekent: heeft de analysemigratie nodig.
+const G_FILTER: { id: string; naam: string; gebruik?: boolean; test: (g: Gebruiker) => boolean }[] = [
+  { id: 'alle', naam: 'Tümü', test: () => true },
+  { id: 'yeni7', naam: '7 günde kayıt', test: (g) => sinds(g.aangemaakt_op, 7) },
+  { id: 'yeni30', naam: '30 günde kayıt', test: (g) => sinds(g.aangemaakt_op, 30) },
+  { id: 'giris7', naam: '7 günde giriş', test: (g) => sinds(g.laatst_ingelogd, 7) },
+  { id: 'yogun', naam: 'Yoğun', gebruik: true, test: (g) => A.gebruikVan(g) === 'yogun' },
+  { id: 'aktif', naam: 'Kullanıyor', gebruik: true, test: (g) => A.gebruikVan(g) === 'aktif' },
+  { id: 'pasif', naam: 'Pasif', gebruik: true, test: (g) => A.gebruikVan(g) === 'pasif' },
+  { id: 'bos', naam: 'Yolculuk yok', test: (g) => g.ritten === 0 },
+  { id: 'premium', naam: 'Premium', test: heeftPremium },
+  { id: 'ucretsiz', naam: 'Ücretsiz', test: (g) => !heeftPremium(g) },
+  { id: 'aday', naam: 'Premium adayı', gebruik: true, test: (g) => !heeftPremium(g) && g.ritten_30d >= 5 },
+  { id: 'girmedi', naam: 'Hiç girmedi', test: (g) => !g.laatst_ingelogd },
+  { id: 'onaysiz', naam: 'E-posta onaysız', test: (g) => !g.bevestigd },
+];
+
+const G_WAARDE: Record<string, (g: Gebruiker) => string | number | null> = {
+  eposta: (g) => (g.email ?? '').toLowerCase(),
+  abonelik: (g) => { const s = lopendAbo(g); return s ? R.STATUS_NAAM[s] : null; },
+  kayit: (g) => g.aangemaakt_op,
+  giris: (g) => g.laatst_ingelogd,
+  aktivite: (g) => g.laatst_actief,
+  r30: (g) => g.ritten_30d,
+  ritten: (g) => g.ritten,
+  km: (g) => g.km,
+  arac: (g) => g.voertuigen,
+  sonyol: (g) => g.laatste_rit,
+  destek: (g) => g.tickets,
+};
+
+function gefilterdeGebruikers(): Gebruiker[] {
+  const z = S.gf.zoek.trim().toLowerCase();
+  const f = G_FILTER.find((x) => x.id === S.gf.filter) ?? G_FILTER[0];
+  const w = G_WAARDE[S.gs.kolom] ?? G_WAARDE.kayit;
+  return (S.gebruikers ?? []).filter((g) => f.test(g) && (!z || (g.email ?? '').toLowerCase().includes(z)))
+    .sort((a, b) => vergelijk(w(a), w(b), S.gs.af));
+}
+
 function gebruikersTabel(): string {
-  if (S.gebruikersOntbreekt) return leeg('De gebruikerslijst komt beschikbaar na het uitvoeren van het SQL-script (Systeem).');
-  if (S.gebruikers === null) return leeg('Laden.');
-  if (S.gebruikers.length === 0) return leeg('Geen accounts gevonden.');
-  const nu = new Date();
-  const totaal = S.gebruikers[0]?.totaal ?? S.gebruikers.length;
-  return `<div class="overflow-x-auto"><table class="w-full min-w-[760px] text-sm">
-    <thead><tr class="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-      <th class="px-4 py-2 font-semibold">E-mail</th><th class="px-3 py-2 font-semibold">Premium</th><th class="px-3 py-2 font-semibold">Aangemaakt</th>
-      <th class="px-3 py-2 font-semibold">Laatst ingelogd</th><th class="px-3 py-2 text-right font-semibold">Voertuigen</th>
-      <th class="px-3 py-2 text-right font-semibold">Ritten</th><th class="px-3 py-2 font-semibold">Laatste rit</th><th class="px-4 py-2 text-right font-semibold">Berichten</th>
+  if (S.gebruikersFout) return leeg(`Kullanıcı listesi alınamadı: ${esc(S.gebruikersFout)}. SQL dosyaları çalıştırıldı mı? (Ayarlar)`);
+  if (S.gebruikers === null) return leeg('Yükleniyor.');
+  const rijen = gefilterdeGebruikers();
+  if (rijen.length === 0) return leeg('Bu görünümde kullanıcı yok.');
+  const toon = rijen.slice(0, S.gf.max);
+  const vol = !S.gebruikersBeperkt;
+  const kop = (k: string, naam: string, rechts = false) => sorteerKop('gebruiker', S.gs, k, naam, rechts);
+  const n = 'px-3 py-2 text-right tabular-nums';
+  return `<div class="overflow-x-auto"><table class="w-full ${vol ? 'min-w-[1160px]' : 'min-w-[820px]'} text-sm">
+    <thead><tr class="border-b border-slate-200 text-xs text-slate-500">
+      ${kop('eposta', 'E-posta')}${kop('abonelik', 'Abonelik')}${kop('kayit', 'Kayıt')}${kop('giris', 'Son giriş')}${vol ? kop('aktivite', 'Son aktivite') + kop('r30', '30 gün', true) : ''}
+      ${kop('ritten', 'Yolculuk', true)}${vol ? kop('km', 'Km', true) : ''}${kop('arac', 'Araç', true)}${kop('sonyol', 'Son yolculuk')}${kop('destek', 'Destek', true)}
     </tr></thead>
-    <tbody class="divide-y divide-slate-100">${S.gebruikers.map((g) => {
-      const abo = S.abos.filter((a) => !a.sandbox && a.user_id === g.id).sort((a, b) => (LOPEND.includes(R.statusVan(a, nu)) ? 0 : 1) - (LOPEND.includes(R.statusVan(b, nu)) ? 0 : 1))[0];
-      return `<tr${abo ? ` data-actie="abo" data-id="${esc(abo.id)}" class="cursor-pointer hover:bg-mist"` : ''}>
-        <td class="px-4 py-2"><span class="block max-w-[280px] truncate font-semibold">${esc(g.email ?? '(geen e-mail)')}</span>${g.bevestigd ? '' : '<span class="text-xs text-amber-800">e-mail niet bevestigd</span>'}</td>
-        <td class="px-3 py-2">${abo ? statusBadge(R.statusVan(abo, nu)) : '<span class="text-slate-400">nee</span>'}</td>
-        <td class="px-3 py-2 tabular-nums">${dag(g.aangemaakt_op)}</td>
-        <td class="px-3 py-2 tabular-nums">${g.laatst_ingelogd ? afstand(g.laatst_ingelogd) : 'nooit'}</td>
-        <td class="px-3 py-2 text-right tabular-nums">${g.voertuigen}</td>
-        <td class="px-3 py-2 text-right tabular-nums">${g.ritten}</td>
-        <td class="px-3 py-2 tabular-nums">${g.laatste_rit ? afstand(g.laatste_rit) : '-'}</td>
-        <td class="px-4 py-2 text-right tabular-nums">${g.tickets || '-'}</td></tr>`;
+    <tbody class="divide-y divide-slate-100">${toon.map((g) => {
+      const s = lopendAbo(g);
+      const labels = [
+        sinds(g.aangemaakt_op, 7) ? badge('Yeni', 'bg-sky-50 text-sky-800', 'Son 7 günde kayıt oldu') : '',
+        vol && A.gebruikVan(g) !== 'bos' ? gebruikBadge(g) : '',
+        g.bevestigd ? '' : badge('E-posta onaysız', 'bg-red-50 text-red-800'),
+      ].filter(Boolean).join(' ');
+      return `<tr data-actie="gebruiker" data-id="${esc(g.id)}" class="cursor-pointer align-top hover:bg-mist">
+        <td class="px-3 py-2"><span class="block max-w-[260px] truncate font-semibold">${esc(g.email ?? '(e-posta yok)')}</span>${labels ? `<span class="mt-0.5 flex flex-wrap gap-1">${labels}</span>` : ''}</td>
+        <td class="px-3 py-2">${s ? statusBadge(s) : '<span class="text-slate-400">yok</span>'}</td>
+        <td class="px-3 py-2 tabular-nums">${wanneer(g.aangemaakt_op)}</td>
+        <td class="px-3 py-2 tabular-nums">${wanneer(g.laatst_ingelogd, 'hiç')}</td>
+        ${vol ? `<td class="px-3 py-2 tabular-nums">${wanneer(g.laatst_actief)}</td><td class="${n}">${g.ritten_30d || '<span class="text-slate-400">0</span>'}</td>` : ''}
+        <td class="${n}">${getal(g.ritten)}</td>${vol ? `<td class="${n}">${getal(g.km)}</td>` : ''}
+        <td class="${n}">${g.voertuigen}</td>
+        <td class="px-3 py-2 tabular-nums">${wanneer(g.laatste_rit)}</td>
+        <td class="${n}">${g.tickets || '<span class="text-slate-400">-</span>'}</td></tr>`;
     }).join('')}</tbody></table></div>
-    <p class="border-t border-slate-100 px-4 py-3 text-xs leading-relaxed text-slate-500">${S.gebruikers.length} van ${totaal} accounts. Voertuigen en ritten staan alleen in de database bij wie cloudback-up gebruikt; de app werkt ook zonder account, die gebruikers staan hier niet.</p>`;
+    ${rijen.length > toon.length ? `<p class="border-t border-slate-100 px-4 py-3"><button data-actie="gebruiker-meer" class="${knop}">Daha fazla göster (${rijen.length - toon.length} kaldı)</button></p>` : ''}
+    ${voet(`${getal(rijen.length)} / ${getal(S.gebruikers.length)} hesap. "Son giriş" yalnızca e-posta ve şifreyle yeniden giriş yapıldığında değişir; uygulamayı her gün açan biri burada eski görünebilir. "Son aktivite" buluta en son ne zaman veri geldiğini gösterir, gerçek kullanımı o anlatır. Hesapsız kullananlar bu listede yok.`)}`;
 }
 
 function toonGebruikers(): string {
-  return `<input data-invoer="gebruiker-zoek" value="${esc(S.gz)}" type="search" placeholder="Zoek op e-mailadres" class="${veld} w-full sm:w-96" />
+  const alle = S.gebruikers ?? [];
+  const tel = (dagen: number, veld_: 'aangemaakt_op' | 'laatst_ingelogd' | 'laatst_actief') => alle.filter((g) => sinds(g[veld_], dagen)).length;
+  const snel: [string, string][] = [['kayit', 'Son kayıtlar'], ['giris', 'Son girişler'], ...(S.gebruikersBeperkt ? [] : [['aktivite', 'Son aktif olanlar'], ['r30', 'En çok kullananlar']] as [string, string][])];
+  return `${S.gebruikersBeperkt ? `<div class="mb-4">${melding('let-op', `Son aktivite, kilometre ve kullanım rozetleri için <code>migration_2026-12-23_analyse.sql</code> dosyasını çalıştır. Adımlar ${naarView('systeem', 'Ayarlar')} sayfasında.`)}</div>` : ''}
+    <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      ${tegel('Toplam hesap', getal(alle.length), `${getal(alle.filter(heeftPremium).length)} tanesi Premium`)}
+      ${tegel('Yeni kayıt', `${tel(7, 'aangemaakt_op')}`, `Son 7 gün. Son 24 saat: ${tel(1, 'aangemaakt_op')}, son 30 gün: ${tel(30, 'aangemaakt_op')}`)}
+      ${tegel('Giriş yapan', `${tel(7, 'laatst_ingelogd')}`, `Son 7 gün. Son 24 saat: ${tel(1, 'laatst_ingelogd')}, son 30 gün: ${tel(30, 'laatst_ingelogd')}`)}
+      ${S.gebruikersBeperkt ? '' : tegel('Aktif olan', `${tel(7, 'laatst_actief')}`, `Son 7 gün. Son 24 saat: ${tel(1, 'laatst_actief')}, son 30 gün: ${tel(30, 'laatst_actief')}`)}
+    </div>
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      ${snel.map(([k, naam]) => chip(`data-actie="gebruiker-snel" data-kolom="${k}"`, S.gs.kolom === k && S.gs.af, naam)).join('')}
+      <input data-invoer="gebruiker-zoek" value="${esc(S.gf.zoek)}" type="search" aria-label="Kullanıcı ara" placeholder="E-posta ile ara" class="${veld} w-full sm:ml-auto sm:w-72" />
+      <button data-actie="gebruiker-csv" class="${knop}">CSV indir</button>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtre">${G_FILTER.filter((f) => !f.gebruik || !S.gebruikersBeperkt).map((f) => chip(`data-actie="gebruiker-filter" data-filter="${f.id}"`, S.gf.filter === f.id, f.naam, alle.filter(f.test).length)).join('')}</div>
     <div id="gebruikers-tabel" class="mt-4 rounded-xl border border-slate-200 bg-white">${gebruikersTabel()}</div>`;
 }
 
+function toonGebruikerLade(id: string) {
+  const g = S.perGebruiker.get(id);
+  if (!g) return;
+  const nu = new Date();
+  const abos = S.abos.filter((a) => a.user_id === g.id);
+  const tickets = S.tickets.filter((t) => t.user_id === g.id || (g.email && t.email.toLowerCase() === g.email.toLowerCase()));
+  $('lade-inhoud').innerHTML = `
+    <div class="flex items-start gap-3">
+      <div class="min-w-0 flex-1">
+        <h2 class="break-words text-lg font-extrabold">${esc(g.email ?? '(e-posta yok)')}</h2>
+        <p class="mt-1 flex flex-wrap gap-1.5">${S.gebruikersBeperkt ? '' : gebruikBadge(g)} ${g.bevestigd ? '' : badge('E-posta onaysız', 'bg-red-50 text-red-800')}</p>
+      </div>
+      <button data-actie="lade-dicht" class="${knop}">Kapat</button>
+    </div>
+    ${g.email ? `<p class="mt-4 flex flex-wrap gap-2"><a href="mailto:${esc(g.email)}" class="${knop}">E-posta yaz</a><button data-actie="tekst-kopieer" data-tekst="${esc(g.email)}" class="${knop}">Adresi kopyala</button></p>` : ''}
+    <dl class="mt-5 divide-y divide-slate-100 text-sm">
+      ${gebruikRijen(g)}
+      ${g.aanmelding ? ladeRij('Kayıt yöntemi', esc(g.aanmelding === 'email' ? 'E-posta ve şifre' : g.aanmelding)) : ''}
+      ${ladeRij('Hesap numarası', `<span class="break-all font-mono text-xs">${esc(g.id)}</span>`)}
+    </dl>
+    <h3 class="mt-7 font-bold">Abonelik</h3>
+    ${abos.length === 0 ? '<p class="mt-2 text-sm text-slate-500">Bu hesapta satın alma yok.</p>' : `<ul class="mt-2 divide-y divide-slate-100 text-sm">${abos.map((a) => `
+      <li><button data-actie="abo" data-id="${esc(a.id)}" class="flex w-full items-center gap-3 py-2 text-left hover:text-merk">${statusBadge(R.statusVan(a, nu))}
+        <span class="min-w-0 flex-1">${esc(periodeNaam(a.periode))}${a.sandbox ? ', test' : ''}</span><span class="text-xs tabular-nums text-slate-500">${dag(a.gestart_op)}</span></button></li>`).join('')}</ul>`}
+    ${ladeTickets(tickets)}`;
+  $('lade').classList.remove('hidden');
+}
+
+function csvGebruikers() {
+  downloadCsv('kullanicilar', ['E-posta', 'Abonelik', 'Kayıt', 'Son giriş', 'Son aktivite', 'Yolculuk 7 gün', 'Yolculuk 30 gün', 'Yolculuk toplam', 'Otomatik', 'Km', 'Araç', 'Son yolculuk', 'Destek mesajı', 'E-posta onaylı', 'Kullanım'],
+    gefilterdeGebruikers().map((g) => {
+      const s = lopendAbo(g);
+      return [g.email ?? '', s ? R.STATUS_NAAM[s] : 'yok', csvDatum(g.aangemaakt_op), csvDatum(g.laatst_ingelogd), csvDatum(g.laatst_actief), g.ritten_7d, g.ritten_30d,
+        g.ritten, g.ritten_auto, Math.round(g.km), g.voertuigen, csvDatum(g.laatste_rit), g.tickets, g.bevestigd ? 'evet' : 'hayır', S.gebruikersBeperkt ? '' : A.GEBRUIK_NAAM[A.gebruikVan(g)]];
+    }));
+}
+
 async function laadGebruikers() {
-  const r = await S.bron.gebruikers(S.gz.trim());
-  S.gebruikersOntbreekt = r.ontbreekt || (!!r.fout && r.rijen.length === 0);
+  const [r, gebruik] = await Promise.all([S.bron.gebruikers(), S.bron.analyse()]);
   S.gebruikers = r.rijen;
-  const el = document.getElementById('gebruikers-tabel');
-  if (el) el.innerHTML = gebruikersTabel();
+  S.gebruikersBeperkt = r.beperkt;
+  S.gebruikersFout = r.rijen.length === 0 && (r.ontbreekt || r.fout) ? (r.fout ?? 'bilinmiyor') : null;
+  S.gebruik = gebruik;
+  herbereken();
+  if (S.view === 'gebruikers') teken();
+  else veiligTeken();
 }
 
 // ---------------------------------------------------------------------------
-// Systeem
+// Analyse
+// ---------------------------------------------------------------------------
+
+function analizStand(): AnalizStand {
+  return {
+    an: S.an!, gebruik: S.gebruik, gebruikersGeladen: S.gebruikers !== null,
+    beperkt: S.gebruikers !== null && (S.gebruikersBeperkt || S.gebruik === null),
+    scenario: S.scenario, eigen: S.eigen,
+    ai: { klaar: fnWerkt() && !!S.fn?.env?.ai, bezig: S.ai.bezig, fout: S.ai.fout, bewaard: S.status.get('advies')?.waarde ?? null },
+  };
+}
+
+const analizHtml = () => (S.ontbreekt.abonnementen || !S.an ? meldingen()
+  : meldingen() + toonAnaliz(analizStand(), A.waarnemingen(S.an, S.gebruik, DOEL, new Date())));
+
+async function haalAdvies() {
+  if (S.ai.bezig || !S.an) return;
+  S.ai = { bezig: true, fout: null };
+  const toon = () => {
+    const el = document.getElementById('ai-blok');
+    if (el) el.innerHTML = aiBlok(analizStand());
+  };
+  toon();
+  const cijfers = A.adviesInvoer(S.an, S.gebruik, S.cijfers, S.tickets, DOEL, new Date());
+  const r = await S.bron.functie('advies', { cijfers });
+  if (r.fout || !r.advies) {
+    S.ai = { bezig: false, fout: foutUitleg(String(r.fout ?? 'ai-vorm')) };
+  } else {
+    S.ai = { bezig: false, fout: null };
+    S.status.set('advies', { sleutel: 'advies', waarde: { advies: r.advies, model: r.model, op: r.op }, bijgewerkt_op: String(r.op) });
+  }
+  toon();
+}
+
+// ---------------------------------------------------------------------------
+// Instellingen
 // ---------------------------------------------------------------------------
 
 function syncTekst(): string {
   const s = S.sync;
   if (!s) return '';
-  if (s.fout) return `Gestopt: ${esc(foutUitleg(s.fout))}. ${s.verwerkt} klanten nagelopen.`;
-  return `${s.klaar ? 'Klaar.' : 'Bezig.'} ${s.verwerkt} klanten nagelopen, ${s.gevonden} met een aankoop${s.fouten ? `, ${s.fouten} mislukt` : ''}.`;
+  if (s.fout) return `Durdu: ${esc(foutUitleg(s.fout))}. ${s.verwerkt} müşteri kontrol edildi.`;
+  return `${s.klaar ? 'Bitti.' : 'Sürüyor.'} ${s.verwerkt} müşteri kontrol edildi, ${s.gevonden} tanesinde satın alma var${s.fouten ? `, ${s.fouten} tanesi başarısız` : ''}.`;
 }
 
 function foutUitleg(f: string): string {
   return ({
-    'niet-uitgerold': 'de functie staat niet op de server of is niet herstart',
-    'niet-ingelogd': 'je sessie is verlopen, log opnieuw in',
-    'geen-beheerder': 'dit account staat niet in de tabel admins',
-    'sleutel-ontbreekt': 'een sleutel van RevenueCat ontbreekt op de server',
-    'revenuecat': 'RevenueCat weigerde het verzoek; controleer de sleutel en de rechten',
-    'revenuecat-onbereikbaar': 'RevenueCat was niet bereikbaar',
-    'sleutel-ongeldig': 'dit lijkt geen sleutel: plak hem in zijn geheel, zonder spaties',
-    'project-ongeldig': 'het project-id klopt niet: alleen letters en cijfers, zonder spaties',
-    'sleutel-geweigerd': 'RevenueCat kent deze sleutel niet. Is het een sleutel voor API v2, en is hij volledig gekopieerd?',
-    'sleutel-rechten': 'RevenueCat accepteert de sleutel maar hij mag geen klanten lezen. Zet bij de sleutel "Customer information" op lezen',
-    'project-onbekend': 'RevenueCat kent dit project-id niet bij deze sleutel',
-    'tabel-ontbreekt': 'de database mist een tabel. Voer het SQL-script opnieuw uit in Supabase Studio',
-    'opslag-mislukt': 'opslaan in de database is mislukt',
-    'staat-op-server': 'deze instellingen staan al op de server en gaan voor',
-    'onbekende-actie': 'op de server staat nog een oudere versie van de functie. Zet het nieuwe bestand erop en herstart',
+    'niet-uitgerold': 'fonksiyon sunucuda yok, yeniden başlatılmadı veya zamanında cevap vermedi',
+    'niet-ingelogd': 'oturumun süresi doldu, yeniden giriş yap',
+    'geen-beheerder': 'bu hesap admins tablosunda yok',
+    'sleutel-ontbreekt': 'sunucuda bir RevenueCat anahtarı eksik',
+    'revenuecat': 'RevenueCat isteği reddetti; anahtarı ve yetkilerini kontrol et',
+    'revenuecat-onbereikbaar': "RevenueCat'e ulaşılamadı",
+    'sleutel-ongeldig': 'bu bir anahtara benzemiyor: tamamını, boşluksuz yapıştır',
+    'project-ongeldig': 'proje kimliği doğru değil: yalnızca harf ve rakam, boşluksuz',
+    'sleutel-geweigerd': 'RevenueCat bu anahtarı tanımıyor. API v2 anahtarı mı ve tamamı kopyalandı mı?',
+    'sleutel-rechten': 'RevenueCat anahtarı kabul ediyor ama müşterileri okuma yetkisi yok. Anahtarda "Customer information" için okuma yetkisi ver',
+    'project-onbekend': 'RevenueCat bu anahtarla bu proje kimliğini bulamadı',
+    'tabel-ontbreekt': "veritabanında bir tablo eksik. SQL dosyasını Supabase Studio'da yeniden çalıştır",
+    'opslag-mislukt': 'veritabanına kaydedilemedi',
+    'staat-op-server': 'bu ayar zaten sunucuda tanımlı ve o geçerli',
+    'onbekende-actie': 'sunucuda fonksiyonun eski sürümü var. Yeni dosyayı yükle ve yeniden başlat',
+    'ai-sleutel-ontbreekt': 'Claude API anahtarı henüz girilmedi (Ayarlar)',
+    'ai-sleutel-ongeldig': 'bu bir Claude anahtarına benzemiyor. Anahtar sk-ant- ile başlar; tamamını, boşluksuz yapıştır',
+    'ai-sleutel-geweigerd': 'Anthropic bu anahtarı kabul etmedi. Silinmiş veya eksik kopyalanmış olabilir',
+    'ai-rechten': 'bu anahtarın yetkisi yetmiyor',
+    'ai-model': 'bu anahtarla kullanılan modele erişilemiyor',
+    'ai-druk': 'çok fazla istek gönderildi. Birkaç dakika sonra yeniden dene',
+    'ai-verzoek': 'Anthropic isteği reddetti. En sık neden hesapta kredi olmaması: Claude Console içinde Billing bölümüne bak',
+    'ai-traag': 'cevap zamanında gelmedi. Yeniden dene',
+    'ai-onbereikbaar': "sunucu Anthropic'e ulaşamadı",
+    'ai-storing': "Anthropic'te geçici bir sorun var. Biraz sonra yeniden dene",
+    'ai-pakket': 'sunucu Claude paketini yükleyemedi. Sunucunun internet erişimini kontrol et',
+    'ai-geweigerd': 'model bu isteği cevaplamadı. Yeniden dene',
+    'ai-afgekapt': 'cevap yarıda kesildi. Yeniden dene',
+    'ai-vorm': 'cevap okunamadı. Yeniden dene',
+    'geen-cijfers': 'gönderilecek rakam yok',
+    'cijfers-te-groot': 'gönderilen rakamlar fazla büyük',
+    'persoonsgegevens': 'rakamların içinde bir e-posta adresi bulundu, güvenlik için gönderilmedi',
   } as Record<string, string>)[f] ?? f;
 }
 
@@ -829,44 +924,94 @@ function koppelBlok(env: Record<string, boolean>, bron: Record<string, string | 
   const opServer = bron.v2 === 'server' && bron.project === 'server';
   const klaar = !!env.v2 && !!env.project;
   const stap1 = opServer
-    ? '<p class="text-slate-600">De sleutel en het project-id staan als omgevingsvariabele op de server. Aanpassen kan alleen daar.</p>'
+    ? '<p class="text-slate-600">Anahtar ve proje kimliği sunucuda ortam değişkeni olarak tanımlı. Yalnızca orada değiştirilebilir.</p>'
     : `<ol class="list-decimal space-y-1 pl-5 text-slate-600">
-        <li>Open RevenueCat, kies het project en ga naar <strong>API keys</strong>.</li>
-        <li>Maak een nieuwe <strong>secret API key</strong>, versie <strong>V2</strong>. Zet alleen <em>Customer information</em> en <em>Charts metrics</em> op lezen (read only); de rest mag dicht blijven.</li>
-        <li>Kopieer de sleutel en plak hem hieronder. Het project-id staat in de adresbalk van RevenueCat, direct na <code>projects/</code>.</li>
+        <li>RevenueCat'i aç, projeyi seç ve <strong>API keys</strong> bölümüne git.</li>
+        <li>Yeni bir <strong>secret API key</strong> oluştur, sürüm <strong>V2</strong>. Yalnızca <em>Customer information</em> ve <em>Charts metrics</em> için okuma (read only) yetkisi ver; diğerleri kapalı kalsın.</li>
+        <li>Anahtarı kopyalayıp aşağıya yapıştır. Proje kimliği RevenueCat'in adres çubuğunda, <code>projects/</code> yazısından hemen sonra.</li>
       </ol>
       <div class="mt-3 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-end">
-        <label class="block"><span class="block font-semibold">Sleutel (API v2)</span>
-          <input id="rc-sleutel" type="password" autocomplete="off" spellcheck="false" placeholder="${klaar ? 'Leeg laten om de huidige te houden' : 'sk_...'}" class="${veld} mt-1 w-full font-mono" /></label>
-        <label class="block"><span class="block font-semibold">Project-id</span>
+        <label class="block"><span class="block font-semibold">Anahtar (API v2)</span>
+          <input id="rc-sleutel" type="password" autocomplete="off" spellcheck="false" placeholder="${klaar ? 'Yenisini gireceksen yapıştır' : 'sk_...'}" class="${veld} mt-1 w-full font-mono" /></label>
+        <label class="block"><span class="block font-semibold">Proje kimliği</span>
           <input id="rc-project" type="text" autocomplete="off" spellcheck="false" class="${veld} mt-1 w-full font-mono" /></label>
-        <button data-actie="rc-opslaan" class="${knopVol}">Testen en opslaan</button>
+        <button data-actie="rc-opslaan" class="${knopVol}">Test et ve kaydet</button>
       </div>
-      <p id="rc-melding" class="mt-2 min-h-[1.25rem] font-semibold ${S.sleutelMelding && !S.sleutelMelding.goed ? 'text-red-700' : 'text-emerald-700'}" role="status">${S.sleutelMelding ? esc(S.sleutelMelding.tekst) : klaar ? 'Er is al een werkende sleutel opgeslagen. Invullen hoeft alleen als je hem wilt vervangen.' : ''}</p>`;
+      <p id="rc-melding" class="mt-2 min-h-[1.25rem] font-semibold ${S.sleutelMelding && !S.sleutelMelding.goed ? 'text-red-700' : 'text-emerald-700'}" role="status">${S.sleutelMelding ? esc(S.sleutelMelding.tekst) : klaar ? 'Çalışan bir anahtar kayıtlı. Yalnızca değiştirmek istersen doldur.' : ''}</p>`;
 
   const h = S.hook;
   let stap2: string;
   if (bron.webhook === 'server') {
-    stap2 = '<p class="text-slate-600">Het geheim staat als omgevingsvariabele op de server (REVENUECAT_WEBHOOK_SECRET). Vul in RevenueCat dezelfde tekst in.</p>';
+    stap2 = "<p class=\"text-slate-600\">Gizli metin sunucuda ortam değişkeni olarak tanımlı (REVENUECAT_WEBHOOK_SECRET). RevenueCat'e aynı metni gir.</p>";
   } else if (h && h.geheim) {
     const kopie = (id: string, label: string, waarde: string) => `<label class="block"><span class="block font-semibold">${label}</span>
       <span class="mt-1 flex gap-2"><input id="${id}" readonly value="${esc(waarde)}" class="${veld} min-w-0 flex-1 font-mono" />
-      <button data-actie="kopieer" data-doel="${id}" class="${knop}">Kopieer</button></span></label>`;
+      <button data-actie="kopieer" data-doel="${id}" class="${knop}">Kopyala</button></span></label>`;
     stap2 = `<ol class="list-decimal space-y-1 pl-5 text-slate-600">
-        <li>Open RevenueCat, ga naar <strong>Integrations</strong>, kies <strong>Webhooks</strong> en voeg een nieuwe toe.</li>
-        <li>Plak het adres bij <strong>Webhook URL</strong> en het geheim bij <strong>Authorization header value</strong>.</li>
-        <li>Laat de overige keuzes staan (alle berichten, productie en sandbox), sla op en stuur een testbericht.</li>
+        <li>RevenueCat'te <strong>Integrations</strong>, sonra <strong>Webhooks</strong> bölümüne git ve yeni bir tane ekle.</li>
+        <li>Adresi <strong>Webhook URL</strong>, gizli metni <strong>Authorization header value</strong> alanına yapıştır.</li>
+        <li>Diğer seçimlere dokunma (tüm mesajlar, production ve sandbox), kaydet ve test mesajı gönder.</li>
       </ol>
       <div class="mt-3 space-y-3">${kopie('hook-url', 'Webhook URL', String(h.url ?? ''))}${kopie('hook-geheim', 'Authorization header value', String(h.geheim))}</div>
-      <p id="hook-melding" class="mt-2 min-h-[1.25rem] text-slate-600" role="status">Daarna hier op Verversen klikken: bij "Berichten van RevenueCat" hoort dan het testbericht te staan.</p>`;
+      <p id="hook-melding" class="mt-2 min-h-[1.25rem] text-slate-600" role="status">Sonra burada Yenile'ye bas: "RevenueCat mesajları" satırında test mesajı görünmeli.</p>`;
   } else {
-    stap2 = `<p class="text-slate-600">RevenueCat meldt elke aankoop, verlenging en opzegging aan het paneel. Daarvoor heeft het een adres en een geheim nodig.</p>
-      <button data-actie="hook-toon" class="${knopVol} mt-3">${env.webhook ? 'Toon adres en geheim' : 'Maak geheim en toon de gegevens'}</button>
+    stap2 = `<p class="text-slate-600">RevenueCat her satın almayı, yenilemeyi ve iptali panele bildirir. Bunun için bir adrese ve gizli bir metne ihtiyacı var.</p>
+      <button data-actie="hook-toon" class="${knopVol} mt-3">${env.webhook ? 'Adresi ve gizli metni göster' : 'Gizli metin oluştur ve bilgileri göster'}</button>
       <p id="hook-melding" class="mt-2 min-h-[1.25rem] font-semibold text-red-700" role="status"></p>`;
   }
-  const stap3 = `<p class="text-slate-600">Als stap 1 gelukt is: haal alle bestaande abonnementen op met de knop <strong>Alle abonnementen synchroniseren</strong> hieronder.</p>`;
-  const deel = (nr: number, titel: string, inhoud: string) => `<div class="px-4 py-4"><h3 class="font-bold">Stap ${nr}. ${titel}</h3><div class="mt-2">${inhoud}</div></div>`;
-  return blok('RevenueCat koppelen', `<div class="divide-y divide-slate-100 text-sm">${deel(1, 'Sleutel van RevenueCat', stap1)}${deel(2, 'Webhook in RevenueCat', stap2)}${deel(3, 'Eerste keer ophalen', stap3)}</div>`);
+  const stap3 = '<p class="text-slate-600">1. adım tamamsa aşağıdaki <strong>Tüm abonelikleri senkronize et</strong> düğmesiyle mevcut abonelikleri al.</p>';
+  const deel = (nr: number, titel: string, inhoud: string) => `<div class="px-4 py-4"><h3 class="font-bold">${nr}. ${titel}</h3><div class="mt-2">${inhoud}</div></div>`;
+  return blok('RevenueCat bağlantısı', `<div class="divide-y divide-slate-100 text-sm">${deel(1, 'RevenueCat anahtarı', stap1)}${deel(2, 'RevenueCat webhook', stap2)}${deel(3, 'İlk senkronizasyon', stap3)}</div>`);
+}
+
+/// De sleutel van Claude. Net als die van RevenueCat: getest, bewaard op de
+/// server en nooit teruggestuurd.
+function aiSleutelBlok(env: Record<string, boolean>, bron: Record<string, string | null>): string {
+  const oud = !('ai' in env);
+  const inhoud = oud
+    ? '<p class="text-slate-600">Sunucudaki fonksiyon eski sürüm. Önce yeni <code>index.ts</code> dosyasını yükleyip yeniden başlat, sonra anahtarı buraya girebilirsin.</p>'
+    : bron.ai === 'server'
+      ? '<p class="text-slate-600">Anahtar sunucuda ortam değişkeni olarak tanımlı (ANTHROPIC_API_KEY). Yalnızca orada değiştirilebilir.</p>'
+      : `<ol class="list-decimal space-y-1 pl-5 text-slate-600">
+          <li><a class="text-merk underline" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a> içinde giriş yap ve <strong>API keys</strong> bölümünden yeni bir anahtar oluştur.</li>
+          <li><strong>Billing</strong> bölümünde biraz kredi yükle. Bir öneri birkaç sent tutar; kredi yoksa çalışmaz.</li>
+          <li>Anahtarı kopyalayıp aşağıya yapıştır. Anahtarı başka hiçbir yere, sohbete de yazma.</li>
+        </ol>
+        <div class="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <label class="block"><span class="block font-semibold">Claude API anahtarı</span>
+            <input id="ai-sleutel" type="password" autocomplete="off" spellcheck="false" placeholder="${env.ai ? 'Yenisini gireceksen yapıştır' : 'sk-ant-...'}" class="${veld} mt-1 w-full font-mono" /></label>
+          <button data-actie="ai-opslaan" class="${knopVol}">Test et ve kaydet</button>
+        </div>
+        <p id="ai-melding" class="mt-2 min-h-[1.25rem] font-semibold ${S.aiMelding && !S.aiMelding.goed ? 'text-red-700' : 'text-emerald-700'}" role="status">${S.aiMelding ? esc(S.aiMelding.tekst) : env.ai ? 'Çalışan bir anahtar kayıtlı. Yalnızca değiştirmek istersen doldur.' : ''}</p>`;
+  return blok('Yapay zekâ (Claude)', `<div class="px-4 py-4 text-sm">${inhoud}</div>${voet(`Analiz sayfasındaki öneriler için kullanılır${S.fn?.ai_model ? `, model ${esc(S.fn.ai_model)}` : ''}. Model cevap vermezse Anthropic isteği otomatik olarak başka bir Claude modeline yönlendirir. Bu model için Anthropic gönderilen rakamları 30 gün saklar; kişisel veri gönderilmez.`)}`);
+}
+
+async function bewaarAiSleutel() {
+  const meld = (tekst: string, goed = false) => {
+    S.aiMelding = { tekst, goed };
+    const el = document.getElementById('ai-melding');
+    if (el) {
+      el.textContent = tekst;
+      el.className = `mt-2 min-h-[1.25rem] font-semibold ${goed ? 'text-emerald-700' : 'text-red-700'}`;
+    }
+  };
+  const el = $<HTMLInputElement>('ai-sleutel');
+  const sleutel = el.value.trim();
+  if (!sleutel) {
+    meld('Önce anahtarı yapıştır.');
+    return;
+  }
+  meld('Anthropic ile test ediliyor.', true);
+  const r = await S.bron.functie('ai-instellen', { sleutel });
+  if (r.fout || !r.ok) {
+    meld(`Kaydedilmedi: ${foutUitleg(String(r.fout ?? 'bilinmiyor'))}.`);
+    return;
+  }
+  // De sleutel hoort na het opslaan nergens meer in de pagina te staan.
+  el.value = '';
+  S.fn = await S.bron.functie('status');
+  meld('Kaydedildi ve çalışıyor. Analiz sayfasında "Öneri al" düğmesine basabilirsin.', true);
+  teken();
 }
 
 async function bewaarSleutel() {
@@ -882,14 +1027,14 @@ async function bewaarSleutel() {
   const v2 = sleutelEl.value.trim();
   const project = ($<HTMLInputElement>('rc-project')).value.trim();
   if (!v2 || !project) {
-    meld('Vul de sleutel en het project-id allebei in.');
+    meld('Anahtarı ve proje kimliğini birlikte doldur.');
     return;
   }
-  meld('Bezig met testen bij RevenueCat.', true);
+  meld('RevenueCat ile test ediliyor.', true);
   const r = await S.bron.functie('instellen', { v2, project });
   if (r.fout || !r.ok) {
-    const uitleg = foutUitleg(String(r.fout ?? 'onbekend'));
-    meld(r.wacht_ms ? 'RevenueCat vraagt even te wachten. Probeer het over een minuut opnieuw.' : `Niet opgeslagen: ${uitleg}${/[.?!]$/.test(uitleg) ? '' : '.'}`);
+    const uitleg = foutUitleg(String(r.fout ?? 'bilinmiyor'));
+    meld(r.wacht_ms ? 'RevenueCat biraz beklememizi istiyor. Bir dakika sonra yeniden dene.' : `Kaydedilmedi: ${uitleg}${/[.?!]$/.test(uitleg) ? '' : '.'}`);
     return;
   }
   // De sleutel hoort na het opslaan nergens meer in de pagina te staan.
@@ -897,8 +1042,8 @@ async function bewaarSleutel() {
   S.fn = await S.bron.functie('status');
   teken();
   meld(r.omzet_mag === false
-    ? 'Opgeslagen. Let op: deze sleutel mag geen omzetcijfers lezen. Zet bij de sleutel in RevenueCat ook "Charts metrics" op lezen, anders blijft Inkomsten leeg.'
-    : 'Opgeslagen en getest. Ga door met stap 2.', r.omzet_mag !== false);
+    ? 'Kaydedildi. Dikkat: bu anahtar gelir rakamlarını okuyamıyor. RevenueCat\'te anahtara "Charts metrics" için de okuma yetkisi ver, yoksa Gelirler sayfası boş kalır.'
+    : 'Kaydedildi ve test edildi. 2. adıma geç.', r.omzet_mag !== false);
   void achtergrond();
 }
 
@@ -906,7 +1051,7 @@ async function toonHook() {
   const r = await S.bron.functie('webhookgeheim');
   if (r.fout) {
     const el = document.getElementById('hook-melding');
-    if (el) el.textContent = `Mislukt: ${foutUitleg(String(r.fout))}.`;
+    if (el) el.textContent = `Olmadı: ${foutUitleg(String(r.fout))}.`;
     return;
   }
   S.hook = r;
@@ -922,49 +1067,54 @@ function toonSysteem(): string {
   const v2 = S.fn?.revenuecat_v2 as number | null | undefined;
   const regel = (goed: boolean | null, titel: string, uitleg: string) => `
     <li class="flex gap-3 px-4 py-3">
-      <span class="mt-0.5 w-20 flex-none">${goed === null ? badge('Onbekend', 'bg-slate-100 text-slate-600') : goed ? badge('In orde', 'bg-emerald-50 text-emerald-800') : badge('Ontbreekt', 'bg-amber-50 text-amber-900')}</span>
+      <span class="mt-0.5 w-20 flex-none">${goed === null ? badge('Belirsiz', 'bg-slate-100 text-slate-600') : goed ? badge('Tamam', 'bg-emerald-50 text-emerald-800') : badge('Eksik', 'bg-amber-50 text-amber-900')}</span>
       <span class="min-w-0 flex-1"><span class="block break-words font-semibold">${titel}</span><span class="block break-words text-sm text-slate-600">${uitleg}</span></span>
     </li>`;
   const fn = fnWerkt();
+  const analyseKlaar = S.gebruikers === null ? null : !S.gebruikersBeperkt && !S.gebruikersFout && S.gebruik !== null;
   const regels = [
-    regel(!S.ontbreekt.abonnementen, 'Database', S.ontbreekt.abonnementen
-      ? 'De tabellen voor abonnementen bestaan nog niet. Voer <code>backend/migration_2026-12-23_beheer.sql</code> uit in Supabase Studio (SQL Editor).'
-      : 'De tabellen voor abonnementen, omzet en notities bestaan.'),
-    regel(fn, 'Serverfunctie "beheer"', fn ? 'Bereikbaar en je bent herkend als beheerder.' : `Niet bereikbaar: ${esc(foutUitleg(String(S.fn?.fout ?? 'niet-uitgerold')))}. Zet <code>backend/edge/beheer/index.ts</code> op de server in <code>volumes/functions/beheer/</code> en herstart de functions-container.`),
-    regel(fn ? !!env.v1 : null, 'Sleutel REVENUECAT_SECRET_KEY', 'Nodig om per klant de aankopen op te halen. Dit is de sleutel die het maandrapport al gebruikt.'),
-    regel(fn ? !!env.v2 && !!env.project : null, 'Leessleutel van RevenueCat en project-id', fn && env.v2 && env.project
-      ? (v2 === 200 ? `Ingevuld${bron.v2 === 'server' ? ' op de server' : ''}, en RevenueCat accepteert ze.` : `Ingevuld, maar RevenueCat antwoordt met ${esc(v2 ?? 'geen verbinding')}. ${v2 === 401 ? 'De sleutel klopt niet.' : v2 === 403 ? 'De sleutel mag geen klanten lezen.' : v2 === 404 ? 'Het project-id klopt niet.' : ''} Vul ze hieronder opnieuw in.`)
-      : 'Nodig voor de omzetcijfers en om ook klanten zonder account te vinden. Vul ze hieronder in bij stap 1.'),
-    regel(fn ? !!env.webhook : null, 'Geheim voor de webhook', fn && env.webhook
-      ? 'Aangemaakt. RevenueCat moet hetzelfde geheim meesturen; zie stap 2 hieronder.'
-      : 'Wordt aangemaakt zodra je hieronder bij stap 2 op de knop klikt.'),
-    regel(hook ? true : (S.ontbreekt.abonnementen ? null : false), 'Berichten van RevenueCat', hook
-      ? `Laatste bericht: ${esc(String(hook.waarde.type ?? ''))}, ${dagTijd(hook.bijgewerkt_op)}.`
-      : 'Nog niets ontvangen. Vul in RevenueCat de gegevens van stap 2 in en stuur een testbericht.'),
-    regel(sync ? true : (S.ontbreekt.abonnementen ? null : false), 'Synchronisatie', sync
-      ? `Laatste volledige ronde: ${dagTijd(sync.bijgewerkt_op)}, via ${sync.waarde.bron === 'revenuecat' ? 'de klantenlijst van RevenueCat' : 'de accounts (alleen klanten met een account)'}.`
-      : 'Nog niet gedaan. De eerste keer haalt alle bestaande abonnementen op; daarna houdt de webhook het bij.'),
+    regel(!S.ontbreekt.abonnementen, 'Veritabanı: abonelikler', S.ontbreekt.abonnementen
+      ? "Abonelik tabloları henüz yok. Supabase Studio'da (SQL Editor) <code>backend/migration_2026-12-23_beheer.sql</code> dosyasını çalıştır."
+      : 'Abonelik, gelir ve not tabloları var.'),
+    regel(analyseKlaar, 'Veritabanı: analiz ve kullanıcı tablosu', analyseKlaar === null ? 'Kontrol ediliyor.' : analyseKlaar
+      ? 'Kullanım rakamları geliyor.'
+      : "Supabase Studio'da (SQL Editor) <code>backend/migration_2026-12-23_analyse.sql</code> dosyasını çalıştır. Son aktivite, kilometre, rozetler ve yolculuk grafiği bunun için gerekli."),
+    regel(fn, 'Sunucu fonksiyonu "beheer"', fn ? 'Ulaşılabiliyor ve yönetici olarak tanındın.' : `Ulaşılamıyor: ${esc(foutUitleg(String(S.fn?.fout ?? 'niet-uitgerold')))}. <code>backend/edge/beheer/index.ts</code> dosyasını sunucuda <code>volumes/functions/beheer/</code> klasörüne koy ve functions konteynerini yeniden başlat.`),
+    regel(fn ? !!env.v1 : null, 'REVENUECAT_SECRET_KEY anahtarı', 'Müşteri başına satın almaları almak için gerekli. Aylık raporun zaten kullandığı anahtar.'),
+    regel(fn ? !!env.v2 && !!env.project : null, 'RevenueCat okuma anahtarı ve proje kimliği', fn && env.v2 && env.project
+      ? (v2 === 200 ? `Girildi${bron.v2 === 'server' ? ' (sunucuda)' : ''} ve RevenueCat kabul ediyor.` : `Girildi ama RevenueCat ${esc(v2 ?? 'bağlantı yok')} cevabı veriyor. ${v2 === 401 ? 'Anahtar doğru değil.' : v2 === 403 ? 'Anahtarın müşterileri okuma yetkisi yok.' : v2 === 404 ? 'Proje kimliği doğru değil.' : ''} Aşağıda yeniden gir.`)
+      : 'Gelir rakamları ve hesapsız müşterileri bulmak için gerekli. Aşağıda 1. adımda gir.'),
+    regel(fn ? !!env.webhook : null, 'Webhook gizli metni', fn && env.webhook
+      ? 'Oluşturuldu. RevenueCat aynı metni göndermeli; aşağıda 2. adıma bak.'
+      : 'Aşağıda 2. adımdaki düğmeye basınca oluşur.'),
+    regel(hook ? true : (S.ontbreekt.abonnementen ? null : false), 'RevenueCat mesajları', hook
+      ? `Son mesaj: ${esc(String(hook.waarde.type ?? ''))}, ${dagTijd(hook.bijgewerkt_op)}.`
+      : "Henüz bir şey gelmedi. 2. adımdaki bilgileri RevenueCat'e gir ve test mesajı gönder."),
+    regel(sync ? true : (S.ontbreekt.abonnementen ? null : false), 'Senkronizasyon', sync
+      ? `Son tam tur: ${dagTijd(sync.bijgewerkt_op)}, ${sync.waarde.bron === 'revenuecat' ? "RevenueCat'in müşteri listesiyle" : 'hesaplar üzerinden (yalnızca hesabı olan müşteriler)'}.`
+      : 'Henüz yapılmadı. İlk seferde mevcut bütün abonelikleri alır; sonrasını webhook güncel tutar.'),
+    regel(fn ? !!env.ai : null, 'Claude API anahtarı', fn && env.ai ? 'Girildi. Analiz sayfasında öneri alabilirsin.' : 'Yapay zekâ önerileri için gerekli, isteğe bağlı. Aşağıdaki "Yapay zekâ" bölümüne gir.'),
   ];
-  return `${S.bron.demo ? `<div class="mb-4">${melding('info', 'Dit is de demoweergave met verzonnen gegevens.')}</div>` : ''}
-    ${blok('Koppeling met RevenueCat', `<ul class="divide-y divide-slate-100">${regels.join('')}</ul>`)}
-    ${fn ? `<div class="mt-5">${koppelBlok(env, bron)}</div>` : ''}
-    <div class="mt-5">${blok('Handmatig bijwerken', `<div class="space-y-4 px-4 py-4 text-sm">
+  return `${S.bron.demo ? `<div class="mb-4">${melding('info', 'Bu, uydurma verilerle hazırlanmış demo görünümüdür.')}</div>` : ''}
+    ${blok('Durum', `<ul class="divide-y divide-slate-100">${regels.join('')}</ul>`)}
+    ${fn ? `<div class="mt-5">${aiSleutelBlok(env, bron)}</div><div class="mt-5">${koppelBlok(env, bron)}</div>` : ''}
+    <div class="mt-5">${blok('Elle güncelleme', `<div class="space-y-4 px-4 py-4 text-sm">
       <div>
-        <button data-actie="sync" class="${knopVol}"${fn && env.v1 && !(S.sync && !S.sync.klaar && !S.sync.fout) ? '' : ' disabled'}>Alle abonnementen synchroniseren</button>
-        <p class="mt-2 text-slate-600">Loopt alle klanten van RevenueCat na en zet hun aankopen in het paneel. Doe dit een keer na het instellen, en daarna alleen als cijfers niet lijken te kloppen. Bij een paar duizend klanten duurt het enkele minuten; laat dit tabblad open.</p>
+        <button data-actie="sync" class="${knopVol}"${fn && env.v1 && !(S.sync && !S.sync.klaar && !S.sync.fout) ? '' : ' disabled'}>Tüm abonelikleri senkronize et</button>
+        <p class="mt-2 text-slate-600">RevenueCat'teki bütün müşterileri kontrol eder ve satın almalarını panele yazar. Kurulumdan sonra bir kez, sonra yalnızca rakamlar yanlış görünürse yap. Birkaç bin müşteride birkaç dakika sürer; bu sekmeyi açık bırak.</p>
         <p id="sync-status" class="mt-1 font-semibold">${syncTekst()}</p>
       </div>
       <div class="border-t border-slate-100 pt-4">
-        <button data-actie="omzet" class="${knop}"${fn && env.v2 && env.project && !S.omzetBezig ? '' : ' disabled'}>Omzetcijfers opnieuw ophalen</button>
-        <p class="mt-2 text-slate-600">Haalt de laatste twaalf maanden opnieuw op bij RevenueCat. Gebeurt normaal vanzelf: de lopende maand elk uur, de vorige eens per dag.</p>
-        <p id="omzet-status" class="mt-1 font-semibold">${S.omzetBezig ? 'Bezig.' : ''}</p>
+        <button data-actie="omzet" class="${knop}"${fn && env.v2 && env.project && !S.omzetBezig ? '' : ' disabled'}>Gelir rakamlarını yeniden al</button>
+        <p class="mt-2 text-slate-600">Son on iki ayı RevenueCat'ten yeniden alır. Normalde kendiliğinden olur: içinde bulunulan ay saatte bir, önceki ay günde bir.</p>
+        <p id="omzet-status" class="mt-1 font-semibold">${S.omzetBezig ? 'Sürüyor.' : ''}</p>
       </div>
     </div>`)}</div>
-    <div class="mt-5">${blok('Goed om te weten', `<ul class="list-disc space-y-2 px-8 py-4 text-sm leading-relaxed text-slate-700">
-      <li>De bedragen komen van RevenueCat, die ze afleidt uit de aankopen bij Google. Wat Google werkelijk overmaakt staat in de Play Console bij Betalingen en kan een paar euro afwijken door wisselkoersen en late terugbetalingen.</li>
-      <li>De sleutel van RevenueCat en het geheim van de webhook staan in de database in een tabel die alleen de serverfunctie kan lezen. Het paneel krijgt de sleutel nooit terug.</li>
-      <li>De volledige stappen voor het inrichten staan in <code>backend/EDGE_FUNCTIES.md</code> in de app-repository.</li>
-      <li>Wie geen beheerder is ziet niets, ook niet met het adres van deze pagina: de database geeft alleen gegevens aan accounts in de tabel <code>admins</code>.</li>
+    <div class="mt-5">${blok('Bilmen iyi olur', `<ul class="list-disc space-y-2 px-8 py-4 text-sm leading-relaxed text-slate-700">
+      <li>Tutarlar RevenueCat'ten gelir; o da Google'daki satın almalardan hesaplar. Google'ın gerçekten yatırdığı tutar Play Console'da Ödemeler bölümündedir ve kur farkı ile geç iadeler yüzünden birkaç euro farklı olabilir.</li>
+      <li>RevenueCat ve Claude anahtarları ile webhook gizli metni, yalnızca sunucu fonksiyonunun okuyabildiği bir veritabanı tablosunda durur. Panel anahtarları geri almaz.</li>
+      <li>Kurulumun bütün adımları uygulama deposundaki <code>backend/EDGE_FUNCTIES.md</code> dosyasında.</li>
+      <li>Yönetici olmayan biri bu sayfanın adresini bilse bile bir şey göremez: veritabanı yalnızca <code>admins</code> tablosundaki hesaplara veri verir.</li>
     </ul>`)}</div>`;
 }
 
@@ -1044,6 +1194,7 @@ async function laad() {
   $('ververs').setAttribute('disabled', '');
   S.hook = null;
   S.sleutelMelding = null;
+  S.aiMelding = null;
   const [, cijfers, tickets, notities, kerncijfers, fn] = await Promise.all([
     laadAbonnementen(), S.bron.maandcijfers(), S.bron.tickets(), S.bron.notities(), S.bron.kerncijfers(), S.bron.functie('status'),
   ]);
@@ -1057,6 +1208,7 @@ async function laad() {
   herbereken();
   $('ververs').removeAttribute('disabled');
   teken();
+  void laadGebruikers();
   void achtergrond();
 }
 
@@ -1089,11 +1241,14 @@ async function achtergrond() {
 /// zonder invoer, of niets.
 function veiligTeken() {
   if (S.view === 'overzicht' || S.view === 'inkomsten') teken();
-  else if (S.view === 'abonnementen') {
+  else if (S.view === 'analiz') {
+    if (!(document.activeElement instanceof HTMLInputElement)) teken();
+  } else if (S.view === 'abonnementen') {
     const el = document.getElementById('abo-tabel');
     if (el) el.innerHTML = aboTabel();
   } else if (S.view === 'systeem' && !(S.sync && !S.sync.klaar && !S.sync.fout)) {
     const bezig = document.activeElement instanceof HTMLInputElement
+      || !!(document.getElementById('ai-sleutel') as HTMLInputElement | null)?.value
       || !!(document.getElementById('rc-sleutel') as HTMLInputElement | null)?.value
       || !!(document.getElementById('rc-project') as HTMLInputElement | null)?.value;
     if (!bezig) teken();
@@ -1103,20 +1258,20 @@ function veiligTeken() {
 function teken() {
   const v = S.view;
   $('titel').textContent = TITEL[v];
-  $('bijgewerkt').textContent = S.geladen ? `Bijgewerkt om ${S.geladen.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}` : '';
+  $('bijgewerkt').textContent = S.geladen ? `Güncellendi: ${S.geladen.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : '';
   document.querySelectorAll<HTMLElement>('#menu [data-view]').forEach((b) => b.setAttribute('data-actief', String(b.dataset.view === v)));
   const open = openTickets();
   const badgeEl = $('badge-support');
   badgeEl.textContent = String(open);
   badgeEl.classList.toggle('hidden', open === 0);
-  $('inhoud').innerHTML = !S.geladen ? leeg('Laden.')
+  $('inhoud').innerHTML = !S.geladen ? leeg('Yükleniyor.')
     : v === 'overzicht' ? toonOverzicht()
+    : v === 'analiz' ? analizHtml()
     : v === 'abonnementen' ? toonAbonnementen()
     : v === 'inkomsten' ? toonInkomsten()
     : v === 'support' ? toonSupport()
     : v === 'gebruikers' ? toonGebruikers()
     : toonSysteem();
-  if (v === 'gebruikers' && S.gebruikers === null && S.geladen) void laadGebruikers();
 }
 
 function naar(v: View) {
@@ -1147,7 +1302,7 @@ async function bewaarTicket(metAntwoord: boolean) {
   const velden: { antwoord?: string | null; status?: string } = {};
   if (metAntwoord) {
     if (!tekst) {
-      meldingEl.textContent = 'Typ eerst een antwoord.';
+      meldingEl.textContent = 'Önce bir cevap yaz.';
       meldingEl.className = 'mt-2 min-h-[1.25rem] text-sm text-red-700';
       return;
     }
@@ -1159,7 +1314,7 @@ async function bewaarTicket(metAntwoord: boolean) {
   }
   const fout = await S.bron.bewaarTicket(t.id, velden);
   if (fout) {
-    meldingEl.textContent = `Opslaan mislukt: ${fout}`;
+    meldingEl.textContent = `Kaydedilemedi: ${fout}`;
     meldingEl.className = 'mt-2 min-h-[1.25rem] text-sm text-red-700';
     return;
   }
@@ -1173,11 +1328,10 @@ async function bewaarTicket(metAntwoord: boolean) {
   badgeEl.textContent = String(openTickets());
   badgeEl.classList.toggle('hidden', openTickets() === 0);
   const na = document.getElementById('ticket-melding');
-  if (na) na.textContent = metAntwoord ? 'Opgeslagen. De gebruiker ziet het antwoord in de app.' : 'Status opgeslagen.';
+  if (na) na.textContent = metAntwoord ? 'Kaydedildi. Kullanıcı cevabı uygulamada görür.' : 'Durum kaydedildi.';
 }
 
 let wegBevestigd: string | null = null;
-let zoekTimer: number | undefined;
 
 document.addEventListener('click', (ev) => {
   const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-actie]');
@@ -1198,21 +1352,72 @@ document.addEventListener('click', (ev) => {
       teken();
       break;
     case 'abo-csv':
-      downloadCsv();
+      csvAbos();
+      break;
+    case 'sorteer': {
+      const s = d.tabel === 'abo' ? S.as : S.gs;
+      // Datums en aantallen beginnen bij het nieuwste of hoogste, tekst bij de A.
+      if (s.kolom === d.kolom) s.af = !s.af;
+      else {
+        s.kolom = d.kolom!;
+        s.af = !['klant', 'plan', 'status', 'volgende', 'eposta', 'abonelik'].includes(s.kolom);
+      }
+      if (d.tabel === 'abo') $('abo-tabel').innerHTML = aboTabel();
+      else teken();
+      // Het knopje is opnieuw getekend: zet de focus terug voor het toetsenbord.
+      document.querySelector<HTMLElement>(`[data-actie="sorteer"][data-kolom="${s.kolom}"]`)?.focus({ preventScroll: true });
+      break;
+    }
+    case 'gebruiker':
+      toonGebruikerLade(d.id!);
+      break;
+    case 'gebruiker-filter':
+      S.gf.filter = d.filter!;
+      S.gf.max = 200;
+      teken();
+      break;
+    case 'gebruiker-snel':
+      S.gs = { kolom: d.kolom!, af: true };
+      teken();
+      break;
+    case 'gebruiker-meer':
+      S.gf.max += 300;
+      $('gebruikers-tabel').innerHTML = gebruikersTabel();
+      break;
+    case 'gebruiker-csv':
+      csvGebruikers();
+      break;
+    case 'scenario':
+      S.scenario = d.scenario as A.Scenario;
+      S.eigen = {};
+      teken();
+      break;
+    case 'scenario-reset':
+      S.eigen = {};
+      teken();
+      break;
+    case 'advies':
+      void haalAdvies();
+      break;
+    case 'ai-opslaan':
+      void bewaarAiSleutel();
+      break;
+    case 'tekst-kopieer':
+      void navigator.clipboard.writeText(d.tekst ?? '').then(() => { el.textContent = 'Kopyalandı'; }, () => { el.textContent = 'Kopyalanamadı'; });
       break;
     case 'abo-ververs': {
       const a = S.abos.find((x) => x.id === d.id);
       if (!a) break;
-      $('lade-melding').textContent = 'Bezig.';
+      $('lade-melding').textContent = 'Alınıyor.';
       void S.bron.functie('ververs', { klanten: [a.klant_id] }).then(async (r) => {
         if (r.fout) {
-          $('lade-melding').textContent = `Mislukt: ${foutUitleg(String(r.fout))}`;
+          $('lade-melding').textContent = `Olmadı: ${foutUitleg(String(r.fout))}`;
           return;
         }
         await laadAbonnementen();
         veiligTeken();
         toonLade(a.id);
-        $('lade-melding').textContent = 'Bijgewerkt.';
+        $('lade-melding').textContent = 'Güncellendi.';
       });
       break;
     }
@@ -1240,7 +1445,7 @@ document.addEventListener('click', (ev) => {
       // Twee keer klikken in plaats van een dialoogvenster.
       if (wegBevestigd !== S.ticket) {
         wegBevestigd = S.ticket;
-        el.textContent = 'Nog een keer klikken om definitief te verwijderen';
+        el.textContent = 'Kalıcı olarak silmek için bir kez daha tıkla';
         el.classList.add('text-red-700');
         break;
       }
@@ -1263,7 +1468,7 @@ document.addEventListener('click', (ev) => {
       const tekst = ($<HTMLTextAreaElement>('notitie')).value;
       void S.bron.bewaarNotitie(id, tekst).then((fout) => {
         if (!fout) S.notities.set(id, tekst);
-        $('notitie-melding').textContent = fout ? `Mislukt: ${fout}` : 'Opgeslagen.';
+        $('notitie-melding').textContent = fout ? `Olmadı: ${fout}` : 'Kaydedildi.';
       });
       break;
     }
@@ -1280,8 +1485,8 @@ document.addEventListener('click', (ev) => {
       const bronEl = document.getElementById(d.doel ?? '') as HTMLInputElement | null;
       if (!bronEl) break;
       void navigator.clipboard.writeText(bronEl.value).then(
-        () => { el.textContent = 'Gekopieerd'; },
-        () => { bronEl.select(); el.textContent = 'Selecteer en kopieer zelf'; },
+        () => { el.textContent = 'Kopyalandı'; },
+        () => { bronEl.select(); el.textContent = 'Seçip kendin kopyala'; },
       );
       break;
     }
@@ -1302,9 +1507,16 @@ document.addEventListener('input', (ev) => {
     S.tf.zoek = el.value;
     $('ticket-lijst').innerHTML = ticketLijst();
   } else if (soort === 'gebruiker-zoek') {
-    S.gz = el.value;
-    window.clearTimeout(zoekTimer);
-    zoekTimer = window.setTimeout(() => void laadGebruikers(), 350);
+    S.gf.zoek = el.value;
+    S.gf.max = 200;
+    $('gebruikers-tabel').innerHTML = gebruikersTabel();
+  } else if (soort === 'aanname') {
+    const x = leesAanname(el.dataset.veld ?? '', el.value);
+    if (!x) return;
+    // Bij het eerste eigen getal worden de overige velden ook vastgezet, zodat
+    // ze niet verspringen als het scenario daarna anders wordt berekend.
+    S.eigen = { ...aannames(analizStand()), [x[0]]: x[1] };
+    $('projectie').innerHTML = projectieUit(analizStand());
   }
 });
 
@@ -1313,7 +1525,7 @@ document.addEventListener('change', (ev) => {
   const soort = el.dataset?.keuze;
   if (!soort) return;
   if (soort === 'abo-periode') S.af.periode = el.value;
-  else if (soort === 'abo-sorteer') S.af.sorteer = el.value;
+  else if (soort === 'abo-gebruik') S.af.gebruik = el.value;
   else if (soort === 'abo-sandbox') S.af.sandbox = el.checked;
   else if (soort === 'sjabloon') {
     const s = SJABLONEN.find((x) => x.id === el.value);
@@ -1327,30 +1539,14 @@ document.addEventListener('change', (ev) => {
   else $('abo-tabel').innerHTML = aboTabel();
 });
 
-// Aanwijzen of met het toetsenbord langs een staaf: de bedragen van die maand.
-function toonTip(el: Element | null) {
-  const tip = document.getElementById('tip');
-  if (!tip) return;
-  const staaf = el?.closest<SVGGElement>('.staaf');
-  if (!staaf) {
-    tip.classList.add('hidden');
-    return;
-  }
-  const [maand, bruto, btw, commissie, netto] = (staaf.dataset.tip ?? '').split('|');
-  tip.innerHTML = `<p class="font-bold">${esc(maand)}</p>
-    <p class="mt-1 flex justify-between gap-6"><span>Betaald door klanten</span><span class="font-semibold tabular-nums">${esc(bruto)}</span></p>
-    <p class="flex justify-between gap-6"><span>Btw</span><span class="tabular-nums">${esc(btw)}</span></p>
-    <p class="flex justify-between gap-6"><span>Commissie Google</span><span class="tabular-nums">${esc(commissie)}</span></p>
-    <p class="flex justify-between gap-6"><span>Netto voor ons</span><span class="font-semibold tabular-nums">${esc(netto)}</span></p>`;
-  tip.classList.remove('hidden');
-  const kader = tip.parentElement!.getBoundingClientRect();
-  const r = staaf.getBoundingClientRect();
-  const links = Math.min(Math.max(r.left + r.width / 2 - kader.left - tip.offsetWidth / 2, 8), kader.width - tip.offsetWidth - 8);
-  tip.style.left = `${links}px`;
-  tip.style.top = `${Math.max(r.top - kader.top - tip.offsetHeight + 24, 0)}px`;
-}
 document.addEventListener('mouseover', (ev) => toonTip(ev.target as Element));
 document.addEventListener('focusin', (ev) => toonTip(ev.target as Element));
+// Na het invullen van een eigen getal: de knoppen erboven bijwerken.
+document.addEventListener('focusout', (ev) => {
+  const el = ev.target as HTMLElement;
+  const naarEl = ev.relatedTarget as HTMLElement | null;
+  if (el.dataset?.invoer === 'aanname' && S.view === 'analiz' && !naarEl?.closest('#inhoud')) teken();
+});
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') $('lade').classList.add('hidden');
 });
@@ -1370,7 +1566,7 @@ async function binnen(email: string) {
   // geeft niets terug), maar een leeg paneel is verwarrend: meteen weer uit.
   if (!(await S.bron.isBeheerder())) {
     await S.bron.uitloggen();
-    $('inlogfout').textContent = 'Dit account heeft geen toegang tot het beheer.';
+    $('inlogfout').textContent = 'Bu hesabın yönetim paneline erişimi yok.';
     toon('inlog');
     return;
   }
@@ -1392,7 +1588,7 @@ $('inlogformulier').addEventListener('submit', async (ev) => {
   const fout = await S.bron.inloggen(email, ($<HTMLInputElement>('wachtwoord')).value);
   knopEl.disabled = false;
   if (fout) {
-    $('inlogfout').textContent = 'Inloggen mislukt. Controleer je e-mailadres en wachtwoord.';
+    $('inlogfout').textContent = 'Giriş yapılamadı. E-posta adresini ve şifreni kontrol et.';
     return;
   }
   ($<HTMLInputElement>('wachtwoord')).value = '';

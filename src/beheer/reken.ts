@@ -83,15 +83,16 @@ export type Status =
   | 'eenmalig'
   | 'cadeau';
 
+/// Turks: het paneel is voor de eigenaar.
 export const STATUS_NAAM: Record<Status, string> = {
-  actief: 'Actief',
-  proef: 'Proefperiode',
-  opgezegd: 'Opgezegd',
-  betaalprobleem: 'Betaalprobleem',
-  verlopen: 'Verlopen',
-  terugbetaald: 'Terugbetaald',
-  eenmalig: 'Eenmalig',
-  cadeau: 'Cadeau',
+  actief: 'Aktif',
+  proef: 'Deneme',
+  opgezegd: 'İptal edildi',
+  betaalprobleem: 'Ödeme sorunu',
+  verlopen: 'Süresi doldu',
+  terugbetaald: 'İade edildi',
+  eenmalig: 'Tek seferlik',
+  cadeau: 'Hediye',
 };
 
 const ms = (s: string | null | undefined): number | null => {
@@ -214,7 +215,7 @@ export function kern(abos: Abonnement[], nu: Date, k: Rekenkader): Kern {
         uit.mrr += p.bedrag * factor;
         if (p.geschat) uit.mrrGeschat = true;
       }
-      const land = a.land ?? 'onbekend';
+      const land = a.land ?? '?';
       landen.set(land, (landen.get(land) ?? 0) + 1);
     }
     if (s !== 'cadeau' && (ms(a.gestart_op) ?? 0) > dertig) uit.nieuw30++;

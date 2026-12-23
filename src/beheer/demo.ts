@@ -2,7 +2,7 @@
 // alleen geladen tijdens ontwikkelen (astro dev) met ?demo in het adres; in de
 // gebouwde site zit dit bestand niet.
 
-import type { Antwoord, Bron, Gebruiker, StatusRij, Ticket } from './data';
+import type { Antwoord, Bron, Gebruiker, Gebruiksanalyse, StatusRij, Ticket } from './data';
 import type { Abonnement, Maandcijfer, RcEvent } from './reken';
 
 export function maakDemo(): Bron {
@@ -79,6 +79,21 @@ export function maakDemo(): Bron {
     events.splice(events.findIndex((e) => e.abonnement_id === a.id), 1);
     events.push({ ...events[0], id: `ev-proef-${i}`, type: 'INITIAL_PURCHASE', event_op: a.gestart_op, klant_id: a.klant_id, periode_type: 'trial', prijs: 0, prijs_usd: 0, abonnement_id: a.id, land: a.land });
   }
+  // proef die niet betaald werd
+  for (let i = 0; i < 14; i++) {
+    const a = maak({ maanden: 0 });
+    a.periode_type = 'trial';
+    a.gestart_op = iso(nu - (15 + i * 9) * dag);
+    a.periode_start = a.gestart_op;
+    a.verloopt_op = iso(nu - (8 + i * 9) * dag);
+    a.opgezegd_op = iso(nu - (10 + i * 9) * dag);
+    a.opzegreden = 'UNSUBSCRIBE';
+    a.laatste_event = 'EXPIRATION';
+    a.status_op = a.verloopt_op;
+    a.laatste_prijs = null;
+    a.laatste_prijs_usd = null;
+    for (let n = events.length - 1; n >= 0; n--) if (events[n].abonnement_id === a.id) events.splice(n, 1);
+  }
   // betaalprobleem
   const bp = maak({ maanden: 5 });
   bp.verloopt_op = iso(nu - dag);
@@ -133,15 +148,52 @@ export function maakDemo(): Bron {
   }));
   const notities = new Map<string, string>([['ticket-2', 'Vermoedelijk accubesparing van Samsung. Vragen naar instellingen.']]);
 
-  const gebruikers: Gebruiker[] = metMail.map((a, i) => ({
-    id: a.user_id!, email: a.email, aangemaakt_op: a.gestart_op!, laatst_ingelogd: iso(nu - kans() * 40 * dag), bevestigd: true,
-    voertuigen: 1 + (i % 3 === 0 ? 1 : 0), ritten: Math.floor(kans() * 400), laatste_rit: iso(nu - kans() * 9 * dag),
-    tickets: tickets.filter((t) => t.email === a.email).length, totaal: metMail.length,
-  }));
+  // De accounts: wie een abonnement heeft, en een grotere groep zonder.
+  const maakGebruiker = (id: string, email: string, sinds: number, premium: boolean, i: number): Gebruiker => {
+    const soort = premium ? [0, 0, 1, 1, 2][i % 5] : [0, 1, 1, 2, 3, 3, 3][i % 7];
+    const ritten30 = soort === 0 ? 22 + Math.floor(kans() * 60) : soort === 1 ? 1 + Math.floor(kans() * 15) : 0;
+    const ritten = soort === 3 ? 0 : ritten30 + Math.floor(kans() * 250) + 3;
+    const laatste = soort === 3 ? null : soort === 2 ? nu - (35 + kans() * 60) * dag : nu - kans() * 6 * dag;
+    const login = i % 11 === 10 ? null : nu - Math.min(kans() * (soort === 2 ? 120 : 30) * dag, nu - sinds);
+    return {
+      id, email, aangemaakt_op: iso(sinds), laatst_ingelogd: login ? iso(login) : null, bevestigd: i % 13 !== 12,
+      aanmelding: i % 4 === 0 ? 'google' : 'email', voertuigen: soort === 3 ? (i % 2) : 1 + (i % 6 === 0 ? 1 : 0), ritten,
+      ritten_7d: Math.floor(ritten30 / 4), ritten_30d: ritten30, ritten_auto: Math.floor(ritten * 0.8), km: ritten * (14 + Math.floor(kans() * 20)),
+      eerste_rit: ritten ? iso(sinds + dag) : null, laatste_rit: laatste ? iso(laatste).slice(0, 10) : null,
+      kosten: soort === 0 ? Math.floor(kans() * 20) : 0, laatst_actief: login || laatste ? iso(Math.max(login ?? 0, laatste ?? 0)) : null,
+      tickets: tickets.filter((t) => t.email === email).length,
+    };
+  };
+  const gebruikers: Gebruiker[] = [
+    ...metMail.map((a, i) => maakGebruiker(a.user_id!, a.email!, new Date(a.gestart_op!).getTime() - kans() * 12 * dag, true, i)),
+    ...Array.from({ length: 170 }, (_, i) => maakGebruiker(`vrij-${i}`, `${namen[(i * 5) % namen.length]}.${i + 100}@voorbeeld.nl`, nu - (kans() ** 1.6) * 330 * dag, false, i)),
+  ].sort((a, b) => (a.aangemaakt_op < b.aangemaakt_op ? 1 : -1));
+  const analyse: Gebruiksanalyse = {
+    gemaakt_op: iso(nu),
+    maanden: Array.from({ length: 13 }, (_, i) => {
+      const d = new Date(new Date(nu).getFullYear(), new Date(nu).getMonth() - 12 + i, 1);
+      const ritten = Math.round(180 + i * 170 + kans() * 120);
+      return { maand: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, ritten, ritten_auto: Math.round(ritten * (0.55 + i * 0.025)), rijders: 9 + i * 4, km: ritten * 21 };
+    }),
+    karakter_90d: { zakelijk: 4120, woonWerk: 1310, prive: 902 },
+    brandstof: { diesel: 38, benzine: 51, elektrisch: 27, hybride: 15 },
+    merken: [{ merk: 'Volkswagen', aantal: 31 }, { merk: 'Ford', aantal: 18 }, { merk: 'Mercedes-Benz', aantal: 14 }, { merk: 'Renault', aantal: 12 }, { merk: 'Tesla', aantal: 9 }],
+  };
+  const ADVIES = {
+    ozet: 'Demo metni. Büyüme var ama kayıp oranı yüksek: her ay gelen yeni abonelerin önemli bir kısmı ayrılanların yerini dolduruyor. En hızlı kazanç, ödediği halde uygulamayı kullanmayanlara ulaşmak ve yıllık planı öne çıkarmak.',
+    oneriler: [
+      { baslik: 'Yıllık planı fiyat ekranında ilk sıraya al', neden: 'Yeni abonelerin çoğu aylık planı seçiyor ve ortalama birkaç ay kalıyor.', nasil: 'Fiyat ekranında yıllık planı önceden seçili getir ve altına aylık karşılığını (3,33 €) yaz. Dört hafta ölç.', etki: 'Yıllık payının yüzde 40 üzerine çıkması, peşin gelir ve daha düşük kayıp.', efor: 'dusuk', alan: 'fiyat' },
+      { baslik: 'Vergi yılı öncesi içerik', neden: 'Ocak ayında kilometre kaydı aramaları artar.', nasil: 'Siteye yıl sonu kilometre kontrol listesi ekle ve uygulama mağazası metninin ilk satırını buna göre değiştir.', etki: 'Ocak ayında daha fazla kurulum.', efor: 'orta', alan: 'site' },
+      { baslik: 'Kullanmayan abonelere kısa mesaj', neden: 'Bazı ücretli aboneler 30 gündür yolculuk kaydetmedi.', nasil: 'Listeyi Analiz sayfasından al, otomatik algılamayı nasıl açacaklarını anlatan kısa bir e-posta gönder.', etki: 'Yenileme oranında artış.', efor: 'dusuk', alan: 'elde-tutma' },
+    ],
+    riskler: ['Örneklem küçük: birkaç abonenin ayrılması oranı belirgin değiştirir.'],
+    takip: ['Denemeden ücretliye geçiş oranı', 'Yeni abonelerde yıllık plan payı'],
+  };
 
   const status: StatusRij[] = [
     { sleutel: 'webhook', waarde: { type: 'RENEWAL', event_op: iso(nu - 3600000 * 5), sandbox: false }, bijgewerkt_op: iso(nu - 3600000 * 5) },
     { sleutel: 'sync', waarde: { bron: 'revenuecat', klaar_op: iso(nu - 2 * dag) }, bijgewerkt_op: iso(nu - 2 * dag) },
+    { sleutel: 'advies', waarde: { advies: ADVIES, model: 'claude-opus-5-6', op: iso(nu - 3 * dag) }, bijgewerkt_op: iso(nu - 3 * dag) },
   ];
 
   // ?demo=leeg: zo ziet het paneel eruit zolang de migratie niet is uitgevoerd
@@ -152,6 +204,7 @@ export function maakDemo(): Bron {
   // gekoppeld. Zo ziet Systeem eruit op het moment dat je de sleutel invult.
   const nieuw = variant === 'sleutel';
   let gekoppeld = !nieuw;
+  let ai = !nieuw;
   let hook = !nieuw;
   let syncRonde = 0;
   const lijst = <T>(rijen: T[]) => Promise.resolve({ rijen, ontbreekt: false });
@@ -191,14 +244,16 @@ export function maakDemo(): Bron {
       return Promise.resolve(null);
     },
     kerncijfers: () => leeg ? Promise.resolve(null) : Promise.resolve({ accounts: 214, accounts_7d: 9, accounts_30d: 41, ingelogd_30d: 96, voertuigen: 131, ritten: 18422, ritten_30d: 2310, ritten_auto_30d: 1984, rijders_30d: 58, tickets_open: 4, tickets_totaal: tickets.length }),
-    gebruikers: (zoek) => leeg ? mist() : lijst(gebruikers.filter((g) => !zoek || (g.email ?? '').includes(zoek.toLowerCase()))),
+    gebruikers: async () => ({ ...(leeg ? await mist<Gebruiker>() : await lijst(gebruikers)), beperkt: false }),
+    analyse: () => Promise.resolve(leeg ? null : analyse),
     async functie(actie, extra): Promise<Antwoord> {
       await wacht(250);
       if (leeg) return { fout: 'niet-uitgerold' };
       if (actie === 'status') {
         return {
-          env: { v1: true, v2: gekoppeld, project: gekoppeld, webhook: hook, database: true },
-          bron: { v2: gekoppeld ? 'paneel' : null, project: gekoppeld ? 'paneel' : null, webhook: hook ? 'paneel' : null },
+          env: { v1: true, v2: gekoppeld, project: gekoppeld, webhook: hook, ai, database: true },
+          bron: { v2: gekoppeld ? 'paneel' : null, project: gekoppeld ? 'paneel' : null, webhook: hook ? 'paneel' : null, ai: ai ? 'paneel' : null },
+          ai_model: 'claude-opus-5-6',
           revenuecat_v2: gekoppeld ? 200 : null,
         };
       }
@@ -207,6 +262,16 @@ export function maakDemo(): Bron {
         if (String(extra?.v2).includes('fout')) return { fout: 'sleutel-geweigerd' };
         gekoppeld = true;
         return { ok: true, omzet_mag: true };
+      }
+      if (actie === 'ai-instellen') {
+        if (!String(extra?.sleutel ?? '').startsWith('sk-ant-')) return { fout: 'ai-sleutel-ongeldig' };
+        ai = true;
+        return { ok: true, model: 'claude-opus-5-6' };
+      }
+      if (actie === 'advies') {
+        await wacht(1500);
+        if (!ai) return { fout: 'ai-sleutel-ontbreekt' };
+        return { ok: true, advies: ADVIES, model: 'claude-opus-5-6', op: iso(Date.now()) };
       }
       if (actie === 'webhookgeheim') {
         hook = true;
