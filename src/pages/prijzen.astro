@@ -21,15 +21,21 @@ const rijen: [string, string | boolean, string | boolean][] = [
 
 const prijsVragen = vragenVan('kosten', 'factuur', 'zakelijk', 'opzeggen', 'geld-terug', 'premium-weg', 'gratis');
 
+// Bewust geen Product: dat is voor pagina's waar je direct afrekent, en Google eist dan
+// een productfoto, verzendkosten en retourbeleid. Premium koop je in de app via Google Play.
 const jsonld = [
   {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: 'Rittenregistratie Premium',
+    '@type': 'SoftwareApplication',
+    name: 'Rittenregistratie',
+    operatingSystem: 'Android',
+    applicationCategory: 'BusinessApplication',
+    downloadUrl: SITE.playUrl,
     description:
-      'Onbeperkt automatisch ritten vastleggen, PDF-rapport, maandrapport per mail, meerdere voertuigen en back-up.',
-    brand: { '@type': 'Brand', name: SITE.naam },
+      'Rittenregistratie app voor Android. Gratis met Excel-export; Premium legt onbeperkt automatisch ritten vast, met PDF-rapport, maandrapport per mail, meerdere voertuigen en back-up.',
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
     offers: [
+      { '@type': 'Offer', name: 'Gratis versie', price: '0', priceCurrency: 'EUR' },
       {
         '@type': 'Offer',
         name: 'Premium per jaar',

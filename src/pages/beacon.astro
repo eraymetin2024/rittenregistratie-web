@@ -52,25 +52,9 @@ const beaconVragen: Vraag[] = [
   },
 ];
 
-const jsonld = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: 'Beacon voor Rittenregistratie',
-    description:
-      'Bluetooth-baken (iBeacon) voor in de auto. De telefoon herkent het baken en start de rit bij het instappen.',
-    category: 'Bluetooth Low Energy beacon',
-    brand: { '@type': 'Brand', name: SITE.naam },
-    offers: {
-      '@type': 'Offer',
-      price: '17.95',
-      priceCurrency: 'EUR',
-      availability: BEACON_OP_VOORRAAD ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      url: `${SITE.domein}/beacon/`,
-    },
-  },
-  faqSchema(beaconVragen),
-];
+// Geen Product-gegevens zolang je de beacon hier niet kunt kopen. Komt hij terug, voeg dan
+// een Product toe met een echte productfoto (image is verplicht), verzendkosten en retourbeleid.
+const jsonld = [faqSchema(beaconVragen)];
 
 const mailBericht = `mailto:${SITE.email}?subject=${encodeURIComponent('Bericht als de beacon er weer is')}`;
 ---
