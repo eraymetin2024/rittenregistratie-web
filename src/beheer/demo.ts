@@ -168,6 +168,12 @@ export function maakDemo(): Bron {
     ...metMail.map((a, i) => maakGebruiker(a.user_id!, a.email!, new Date(a.gestart_op!).getTime() - kans() * 12 * dag, true, i)),
     ...Array.from({ length: 170 }, (_, i) => maakGebruiker(`vrij-${i}`, `${namen[(i * 5) % namen.length]}.${i + 100}@voorbeeld.nl`, nu - (kans() ** 1.6) * 330 * dag, false, i)),
   ].sort((a, b) => (a.aangemaakt_op < b.aangemaakt_op ? 1 : -1));
+  // Eerst gekocht, daarna pas een account gemaakt: dit abonnement staat nog los
+  // en wordt gekoppeld zodra het paneel het account navraagt.
+  const los = metMail[5];
+  const losVan = { id: los.user_id!, email: los.email! };
+  los.user_id = null;
+  los.email = null;
   const analyse: Gebruiksanalyse = {
     gemaakt_op: iso(nu),
     maanden: Array.from({ length: 13 }, (_, i) => {
@@ -281,7 +287,16 @@ export function maakDemo(): Bron {
         syncRonde++;
         return { bron: 'revenuecat', verwerkt: 40, met_aankoop: 3, aankopen: 3, fouten: 0, volgende: syncRonde % 4 ? 'x' : null, klaar: syncRonde % 4 === 0 };
       }
-      if (actie === 'ververs') return { verwerkt: 1, met_aankoop: 1, aankopen: 1, fouten: 0 };
+      if (actie === 'ververs') {
+        const klanten = Array.isArray(extra?.klanten) ? (extra.klanten as string[]) : [];
+        const raak = klanten.includes(losVan.id);
+        if (raak) {
+          los.user_id = losVan.id;
+          los.email = losVan.email;
+        }
+        const n = raak || klanten.length === 1 ? 1 : 0;
+        return { verwerkt: klanten.length, met_aankoop: n, aankopen: n, fouten: 0 };
+      }
       if (actie === 'omzet') return { rijen: [] };
       if (actie === 'overzicht') {
         return {

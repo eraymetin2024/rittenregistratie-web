@@ -224,7 +224,7 @@ export function toonAnaliz(s: AnalizStand, waarnemingen: A.Waarneming[]): string
     </div>
     <div class="grid gap-5 xl:grid-cols-3">
       ${kisiler('Kaybetme riski', 'Ödüyor, eskiden yolculuk kaydediyordu, son 30 günde hiç kaydetmedi. Yenileme tarihi en yakın olan üstte.', seg.risico.map((x) => ({ id: x.abo.id, soort: 'abo', naam: naam(x.abo, x.g), rechts: x.abo.verloopt_op ? `yenileme ${afstand(x.abo.verloopt_op)}` : '' })), 'Şu an riskli abone yok.')}
-      ${kisiler('Premium adayları', 'Uygulamayı düzenli kullanıyor ama aboneliği yok. 30 günlük yolculuk sayısına göre.', seg.kandidaten.map((g) => ({ id: g.id, soort: 'gebruiker', naam: g.email ?? '(e-posta yok)', rechts: `${g.ritten_30d} yolculuk` })), 'Şu an aday yok.')}
+      ${kisiler('Premium adayları', 'Uygulamayı düzenli kullanıyor ama hesabına bağlı bir abonelik yok. 30 günlük yolculuk sayısına göre.', seg.kandidaten.map((g) => ({ id: g.id, soort: 'gebruiker', naam: g.email ?? '(e-posta yok)', rechts: `${g.ritten_30d} yolculuk` })), 'Şu an aday yok.')}
       ${kisiler('Geri kazanılabilir', 'Aboneliği son 90 günde bitti ve e-posta adresi var.', seg.terug.map((x) => ({ id: x.abo.id, soort: 'abo', naam: naam(x.abo, x.g), rechts: `bitti ${dag(x.abo.verloopt_op)}` })), 'Son 90 günde ayrılan yok.')}
     </div>
     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">

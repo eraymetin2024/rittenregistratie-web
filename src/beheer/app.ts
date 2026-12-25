@@ -74,6 +74,8 @@ const S = {
   aiMelding: null as null | { tekst: string; goed: boolean },
   sync: null as null | { verwerkt: number; gevonden: number; fouten: number; klaar: boolean; fout: string | null },
   omzetBezig: false,
+  /// Accounts die deze sessie al bij RevenueCat zijn nagevraagd.
+  nagevraagd: new Set<string>(),
 };
 
 function herbereken() {
@@ -1118,6 +1120,50 @@ function toonSysteem(): string {
     </ul>`)}</div>`;
 }
 
+/// Vraagt voor accounts zonder bekend abonnement na of RevenueCat er toch een
+/// kent, en laat de database het koppelen.
+///
+/// Nodig omdat klanten eerst kopen en daarna pas een account maken. RevenueCat
+/// voegt die twee samen, maar de klantenlijst en het bericht over de aankoop
+/// noemen dan alleen het anonieme nummer van voor het inloggen. Zo stond een
+/// betalende klant hier als "zonder abonnement". Vragen we het met het
+/// accountnummer, dan krijgen we dezelfde aankoop en weten we van wie hij is.
+///
+/// Wie het laatst actief was gaat voor. Geeft terug of er iets is gevonden.
+async function koppelAccounts(max: number, voortgang?: () => void): Promise<boolean> {
+  if (!fnWerkt() || !S.fn?.env?.v1 || S.ontbreekt.abonnementen || !S.gebruikers) return false;
+  const rij = S.gebruikers
+    .filter((g) => !S.aboBij.has(g.id) && !S.nagevraagd.has(g.id))
+    .sort((a, b) => (b.laatst_actief ?? b.aangemaakt_op).localeCompare(a.laatst_actief ?? a.aangemaakt_op))
+    .slice(0, max)
+    .map((g) => g.id);
+  let gevonden = 0;
+  let wachten = 0;
+  while (rij.length > 0) {
+    const deel = rij.slice(0, 40);
+    const r = await S.bron.functie('ververs', { klanten: deel });
+    if (r.fout) {
+      if (S.sync && voortgang) S.sync.fout = String(r.fout);
+      break;
+    }
+    gevonden += Number(r.met_aankoop) || 0;
+    if (r.wacht_ms) {
+      // Te veel verzoeken: dezelfde groep straks nog een keer, niet eindeloos.
+      if (++wachten > 20) break;
+      await slaap(Math.min(Number(r.wacht_ms) || 5000, 60000) + 500);
+      continue;
+    }
+    for (const id of deel) S.nagevraagd.add(id);
+    rij.splice(0, deel.length);
+    if (S.sync && voortgang) {
+      S.sync.verwerkt += Number(r.verwerkt) || 0;
+      S.sync.fouten += Number(r.fouten) || 0;
+      voortgang();
+    }
+  }
+  return gevonden > 0;
+}
+
 async function synchroniseer() {
   S.sync = { verwerkt: 0, gevonden: 0, fouten: 0, klaar: false, fout: null };
   const toon = () => {
@@ -1126,6 +1172,8 @@ async function synchroniseer() {
   };
   if (S.view === 'systeem') teken();
   let cursor: string | null = null;
+  let af = false;
+  let bron = '';
   for (let ronde = 0; ronde < 5000; ronde++) {
     const r = await S.bron.functie('sync', { cursor });
     if (r.fout) {
@@ -1140,14 +1188,23 @@ async function synchroniseer() {
     S.sync.verwerkt += Number(r.verwerkt) || 0;
     S.sync.gevonden += Number(r.met_aankoop) || 0;
     S.sync.fouten += Number(r.fouten) || 0;
+    bron = String(r.bron ?? '');
     toon();
     if (r.klaar || !r.volgende) {
-      S.sync.klaar = true;
+      af = true;
       break;
     }
     cursor = String(r.volgende);
   }
   await laadAbonnementen();
+  if (af) {
+    // Zonder klantenlijst ging de ronde hierboven al langs alle accounts.
+    if (bron !== 'accounts') {
+      S.nagevraagd.clear();
+      if (await koppelAccounts(Infinity, toon)) await laadAbonnementen();
+    }
+    S.sync.klaar = !S.sync.fout;
+  }
   if (S.view === 'systeem' || S.view === 'overzicht') teken();
 }
 
@@ -1208,7 +1265,16 @@ async function laad() {
   herbereken();
   $('ververs').removeAttribute('disabled');
   teken();
-  void laadGebruikers();
+  void laadGebruikers().then(async () => {
+    // Alleen als er lopende abonnementen zonder account zijn valt er iets te
+    // koppelen. Een groep per keer dat het paneel laadt is dan genoeg.
+    const nu = new Date();
+    const los = S.abos.some((a) => !a.sandbox && !a.user_id && LOPEND.includes(R.statusVan(a, nu)));
+    if (!los || !(await koppelAccounts(40))) return;
+    await laadAbonnementen();
+    if (S.view === 'gebruikers') teken();
+    else veiligTeken();
+  });
   void achtergrond();
 }
 
