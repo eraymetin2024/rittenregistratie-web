@@ -30,6 +30,33 @@ export interface Ticket {
   status: string;
   antwoord: string | null;
   beantwoord_op: string | null;
+  /// Pas gevuld als de berichtenmigratie is uitgevoerd.
+  laatste_van?: 'klant' | 'team' | null;
+  laatste_bericht_op?: string | null;
+}
+
+export interface Bericht {
+  id: string;
+  created_at: string;
+  van: 'klant' | 'team';
+  tekst: string;
+  push_op: string | null;
+}
+
+export type Teksten = Record<string, { titel: string; tekst: string }>;
+
+export interface NieuweMelding {
+  soort: 'belangrijk' | 'nieuws';
+  doel: 'alle' | 'gratis' | 'premium';
+  teksten: Teksten;
+  actie: string | null;
+}
+
+export interface Melding extends NieuweMelding {
+  id: string;
+  created_at: string;
+  actief: boolean;
+  push_op: string | null;
 }
 
 export interface StatusRij {
@@ -62,6 +89,13 @@ export interface Bron {
   tickets(): Promise<Lijst<Ticket>>;
   notities(): Promise<Lijst<{ ticket_id: string; notitie: string }>>;
   bewaarTicket(id: string, velden: { antwoord?: string | null; status?: string }): Promise<string | null>;
+  /// Het gesprek bij een ticket, oudste bericht eerst.
+  berichten(ticketId: string): Promise<Lijst<Bericht>>;
+  /// Zet ons antwoord in het gesprek. Geeft de id van het bericht terug.
+  antwoord(ticketId: string, tekst: string, status: string): Promise<{ id?: string; fout?: string }>;
+  meldingen(): Promise<Lijst<Melding>>;
+  nieuweMelding(m: NieuweMelding): Promise<{ id?: string; fout?: string }>;
+  zetMelding(id: string, actief: boolean): Promise<string | null>;
   bewaarNotitie(id: string, tekst: string): Promise<string | null>;
   verwijderTicket(id: string): Promise<string | null>;
   kerncijfers(): Promise<Record<string, number> | null>;
@@ -130,6 +164,33 @@ const echt: Bron = {
 
   async bewaarTicket(id, velden) {
     const { error } = await supabase.from('support_tickets').update(velden).eq('id', id);
+    return error ? error.message : null;
+  },
+
+  async berichten(ticketId) {
+    const { data, error } = await supabase
+      .from('support_berichten')
+      .select('id,created_at,van,tekst,push_op')
+      .eq('ticket_id', ticketId)
+      .order('created_at', { ascending: true });
+    if (error) return { rijen: [], ontbreekt: BESTAAT_NIET.includes(error.code ?? ''), fout: error.message };
+    return { rijen: (data ?? []) as Bericht[], ontbreekt: false };
+  },
+
+  async antwoord(ticketId, tekst, status) {
+    const { data, error } = await supabase.rpc('ticket_antwoord', { p_ticket: ticketId, p_tekst: tekst, p_status: status });
+    return error ? { fout: error.message } : { id: String(data) };
+  },
+
+  meldingen: () => alles<Melding>('meldingen', '*', 'created_at', false, 1000),
+
+  async nieuweMelding(m) {
+    const { data, error } = await supabase.from('meldingen').insert(m).select('id').single();
+    return error ? { fout: error.message } : { id: data.id as string };
+  },
+
+  async zetMelding(id, actief) {
+    const { error } = await supabase.from('meldingen').update({ actief }).eq('id', id);
     return error ? error.message : null;
   },
 

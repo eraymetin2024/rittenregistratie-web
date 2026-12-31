@@ -5,7 +5,7 @@
 import * as R from './reken';
 import type { RcEvent, Status } from './reken';
 
-export type View = 'overzicht' | 'analiz' | 'abonnementen' | 'inkomsten' | 'support' | 'gebruikers' | 'systeem';
+export type View = 'overzicht' | 'analiz' | 'abonnementen' | 'inkomsten' | 'support' | 'bildirimler' | 'gebruikers' | 'systeem';
 
 export const TITEL: Record<View, string> = {
   overzicht: 'Genel bakış',
@@ -13,6 +13,7 @@ export const TITEL: Record<View, string> = {
   abonnementen: 'Abonelikler',
   inkomsten: 'Gelirler',
   support: 'Destek',
+  bildirimler: 'Bildirimler',
   gebruikers: 'Kullanıcılar',
   systeem: 'Ayarlar',
 };

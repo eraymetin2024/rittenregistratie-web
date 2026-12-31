@@ -2,7 +2,7 @@
 // alleen geladen tijdens ontwikkelen (astro dev) met ?demo in het adres; in de
 // gebouwde site zit dit bestand niet.
 
-import type { Antwoord, Bron, Gebruiker, Gebruiksanalyse, StatusRij, Ticket } from './data';
+import type { Antwoord, Bericht, Bron, Melding, Gebruiker, Gebruiksanalyse, StatusRij, Ticket } from './data';
 import type { Abonnement, Maandcijfer, RcEvent } from './reken';
 
 export function maakDemo(): Bron {
@@ -146,6 +146,28 @@ export function maakDemo(): Bron {
     categorie: t.categorie, onderwerp: t.onderwerp, bericht: t.bericht, app_versie: i % 2 ? '1.4.0' : '1.3.2', platform: 'android',
     land: 'NL', taal: 'nl', status: t.status, antwoord: t.antwoord ?? null, beantwoord_op: t.antwoord ? iso(nu - t.dagen * dag + 3600000) : null,
   }));
+  // ?demo=leeg heeft de berichtenmigratie niet; daar kent een ticket geen gesprek.
+  const zonderGesprek = new URLSearchParams(location.search).get('demo') === 'leeg';
+  const gesprekken = new Map<string, Bericht[]>(tickets.map((t) => [t.id, [
+    { id: `${t.id}-a`, created_at: t.created_at, van: 'klant' as const, tekst: t.bericht, push_op: null },
+    ...(t.antwoord ? [{ id: `${t.id}-b`, created_at: t.beantwoord_op!, van: 'team' as const, tekst: t.antwoord, push_op: t.beantwoord_op }] : []),
+  ]]));
+  gesprekken.get('ticket-2')!.push(
+    { id: 'ticket-2-b', created_at: iso(nu - 2 * dag), van: 'team', tekst: 'Vervelend. Staat batterijbesparing aan voor de app? Kijk bij Instellingen, Apps, Rittenregistratie, Batterij.', push_op: iso(nu - 2 * dag) },
+    { id: 'ticket-2-c', created_at: iso(nu - 0.05 * dag), van: 'klant', tekst: 'Ja, die stond op Geoptimaliseerd. Nu op Onbeperkt gezet, ik kijk het morgen aan.', push_op: null },
+  );
+  if (!zonderGesprek) {
+    for (const t of tickets) {
+      const l = gesprekken.get(t.id)!.at(-1)!;
+      t.laatste_van = l.van;
+      t.laatste_bericht_op = l.created_at;
+    }
+  }
+  let fcm = false;
+  const meldingen: Melding[] = [{
+    id: 'melding-0', created_at: iso(nu - 9 * dag), soort: 'belangrijk', doel: 'alle', actie: 'winkel', actief: true, push_op: iso(nu - 9 * dag),
+    teksten: { nl: { titel: 'Nieuwe versie met betere ritherkenning', tekst: 'Werk de app bij voor nauwkeurigere kilometers.' }, en: { titel: 'New version with better trip detection', tekst: 'Update the app for more accurate mileage.' } },
+  }];
   const notities = new Map<string, string>([['ticket-2', 'Vermoedelijk accubesparing van Samsung. Vragen naar instellingen.']]);
 
   // De accounts: wie een abonnement heeft, en een grotere groep zonder.
@@ -227,7 +249,7 @@ export function maakDemo(): Bron {
     events: () => leeg ? mist() : nieuw ? lijst([]) : lijst([...events].sort((a, b) => (a.event_op < b.event_op ? 1 : -1))),
     maandcijfers: () => (leeg ? mist() : lijst(nieuw ? [] : cijfers)),
     status: () => (leeg ? mist() : lijst(nieuw ? [] : status)),
-    tickets: () => lijst(tickets),
+    tickets: () => lijst(tickets.map((t) => ({ ...t }))),
     notities: () => leeg ? mist() : lijst([...notities.entries()].map(([ticket_id, notitie]) => ({ ticket_id, notitie }))),
     bewaarTicket(id, velden) {
       const t = tickets.find((x) => x.id === id);
@@ -238,6 +260,26 @@ export function maakDemo(): Bron {
         }
         if (velden.status) t.status = velden.status;
       }
+      return Promise.resolve(null);
+    },
+    berichten: (id) => zonderGesprek ? mist() : lijst([...(gesprekken.get(id) ?? [])]),
+    antwoord(id, tekst, status) {
+      const op = iso(Date.now());
+      const bericht: Bericht = { id: `b-${op}`, created_at: op, van: 'team', tekst, push_op: null };
+      gesprekken.get(id)?.push(bericht);
+      const t = tickets.find((x) => x.id === id);
+      if (t) Object.assign(t, { antwoord: tekst, beantwoord_op: op, status, laatste_van: 'team', laatste_bericht_op: op });
+      return Promise.resolve({ id: bericht.id });
+    },
+    meldingen: () => (leeg ? mist() : lijst([...meldingen])),
+    nieuweMelding(m) {
+      const id = `melding-${meldingen.length}`;
+      meldingen.unshift({ ...m, id, created_at: iso(Date.now()), actief: true, push_op: null });
+      return Promise.resolve({ id });
+    },
+    zetMelding(id, actief) {
+      const m = meldingen.find((x) => x.id === id);
+      if (m) m.actief = actief;
       return Promise.resolve(null);
     },
     bewaarNotitie(id, tekst) {
@@ -257,8 +299,8 @@ export function maakDemo(): Bron {
       if (leeg) return { fout: 'niet-uitgerold' };
       if (actie === 'status') {
         return {
-          env: { v1: true, v2: gekoppeld, project: gekoppeld, webhook: hook, ai, database: true },
-          bron: { v2: gekoppeld ? 'paneel' : null, project: gekoppeld ? 'paneel' : null, webhook: hook ? 'paneel' : null, ai: ai ? 'paneel' : null },
+          env: { v1: true, v2: gekoppeld, project: gekoppeld, webhook: hook, ai, fcm, database: true },
+          bron: { v2: gekoppeld ? 'paneel' : null, project: gekoppeld ? 'paneel' : null, webhook: hook ? 'paneel' : null, ai: ai ? 'paneel' : null, fcm: fcm ? 'paneel' : null },
           ai_model: 'claude-opus-5-6',
           revenuecat_v2: gekoppeld ? 200 : null,
         };
@@ -273,6 +315,27 @@ export function maakDemo(): Bron {
         if (!String(extra?.sleutel ?? '').startsWith('sk-ant-')) return { fout: 'ai-sleutel-ongeldig' };
         ai = true;
         return { ok: true, model: 'claude-opus-5-6' };
+      }
+      if (actie === 'fcm-instellen') {
+        if (!String(extra?.sleutel ?? '').startsWith('{')) return { fout: 'fcm-sleutel-ongeldig' };
+        fcm = true;
+        return { ok: true };
+      }
+      if (actie === 'push-ticket') {
+        if (!fcm) return { fout: 'fcm-ontbreekt' };
+        for (const g of gesprekken.values()) for (const b of g) if (b.id === extra?.bericht) b.push_op = iso(Date.now());
+        return { ok: true };
+      }
+      if (actie === 'push-melding') {
+        if (!fcm) return { fout: 'fcm-ontbreekt' };
+        const m = meldingen.find((x) => x.id === extra?.id);
+        if (m) m.push_op = iso(Date.now());
+        return { ok: true, talen: Object.keys(m?.teksten ?? {}) };
+      }
+      if (actie === 'vertaal') {
+        await wacht(900);
+        if (!ai) return { fout: 'ai-sleutel-ontbreekt' };
+        return { teksten: Object.fromEntries(['nl', 'en', 'de', 'fr', 'es', 'it', 'pl', 'sv', 'da'].map((t) => [t, { titel: `[${t}] ${extra?.titel}`, tekst: `[${t}] ${extra?.tekst}` }])) };
       }
       if (actie === 'advies') {
         await wacht(1500);

@@ -9,11 +9,12 @@
 // Alles wat uit de database komt gaat door esc() voor het in de pagina
 // belandt: een supportbericht is tekst van een onbekende.
 
-import { kiesBron, type Antwoord, type Bron, type Gebruiker, type Gebruiksanalyse, type StatusRij, type Ticket } from './data';
+import { kiesBron, type Antwoord, type Bericht, type Bron, type Gebruiker, type Gebruiksanalyse, type Lijst, type Melding, type StatusRij, type Ticket } from './data';
 import * as A from './analyse';
 import * as R from './reken';
 import type { Abonnement, Maandcijfer, RcEvent, Status } from './reken';
 import { aannames, aiBlok, DOEL, leesAanname, projectieUit, toonAnaliz, type AnalizStand } from './analiz';
+import { gevuld, leegConcept, teVersturen, toonBildirimler, verstuurDeel, voorbeeld, type Concept } from './bildirim';
 import { SJABLONEN } from './sjablonen';
 import {
   afstand, badge, blok, CATEGORIE, chip, csvBedrag, csvDatum, dag, dagTijd, downloadCsv, esc, euro, euro0, eventNaam, getal, klantNaam,
@@ -42,6 +43,10 @@ const S = {
   status: new Map<string, StatusRij>(),
   tickets: [] as Ticket[],
   notities: new Map<string, string>(),
+  /// Het gesprek dat nu open staat.
+  gesprek: null as null | { id: string; rijen: Bericht[]; fout: string | null },
+  bld: leegConcept() as Concept,
+  bldLijst: { rijen: [], ontbreekt: false } as Lijst<Melding>,
   kerncijfers: null as Record<string, number> | null,
   gebruikers: null as Gebruiker[] | null,
   gebruikersBeperkt: false,
@@ -72,6 +77,7 @@ const S = {
   hook: null as Antwoord | null,
   sleutelMelding: null as null | { tekst: string; goed: boolean },
   aiMelding: null as null | { tekst: string; goed: boolean },
+  fcmMelding: null as null | { tekst: string; goed: boolean },
   sync: null as null | { verwerkt: number; gevonden: number; fouten: number; klaar: boolean; fout: string | null },
   omzetBezig: false,
   /// Accounts die deze sessie al bij RevenueCat zijn nagevraagd.
@@ -588,13 +594,17 @@ function toonInkomsten(): string {
 
 function gefilterdeTickets(): Ticket[] {
   const z = S.tf.zoek.trim().toLowerCase();
+  const laatst = (t: Ticket) => t.laatste_bericht_op ?? t.created_at;
   return S.tickets.filter((t) => {
     if (S.tf.status === 'open' && !(t.status === 'nieuw' || t.status === 'in_behandeling')) return false;
     if (S.tf.status !== 'open' && S.tf.status !== 'alle' && t.status !== S.tf.status) return false;
     if (z && ![t.onderwerp, t.email, t.bericht, t.antwoord].some((x) => (x ?? '').toLowerCase().includes(z))) return false;
     return true;
-  });
+  }).sort((a, b) => laatst(b).localeCompare(laatst(a)));
 }
+
+/// Zolang de berichtenmigratie niet is uitgevoerd kent een ticket maar een antwoord.
+const kentGesprek = (t: Ticket) => 'laatste_van' in t;
 
 function ticketLijst(): string {
   const rijen = gefilterdeTickets();
@@ -602,8 +612,24 @@ function ticketLijst(): string {
   return `<ul class="divide-y divide-slate-100">${rijen.map((t) => `
     <li><button data-actie="ticket" data-id="${esc(t.id)}" class="block w-full px-4 py-3 text-left hover:bg-mist ${S.ticket === t.id ? 'bg-mist' : ''}">
       <span class="flex items-center gap-2"><span class="min-w-0 flex-1 truncate font-semibold">${esc(t.onderwerp)}</span>${badge(TICKET_STATUS[t.status] ?? t.status, TICKET_KLEUR[t.status] ?? '')}</span>
-      <span class="mt-0.5 block truncate text-xs text-slate-500">${esc(t.email)} · ${esc(CATEGORIE[t.categorie] ?? t.categorie)} · ${afstand(t.created_at)}</span>
+      <span class="mt-0.5 block truncate text-xs text-slate-500">${esc(t.email)} · ${esc(CATEGORIE[t.categorie] ?? t.categorie)} · ${afstand(t.laatste_bericht_op ?? t.created_at)}</span>
     </button></li>`).join('')}</ul>`;
+}
+
+function gesprekHtml(t: Ticket): string {
+  const g = S.gesprek;
+  if (kentGesprek(t) && g?.id !== t.id) return '<p class="text-sm text-slate-500">Yazışma alınıyor.</p>';
+  if (kentGesprek(t) && g?.fout) return melding('fout', `Yazışma alınamadı: ${esc(g.fout)}`);
+  const rijen: Pick<Bericht, 'van' | 'tekst' | 'created_at' | 'push_op'>[] = kentGesprek(t) && g ? g.rijen : [
+    { van: 'klant', tekst: t.bericht, created_at: t.created_at, push_op: null },
+  ];
+  return `<ol class="space-y-3">${rijen.map((b) => {
+    const wij = b.van === 'team';
+    return `<li class="flex ${wij ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%]">
+      <p class="whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${wij ? 'rounded-br-sm bg-merk text-white' : 'rounded-bl-sm bg-mist'}">${esc(b.tekst)}</p>
+      <p class="mt-1 px-1 text-xs text-slate-500 ${wij ? 'text-right' : ''}">${wij ? 'Biz' : 'Müşteri'} · ${dagTijd(b.created_at)}${wij && b.push_op ? ' · telefona bildirildi' : ''}</p>
+    </div></li>`;
+  }).join('')}</ol>`;
 }
 
 function ticketDetail(): string {
@@ -631,7 +657,7 @@ function ticketDetail(): string {
       ${g ? `<p class="mt-1"><span class="text-slate-500">Hesap:</span> <button data-actie="gebruiker" data-id="${esc(g.id)}" class="text-merk underline">${dag(g.aangemaakt_op)} tarihinde açıldı, ${g.voertuigen} araç, ${getal(g.ritten)} yolculuk</button></p>` : ''}
       ${eerder.length ? `<p class="mt-1"><span class="text-slate-500">Diğer mesajları:</span> ${eerder.map((x) => `<button data-actie="ticket" data-id="${esc(x.id)}" class="mr-2 text-merk underline">${esc(x.onderwerp)}</button>`).join('')}</p>` : ''}
     </div>
-    <p class="mt-4 whitespace-pre-wrap break-words text-[15px] leading-relaxed">${esc(t.bericht)}</p>
+    <div id="gesprek" class="mt-4 lg:max-h-[46vh] lg:overflow-y-auto">${gesprekHtml(t)}</div>
 
     <div class="mt-6 flex flex-wrap items-center gap-2">
       <label for="antwoord" class="font-bold">Cevap</label>
@@ -640,10 +666,10 @@ function ticketDetail(): string {
         ${SJABLONEN.map((s) => `<option value="${esc(s.id)}">${esc(s.naam)}</option>`).join('')}
       </select>
     </div>
-    <textarea id="antwoord" rows="8" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-[15px] leading-relaxed" placeholder="Cevabın. Kullanıcı bunu uygulamada okur.">${esc(t.antwoord ?? '')}</textarea>
-    ${t.beantwoord_op ? `<p class="mt-1 text-xs text-slate-500">Son cevap: ${dagTijd(t.beantwoord_op)}</p>` : ''}
+    <textarea id="antwoord" rows="${kentGesprek(t) ? 5 : 8}" class="mt-2 w-full rounded-lg border border-slate-300 p-3 text-[15px] leading-relaxed" placeholder="Cevabın. Kullanıcı bunu uygulamada okur ve oradan geri yazabilir.">${kentGesprek(t) ? '' : esc(t.antwoord ?? '')}</textarea>
+    ${!kentGesprek(t) && t.beantwoord_op ? `<p class="mt-1 text-xs text-slate-500">Son cevap: ${dagTijd(t.beantwoord_op)}</p>` : ''}
     <div class="mt-3 flex flex-wrap items-center gap-2">
-      <button data-actie="ticket-verstuur" class="${knopVol}">${t.antwoord ? 'Cevabı güncelle' : 'Cevabı gönder'}</button>
+      <button data-actie="ticket-verstuur" class="${knopVol}">${!kentGesprek(t) && t.antwoord ? 'Cevabı güncelle' : 'Cevabı gönder'}</button>
       <select id="ticket-status" class="${veld}" aria-label="Durum">
         ${Object.entries(TICKET_STATUS).map(([k, v]) => `<option value="${k}"${k === t.status ? ' selected' : ''}>${v}</option>`).join('')}
       </select>
@@ -662,7 +688,7 @@ function ticketDetail(): string {
   </div>`;
 }
 
-function toonSupport(): string {
+function ticketTabs(): string {
   const tel = (f: (t: Ticket) => boolean) => S.tickets.filter(f).length;
   const tabs: [string, string, number][] = [
     ['open', 'Açık', openTickets()],
@@ -670,8 +696,12 @@ function toonSupport(): string {
     ['gesloten', 'Kapandı', tel((t) => t.status === 'gesloten')],
     ['alle', 'Tümü', S.tickets.length],
   ];
+  return tabs.map(([id, naam, n]) => chip(`data-actie="ticket-filter" data-status="${id}"`, S.tf.status === id, naam, n)).join('');
+}
+
+function toonSupport(): string {
   return `<div class="flex flex-wrap items-center gap-2">
-      ${tabs.map(([id, naam, n]) => chip(`data-actie="ticket-filter" data-status="${id}"`, S.tf.status === id, naam, n)).join('')}
+      <div id="ticket-tabs" class="contents">${ticketTabs()}</div>
       <input data-invoer="ticket-zoek" value="${esc(S.tf.zoek)}" type="search" aria-label="Mesaj ara" placeholder="Mesajlarda ara" class="${veld} ml-auto w-full sm:w-72" />
     </div>
     <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
@@ -913,9 +943,20 @@ function foutUitleg(f: string): string {
     'ai-geweigerd': 'model bu isteği cevaplamadı. Yeniden dene',
     'ai-afgekapt': 'cevap yarıda kesildi. Yeniden dene',
     'ai-vorm': 'cevap okunamadı. Yeniden dene',
+    'fcm-ontbreekt': 'Firebase anahtarı girilmedi (Ayarlar)',
+    'fcm-sleutel-ongeldig': 'bu bir Firebase hizmet hesabı dosyasına benzemiyor. JSON dosyasının tamamını yapıştır',
+    'fcm-geweigerd': 'Google bu anahtarı kabul etmedi. Silinmiş olabilir ya da Firebase Cloud Messaging kapalı',
+    'fcm-onbereikbaar': "sunucu Google'a ulaşamadı",
+    'fcm-storing': "Firebase'de geçici bir sorun var. Biraz sonra yeniden dene",
+    'geen-toestel': 'mesaj gönderilirken telefonun bildirim adresi alınamamış',
+    'toestel-weg': 'uygulama o telefondan silinmiş veya yeniden kurulmuş',
+    'geen-bericht': 'kayıt bulunamadı',
+    'geen-tekst': 'hiçbir dilde metin yok',
+    'alleen-in-app': 'bu bildirim yalnızca uygulama içinde gösterilir',
+    'tekst-ongeldig': 'başlık boş ya da metin fazla uzun',
     'geen-cijfers': 'gönderilecek rakam yok',
     'cijfers-te-groot': 'gönderilen rakamlar fazla büyük',
-    'persoonsgegevens': 'rakamların içinde bir e-posta adresi bulundu, güvenlik için gönderilmedi',
+    'persoonsgegevens': 'metnin içinde bir e-posta adresi (@) var, güvenlik için gönderilmedi',
   } as Record<string, string>)[f] ?? f;
 }
 
@@ -986,6 +1027,50 @@ function aiSleutelBlok(env: Record<string, boolean>, bron: Record<string, string
         </div>
         <p id="ai-melding" class="mt-2 min-h-[1.25rem] font-semibold ${S.aiMelding && !S.aiMelding.goed ? 'text-red-700' : 'text-emerald-700'}" role="status">${S.aiMelding ? esc(S.aiMelding.tekst) : env.ai ? 'Çalışan bir anahtar kayıtlı. Yalnızca değiştirmek istersen doldur.' : ''}</p>`;
   return blok('Yapay zekâ (Claude)', `<div class="px-4 py-4 text-sm">${inhoud}</div>${voet(`Analiz sayfasındaki öneriler için kullanılır${S.fn?.ai_model ? `, model ${esc(S.fn.ai_model)}` : ''}. Model cevap vermezse Anthropic isteği otomatik olarak başka bir Claude modeline yönlendirir. Bu model için Anthropic gönderilen rakamları 30 gün saklar; kişisel veri gönderilmez.`)}`);
+}
+
+/// Het serviceaccount van Firebase, voor meldingen op de telefoon.
+function fcmBlok(env: Record<string, boolean>, bron: Record<string, string | null>): string {
+  const inhoud = !('fcm' in env)
+    ? '<p class="text-slate-600">Sunucudaki fonksiyon eski sürüm. Önce yeni <code>index.ts</code> dosyasını yükleyip yeniden başlat.</p>'
+    : bron.fcm === 'server'
+      ? `<p class="text-slate-600">Anahtar sunucuda ortam değişkeni olarak tanımlı (FIREBASE_SERVICE_ACCOUNT)${env.fcm ? '' : ', ama okunamıyor: JSON dosyasının tamamı olmalı'}.</p>`
+      : `<ol class="list-decimal space-y-1 pl-5 text-slate-600">
+          <li>Firebase Console'da projeyi aç: <strong>Project settings</strong>, sonra <strong>Service accounts</strong>.</li>
+          <li><strong>Generate new private key</strong> düğmesine bas. Bir JSON dosyası iner.</li>
+          <li>Dosyayı Not Defteri ile aç, tamamını kopyalayıp aşağıya yapıştır. Sonra dosyayı bilgisayarından sil; sohbete de yazma.</li>
+        </ol>
+        <label class="mt-3 block"><span class="block font-semibold">Hizmet hesabı (JSON)</span>
+          <textarea id="fcm-sleutel" rows="3" autocomplete="off" spellcheck="false" placeholder="${env.fcm ? 'Yenisini gireceksen yapıştır' : '{ &quot;type&quot;: &quot;service_account&quot;, ...'}" class="${veld} mt-1 w-full font-mono"></textarea></label>
+        <button data-actie="fcm-opslaan" class="${knopVol} mt-2">Test et ve kaydet</button>
+        <p id="fcm-melding" class="mt-2 min-h-[1.25rem] font-semibold ${S.fcmMelding && !S.fcmMelding.goed ? 'text-red-700' : 'text-emerald-700'}" role="status">${S.fcmMelding ? esc(S.fcmMelding.tekst) : env.fcm ? 'Çalışan bir anahtar kayıtlı. Yalnızca değiştirmek istersen doldur.' : ''}</p>`;
+  return blok('Telefon bildirimleri (Firebase)', `<div class="px-4 py-4 text-sm">${inhoud}</div>`);
+}
+
+async function bewaarFcm() {
+  const el = $<HTMLTextAreaElement>('fcm-sleutel');
+  const meld = (tekst: string, goed: boolean) => {
+    S.fcmMelding = { tekst, goed };
+    const m = document.getElementById('fcm-melding');
+    if (!m) return;
+    m.textContent = tekst;
+    m.className = `mt-2 min-h-[1.25rem] font-semibold ${goed ? 'text-emerald-700' : 'text-red-700'}`;
+  };
+  if (!el.value.trim()) {
+    meld('Önce anahtarı yapıştır.', false);
+    return;
+  }
+  meld('Google ile test ediliyor.', true);
+  const r = await S.bron.functie('fcm-instellen', { sleutel: el.value.trim() });
+  if (r.fout || !r.ok) {
+    meld(`Kaydedilmedi: ${foutUitleg(String(r.fout ?? 'bilinmiyor'))}.`, false);
+    return;
+  }
+  // De sleutel hoort na het opslaan nergens meer in de pagina te staan.
+  el.value = '';
+  S.fn = await S.bron.functie('status');
+  meld('Kaydedildi ve çalışıyor.', true);
+  teken();
 }
 
 async function bewaarAiSleutel() {
@@ -1095,11 +1180,15 @@ function toonSysteem(): string {
     regel(sync ? true : (S.ontbreekt.abonnementen ? null : false), 'Senkronizasyon', sync
       ? `Son tam tur: ${dagTijd(sync.bijgewerkt_op)}, ${sync.waarde.bron === 'revenuecat' ? "RevenueCat'in müşteri listesiyle" : 'hesaplar üzerinden (yalnızca hesabı olan müşteriler)'}.`
       : 'Henüz yapılmadı. İlk seferde mevcut bütün abonelikleri alır; sonrasını webhook güncel tutar.'),
-    regel(fn ? !!env.ai : null, 'Claude API anahtarı', fn && env.ai ? 'Girildi. Analiz sayfasında öneri alabilirsin.' : 'Yapay zekâ önerileri için gerekli, isteğe bağlı. Aşağıdaki "Yapay zekâ" bölümüne gir.'),
+    regel(fn ? !!env.ai : null, 'Claude API anahtarı', fn && env.ai ? 'Girildi. Analiz sayfasında öneri alabilirsin.' : 'Yapay zekâ önerileri ve bildirim çevirisi için gerekli, isteğe bağlı. Aşağıdaki "Yapay zekâ" bölümüne gir.'),
+    regel(!S.bldLijst.ontbreekt, 'Veritabanı: yazışma ve bildirimler', S.bldLijst.ontbreekt
+      ? "Supabase Studio'da (SQL Editor) <code>backend/migration_2026-12-31_berichten.sql</code> dosyasını çalıştır."
+      : 'Destek yazışmaları ve bildirim tabloları var.'),
+    regel(fn ? !!env.fcm : null, 'Firebase anahtarı', fn && env.fcm ? 'Girildi. Cevaplar ve bildirimler telefona düşer.' : 'Telefona bildirim göndermek için gerekli. Olmadan bildirimler yalnızca uygulamadaki zilde görünür. Aşağıya gir.'),
   ];
   return `${S.bron.demo ? `<div class="mb-4">${melding('info', 'Bu, uydurma verilerle hazırlanmış demo görünümüdür.')}</div>` : ''}
     ${blok('Durum', `<ul class="divide-y divide-slate-100">${regels.join('')}</ul>`)}
-    ${fn ? `<div class="mt-5">${aiSleutelBlok(env, bron)}</div><div class="mt-5">${koppelBlok(env, bron)}</div>` : ''}
+    ${fn ? `<div class="mt-5">${fcmBlok(env, bron)}</div><div class="mt-5">${aiSleutelBlok(env, bron)}</div><div class="mt-5">${koppelBlok(env, bron)}</div>` : ''}
     <div class="mt-5">${blok('Elle güncelleme', `<div class="space-y-4 px-4 py-4 text-sm">
       <div>
         <button data-actie="sync" class="${knopVol}"${fn && env.v1 && !(S.sync && !S.sync.klaar && !S.sync.fout) ? '' : ' disabled'}>Tüm abonelikleri senkronize et</button>
@@ -1252,9 +1341,11 @@ async function laad() {
   S.hook = null;
   S.sleutelMelding = null;
   S.aiMelding = null;
-  const [, cijfers, tickets, notities, kerncijfers, fn] = await Promise.all([
-    laadAbonnementen(), S.bron.maandcijfers(), S.bron.tickets(), S.bron.notities(), S.bron.kerncijfers(), S.bron.functie('status'),
+  S.fcmMelding = null;
+  const [, cijfers, tickets, notities, kerncijfers, fn, bldLijst] = await Promise.all([
+    laadAbonnementen(), S.bron.maandcijfers(), S.bron.tickets(), S.bron.notities(), S.bron.kerncijfers(), S.bron.functie('status'), S.bron.meldingen(),
   ]);
+  S.bldLijst = bldLijst;
   S.cijfers = cijfers.rijen;
   S.tickets = tickets.rijen;
   S.ontbreekt.notities = notities.ontbreekt || !!notities.fout;
@@ -1262,6 +1353,7 @@ async function laad() {
   S.kerncijfers = kerncijfers;
   S.fn = fn;
   S.geladen = new Date();
+  S.gesprek = null;
   herbereken();
   $('ververs').removeAttribute('disabled');
   teken();
@@ -1314,6 +1406,7 @@ function veiligTeken() {
     if (el) el.innerHTML = aboTabel();
   } else if (S.view === 'systeem' && !(S.sync && !S.sync.klaar && !S.sync.fout)) {
     const bezig = document.activeElement instanceof HTMLInputElement
+      || !!(document.getElementById('fcm-sleutel') as HTMLTextAreaElement | null)?.value
       || !!(document.getElementById('ai-sleutel') as HTMLInputElement | null)?.value
       || !!(document.getElementById('rc-sleutel') as HTMLInputElement | null)?.value
       || !!(document.getElementById('rc-project') as HTMLInputElement | null)?.value;
@@ -1326,18 +1419,26 @@ function teken() {
   $('titel').textContent = TITEL[v];
   $('bijgewerkt').textContent = S.geladen ? `Güncellendi: ${S.geladen.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}` : '';
   document.querySelectorAll<HTMLElement>('#menu [data-view]').forEach((b) => b.setAttribute('data-actief', String(b.dataset.view === v)));
-  const open = openTickets();
-  const badgeEl = $('badge-support');
-  badgeEl.textContent = String(open);
-  badgeEl.classList.toggle('hidden', open === 0);
+  tekenBadge();
   $('inhoud').innerHTML = !S.geladen ? leeg('Yükleniyor.')
     : v === 'overzicht' ? toonOverzicht()
     : v === 'analiz' ? analizHtml()
     : v === 'abonnementen' ? toonAbonnementen()
     : v === 'inkomsten' ? toonInkomsten()
     : v === 'support' ? toonSupport()
+    : v === 'bildirimler' ? toonBildirimler(S.bld, S.bldLijst, (S.fn?.env ?? {}) as Record<string, boolean>)
     : v === 'gebruikers' ? toonGebruikers()
     : toonSysteem();
+  if (v === 'support') void laadGesprek();
+}
+
+function tekenBadge() {
+  const open = openTickets();
+  const el = $('badge-support');
+  el.textContent = String(open);
+  el.classList.toggle('hidden', open === 0);
+  const tabs = document.getElementById('ticket-tabs');
+  if (tabs) tabs.innerHTML = ticketTabs();
 }
 
 function naar(v: View) {
@@ -1353,15 +1454,161 @@ function tekenTickets() {
   const detail = document.getElementById('ticket-detail');
   if (lijst) lijst.innerHTML = ticketLijst();
   if (detail) detail.innerHTML = ticketDetail();
+  void laadGesprek();
 }
+
+/// Tekent alleen het gesprek opnieuw: in het antwoordveld kan al iets staan.
+function tekenGesprek() {
+  const t = S.tickets.find((x) => x.id === S.ticket);
+  const el = document.getElementById('gesprek');
+  if (!t || !el) return;
+  el.innerHTML = gesprekHtml(t);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function laadGesprek(opnieuw = false) {
+  const t = S.tickets.find((x) => x.id === S.ticket);
+  if (!t || !kentGesprek(t)) return;
+  if (S.gesprek?.id !== t.id || opnieuw) {
+    const r = await S.bron.berichten(t.id);
+    // Ondertussen kan er een ander ticket zijn aangeklikt.
+    if (S.ticket !== t.id) return;
+    S.gesprek = { id: t.id, rijen: r.rijen, fout: r.fout ?? null };
+  }
+  tekenGesprek();
+}
+
+/// Nieuwe berichten van klanten komen vanzelf binnen zolang het paneel open is.
+async function kijkNieuweBerichten() {
+  if (!S.geladen || document.hidden || $('paneel').classList.contains('hidden')) return;
+  const r = await S.bron.tickets();
+  if (r.fout) return;
+  const was = S.tickets.find((t) => t.id === S.ticket)?.laatste_bericht_op;
+  S.tickets = r.rijen;
+  tekenBadge();
+  if (S.view !== 'support') return;
+  const lijst = document.getElementById('ticket-lijst');
+  if (lijst) lijst.innerHTML = ticketLijst();
+  if (S.tickets.find((t) => t.id === S.ticket)?.laatste_bericht_op !== was) await laadGesprek(true);
+}
+setInterval(() => void kijkNieuweBerichten(), 30000);
 
 // ---------------------------------------------------------------------------
 // Bediening
 // ---------------------------------------------------------------------------
 
+/// Stuurt ons antwoord het gesprek in en daarna de melding naar de telefoon. Het
+/// antwoord staat er dan al: lukt de melding niet, dan zeggen we alleen dat.
+async function stuurAntwoord(t: Ticket) {
+  const veldEl = $<HTMLTextAreaElement>('antwoord');
+  const tekst = veldEl.value.trim();
+  const keuze = $<HTMLSelectElement>('ticket-status').value;
+  const meld = (bericht: string, goed: boolean) => {
+    const el = document.getElementById('ticket-melding');
+    if (!el || S.ticket !== t.id) return;
+    el.textContent = bericht;
+    el.className = `mt-2 min-h-[1.25rem] text-sm ${goed ? 'text-emerald-700' : 'text-red-700'}`;
+  };
+  if (!tekst) {
+    meld('Önce bir cevap yaz.', false);
+    return;
+  }
+  const knopEl = document.querySelector<HTMLButtonElement>('[data-actie="ticket-verstuur"]');
+  if (knopEl) knopEl.disabled = true;
+  const status = keuze === t.status && keuze !== 'gesloten' ? 'beantwoord' : keuze;
+  const r = await S.bron.antwoord(t.id, tekst, status);
+  if (r.fout || !r.id) {
+    if (knopEl) knopEl.disabled = false;
+    meld(`Gönderilemedi: ${r.fout ?? 'bilinmiyor'}`, false);
+    return;
+  }
+  const nu = new Date().toISOString();
+  Object.assign(t, { antwoord: tekst, beantwoord_op: nu, status, laatste_van: 'team', laatste_bericht_op: nu });
+  S.gesprek = null;
+  if (S.ticket === t.id) tekenTickets();
+  tekenBadge();
+  meld('Cevap uygulamada. Telefona bildirim gönderiliyor.', true);
+  const p = await S.bron.functie('push-ticket', { bericht: r.id });
+  meld(p.fout
+    ? `Cevap uygulamada, zilde görünür. Telefona bildirim gitmedi: ${foutUitleg(String(p.fout))}.`
+    : 'Cevap uygulamada ve telefona bildirim gönderildi.', true);
+  await laadGesprek(true);
+}
+
+// --- Bildirimler ---
+
+const opBildirim = () => S.view === 'bildirimler';
+
+/// Alleen wat meeverandert tijdens het typen, zodat de cursor blijft staan.
+function tekenConcept() {
+  const a = document.getElementById('bld-verstuur');
+  const b = document.getElementById('bld-voorbeeld');
+  if (a) a.innerHTML = verstuurDeel(S.bld);
+  if (b) b.innerHTML = voorbeeld(S.bld);
+}
+
+async function vertaalConcept() {
+  const c = S.bld;
+  const meld = (tekst: string, goed: boolean) => {
+    c.bezig = null;
+    c.bericht = { tekst, goed };
+    if (opBildirim()) teken();
+  };
+  if (!c.titel.trim()) {
+    meld('Önce bir başlık yaz.', false);
+    return;
+  }
+  c.bezig = 'vertaal';
+  c.bericht = null;
+  teken();
+  const r = await S.bron.functie('vertaal', { van: 'tr', titel: c.titel, tekst: c.tekst });
+  if (r.fout || !r.teksten) {
+    meld(`Çevrilemedi: ${foutUitleg(String(r.fout ?? 'bilinmiyor'))}.`, false);
+    return;
+  }
+  c.teksten = r.teksten;
+  meld('Çevrildi. Dillere göz at, sonra gönder.', true);
+}
+
+async function verstuurConcept() {
+  const c = S.bld;
+  if (c.bezig || gevuld(c).length === 0) return;
+  if (!c.bevestig) {
+    c.bevestig = true;
+    c.bericht = null;
+    tekenConcept();
+    return;
+  }
+  c.bevestig = false;
+  c.bezig = 'verstuur';
+  tekenConcept();
+  const r = await S.bron.nieuweMelding({ soort: c.soort, doel: c.doel, actie: c.actie || null, teksten: teVersturen(c) });
+  if (r.fout || !r.id) {
+    c.bezig = null;
+    c.bericht = { tekst: `Gönderilemedi: ${r.fout ?? 'bilinmiyor'}`, goed: false };
+    if (opBildirim()) tekenConcept();
+    return;
+  }
+  const uitslag = c.doel === 'alle' ? await stuurMeldingPush(r.id) : 'Bildirim uygulamadaki zilde.';
+  S.bld = { ...leegConcept(), bericht: { tekst: uitslag, goed: true } };
+  S.bldLijst = await S.bron.meldingen();
+  if (opBildirim()) teken();
+}
+
+async function stuurMeldingPush(id: string): Promise<string> {
+  const p = await S.bron.functie('push-melding', { id });
+  if (p.fout) return `Bildirim uygulamadaki zilde. Telefona gitmedi: ${foutUitleg(String(p.fout))}.`;
+  if (p.deels) return `Bildirim zilde ve ${p.talen.length} dilde telefona gönderildi. Bazı dillerde olmadı: ${foutUitleg(String(p.deels))}.`;
+  return 'Bildirim zilde ve telefonlara gönderildi.';
+}
+
 async function bewaarTicket(metAntwoord: boolean) {
   const t = S.tickets.find((x) => x.id === S.ticket);
   if (!t) return;
+  if (metAntwoord && kentGesprek(t)) {
+    await stuurAntwoord(t);
+    return;
+  }
   const meldingEl = $('ticket-melding');
   const status = ($<HTMLSelectElement>('ticket-status')).value;
   const tekst = ($<HTMLTextAreaElement>('antwoord')).value.trim();
@@ -1389,10 +1636,12 @@ async function bewaarTicket(metAntwoord: boolean) {
     t.beantwoord_op = new Date().toISOString();
   }
   if (velden.status) t.status = velden.status;
-  tekenTickets();
-  const badgeEl = $('badge-support');
-  badgeEl.textContent = String(openTickets());
-  badgeEl.classList.toggle('hidden', openTickets() === 0);
+  if (metAntwoord) tekenTickets();
+  else {
+    // Alleen de status: een half geschreven antwoord blijft staan.
+    $('ticket-lijst').innerHTML = ticketLijst();
+  }
+  tekenBadge();
   const na = document.getElementById('ticket-melding');
   if (na) na.textContent = metAntwoord ? 'Kaydedildi. Kullanıcı cevabı uygulamada görür.' : 'Durum kaydedildi.';
 }
@@ -1501,6 +1750,39 @@ document.addEventListener('click', (ev) => {
       S.tf.status = d.status!;
       teken();
       break;
+    case 'bld-taal':
+      S.bld.taal = d.taal!;
+      teken();
+      break;
+    case 'bld-vertaal':
+      void vertaalConcept();
+      break;
+    case 'bld-verstuur':
+      void verstuurConcept();
+      break;
+    case 'bld-terug':
+      S.bld.bevestig = false;
+      tekenConcept();
+      break;
+    case 'bld-push':
+    case 'bld-actief': {
+      const m = S.bldLijst.rijen.find((x) => x.id === d.id);
+      if (!m) break;
+      el.setAttribute('disabled', '');
+      void (async () => {
+        if (d.actie === 'bld-push') S.bld.bericht = { tekst: await stuurMeldingPush(m.id), goed: true };
+        else {
+          const fout = await S.bron.zetMelding(m.id, !m.actief);
+          if (fout) S.bld.bericht = { tekst: `Olmadı: ${fout}`, goed: false };
+        }
+        S.bldLijst = await S.bron.meldingen();
+        if (opBildirim()) teken();
+      })();
+      break;
+    }
+    case 'fcm-opslaan':
+      void bewaarFcm();
+      break;
     case 'ticket-verstuur':
       void bewaarTicket(true);
       break;
@@ -1569,6 +1851,16 @@ document.addEventListener('input', (ev) => {
   if (soort === 'abo-zoek') {
     S.af.zoek = el.value;
     $('abo-tabel').innerHTML = aboTabel();
+  } else if (soort.startsWith('bld-')) {
+    const c = S.bld;
+    c.bevestig = false;
+    if (soort === 'bld-titel') c.titel = el.value;
+    else if (soort === 'bld-tekst') c.tekst = el.value;
+    else {
+      const t = c.teksten[c.taal] ?? { titel: '', tekst: '' };
+      c.teksten[c.taal] = soort === 'bld-taal-titel' ? { ...t, titel: el.value } : { ...t, tekst: el.value };
+    }
+    tekenConcept();
   } else if (soort === 'ticket-zoek') {
     S.tf.zoek = el.value;
     $('ticket-lijst').innerHTML = ticketLijst();
@@ -1590,6 +1882,15 @@ document.addEventListener('change', (ev) => {
   const el = ev.target as HTMLSelectElement & HTMLInputElement;
   const soort = el.dataset?.keuze;
   if (!soort) return;
+  if (soort.startsWith('bld-')) {
+    const c = S.bld;
+    c.bevestig = false;
+    if (soort === 'bld-soort') c.soort = el.value as Concept['soort'];
+    else if (soort === 'bld-doel') c.doel = el.value as Concept['doel'];
+    else c.actie = el.value;
+    tekenConcept();
+    return;
+  }
   if (soort === 'abo-periode') S.af.periode = el.value;
   else if (soort === 'abo-gebruik') S.af.gebruik = el.value;
   else if (soort === 'abo-sandbox') S.af.sandbox = el.checked;
