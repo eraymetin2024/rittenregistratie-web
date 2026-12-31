@@ -10,23 +10,29 @@ export interface Pagina {
 }
 
 export const PAGINAS: Record<string, Pagina> = {
+  jaar: {
+    href: '/rittenregistratie-2027/',
+    titel: 'Rittenregistratie 2027',
+    tekst: 'Op 1 januari goed beginnen: de kilometerstand, de bedragen en een checklist.',
+    verwant: ['belastingdienst', 'bijhouden', 'vergoeding', 'excel', 'app', 'verklaring'],
+  },
   belastingdienst: {
     href: '/rittenregistratie-belastingdienst/',
     titel: 'Rittenregistratie en de Belastingdienst',
     tekst: 'Welke gegevens moeten erin staan, en wanneer is een administratie sluitend?',
-    verwant: ['verklaring', 'excel', 'bijhouden', 'automatisch', 'vergoeding', 'zzp'],
+    verwant: ['verklaring', 'jaar', 'excel', 'bijhouden', 'automatisch', 'vergoeding'],
   },
   verklaring: {
     href: '/verklaring-geen-privegebruik-auto/',
     titel: 'Verklaring geen privégebruik auto',
     tekst: 'Aanvragen, wijzigen en intrekken, en hoe je de 500 kilometer bewijst.',
-    verwant: ['belastingdienst', 'bijhouden', 'automatisch', 'excel', 'zzp', 'app'],
+    verwant: ['belastingdienst', 'jaar', 'bijhouden', 'automatisch', 'excel', 'app'],
   },
   vergoeding: {
     href: '/kilometervergoeding/',
     titel: 'Kilometervergoeding 2026',
     tekst: '€ 0,25 per kilometer: voor wie het geldt en wat je moet bijhouden.',
-    verwant: ['berekenen', 'zzp', 'bijhouden', 'belastingdienst', 'app', 'excel'],
+    verwant: ['berekenen', 'jaar', 'zzp', 'bijhouden', 'belastingdienst', 'app'],
   },
   berekenen: {
     href: '/kilometervergoeding-berekenen/',
@@ -56,7 +62,7 @@ export const PAGINAS: Record<string, Pagina> = {
     href: '/rittenregistratie-excel/',
     titel: 'Rittenregistratie in Excel',
     tekst: 'Formulier en voorbeeld, en de valkuilen van zelf bijhouden.',
-    verwant: ['belastingdienst', 'gratis', 'bijhouden', 'app', 'verklaring', 'software'],
+    verwant: ['belastingdienst', 'jaar', 'gratis', 'bijhouden', 'app', 'verklaring'],
   },
   kastje: {
     href: '/rittenregistratie-kastje/',
@@ -74,7 +80,7 @@ export const PAGINAS: Record<string, Pagina> = {
     href: '/kilometers-bijhouden/',
     titel: 'Kilometers bijhouden',
     tekst: 'Zakelijk, woon-werk en privé uit elkaar houden zonder gedoe.',
-    verwant: ['vergoeding', 'app', 'excel', 'belastingdienst', 'berekenen', 'zzp'],
+    verwant: ['jaar', 'vergoeding', 'app', 'excel', 'belastingdienst', 'berekenen'],
   },
   beste: {
     href: '/beste-rittenregistratie-app/',
@@ -86,7 +92,7 @@ export const PAGINAS: Record<string, Pagina> = {
     href: '/voor-zzp/',
     titel: 'Rittenregistratie voor zzp’ers',
     tekst: 'Auto van de zaak of privéauto: wat je als ondernemer vastlegt.',
-    verwant: ['vergoeding', 'belastingdienst', 'verklaring', 'berekenen', 'bijhouden', 'app'],
+    verwant: ['jaar', 'vergoeding', 'belastingdienst', 'berekenen', 'bijhouden', 'app'],
   },
 };
 

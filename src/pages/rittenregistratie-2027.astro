@@ -1,0 +1,327 @@
+---
+import Verder from '../components/Verder.astro';
+import { verwant } from '../data/paginas';
+import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import { SITE, KM_TARIEF } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+
+const BRON = {
+  sluitend: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-van-de-werkgever/content/hoe-houd-ik-een-sluitende-rittenregistratie-bij',
+  verklaring: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/personeel-en-loon/content/verklaring-geen-privegebruik-auto-aanvragen-wijzigen-intrekken',
+  bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
+  plan: 'https://www.eerstekamer.nl/wetsvoorstel/37022_belastingplan_2027',
+  km: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/berichten/nieuws/verhoging-onbelaste-kilometervergoeding-hoe-verwerkt-u-dit-in-de-loonaangifte',
+  wkr: 'https://www.sra.nl/nieuws/011102/2026/12/bedragen-werkkostenregeling-2027-bekend',
+};
+
+const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const voorbeelden = [5000, 10000, 15000, 20000].map((km) => ({
+  km: km.toLocaleString('nl-NL'),
+  jaar: euro(km * KM_TARIEF[2027]),
+  week: Math.round(km / 46).toLocaleString('nl-NL'),
+}));
+
+const vragen: Vraag[] = [
+  {
+    id: 'vergeten',
+    groep: 'belasting',
+    v: 'Ik ben de kilometerstand van 1 januari vergeten. Wat nu?',
+    a:
+      'Noteer de stand zodra je eraan denkt en reken terug met de ritten die je sinds 1 januari hebt gereden. ' +
+      'Een foto van het dashboard, een garagefactuur of een tankbon met de kilometerstand helpt om dat te ' +
+      'onderbouwen. Schrijf erbij dat je de stand hebt teruggerekend.',
+  },
+  {
+    id: 'bedrag-2027',
+    groep: 'belasting',
+    v: 'Hoeveel is een zakelijke kilometer in 2027 waard?',
+    a:
+      '€ 0,25 per kilometer met je eigen auto, hetzelfde als in 2026. Een ondernemer trekt dat bedrag af van de ' +
+      'winst. Een werkgever mag het onbelast vergoeden, maar is daartoe niet verplicht.',
+  },
+  {
+    id: 'opnieuw-500',
+    groep: 'belasting',
+    v: 'Begint de grens van 500 privékilometers op 1 januari opnieuw?',
+    a:
+      'Ja. De grens geldt per kalenderjaar. Wat je in 2026 privé reed, telt niet mee voor 2027. Heb je de auto ' +
+      'maar een deel van het jaar, dan reken je de privékilometers om naar een heel jaar.',
+  },
+  {
+    id: 'verklaring-opnieuw',
+    groep: 'belasting',
+    v: 'Moet ik de Verklaring geen privégebruik auto voor 2027 opnieuw aanvragen?',
+    a:
+      'Nee, een verklaring loopt door zolang je situatie gelijk blijft. Wel begin je een nieuw jaar in je ' +
+      'rittenregistratie. De verklaring is er alleen voor werknemers met een auto van de werkgever.',
+  },
+  {
+    id: 'halverwege',
+    groep: 'belasting',
+    v: 'Kan ik ook later in het jaar beginnen?',
+    a:
+      'Met je eigen auto wel: elke zakelijke rit die je vanaf dan vastlegt, telt. Met een auto van de zaak ' +
+      'zonder bijtelling moet de registratie het hele jaar beslaan, of de hele periode waarin je de auto hebt. ' +
+      'Een later begin laat daar een gat vallen.',
+  },
+  {
+    id: 'oude-jaar',
+    groep: 'belasting',
+    v: 'Hoe lang bewaar ik de rittenregistratie van 2026?',
+    a:
+      'Als ondernemer zeven jaar, net als de rest van je administratie. Rijd je als werknemer met een Verklaring ' +
+      'geen privégebruik auto, dan noemt de Belastingdienst voor 2026 de datum 31 december 2031.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Rittenregistratie 2027: zo begin je op 1 januari goed',
+    description:
+      'Je rittenregistratie voor 2027 beginnen: de kilometerstand van 1 januari, 2026 afsluiten, het bedrag per kilometer en wat je per rit vastlegt.',
+    datePublished: '2026-12-31',
+    dateModified: '2026-12-31',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/rittenregistratie-2027/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Kennisbank', item: SITE.domein + '/kennisbank/' },
+      { '@type': 'ListItem', position: 3, name: 'Rittenregistratie 2027', item: SITE.domein + '/rittenregistratie-2027/' },
+    ],
+  },
+  faqSchema(vragen),
+];
+
+const inhoud = [
+  ['vandaag', 'Vandaag: vijf minuten werk'],
+  ['afsluiten', '2026 afsluiten'],
+  ['bedragen', 'De bedragen van 2027'],
+  ['per-rit', 'Wat je per rit vastlegt'],
+  ['auto', 'Eigen auto of auto van de zaak'],
+  ['januari', 'De eerste maand'],
+  ['app', 'Beginnen met de app'],
+  ['vragen', 'Veelgestelde vragen'],
+];
+---
+
+<Layout
+  volledigeTitel="Rittenregistratie 2027: zo begin je op 1 januari goed"
+  description="Rittenregistratie 2027 beginnen: noteer de kilometerstand van 1 januari, sluit 2026 af en leg elke rit vast. Met de bedragen van 2027 en een checklist."
+  ogType="article"
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <a href="/kennisbank/" class="hover:text-merk">Kennisbank</a> ›
+        <span class="text-slate-700">Rittenregistratie 2027</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Rittenregistratie 2027: zo begin je op 1 januari goed
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Een rittenregistratie loopt per kalenderjaar. Wie op 1 januari de kilometerstand noteert en daarna elke
+        rit vastlegt, hoeft aan het eind van 2027 niets te reconstrueren. Hieronder staat wat je vandaag doet,
+        hoe je 2026 afsluit en welke bedragen er in 2027 gelden.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 31 december 2026 · Leestijd ongeveer 5 minuten</p>
+    </div>
+  </section>
+
+  <div class="container-x grid gap-12 py-14 lg:grid-cols-[1fr_280px]">
+    <article class="prose-x min-w-0 max-w-3xl">
+      <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">In het kort</h2>
+        <ul>
+          <li>Maak op 31 december of 1 januari een <strong>foto van de kilometerstand</strong> van elke auto.</li>
+          <li>Een zakelijke kilometer met je eigen auto is in 2027 <strong>€ 0,25</strong>, net als in 2026.</li>
+          <li>De grens van <strong>500 privékilometers</strong> begint op 1 januari weer bij nul.</li>
+          <li>Een Verklaring geen privégebruik auto <strong>loopt door</strong>; je registratie begint een nieuw jaar.</li>
+          <li>Bewaar het overzicht van 2026 op <strong>twee plekken</strong>.</li>
+        </ul>
+      </div>
+
+      <h2 id="vandaag">Vandaag: vijf minuten werk</h2>
+      <ol>
+        <li>
+          <strong>Fotografeer de kilometerstand.</strong> Doe dat bij elke auto waarmee je zakelijk rijdt. De foto
+          bewaart ook de datum. Dit getal is de eindstand van 2026 en de beginstand van 2027.
+        </li>
+        <li>
+          <strong>Kies hoe je bijhoudt.</strong> Een boekje, <a href="/rittenregistratie-excel/">Excel</a>, een
+          <a href="/rittenregistratie-kastje/">kastje</a> of een <a href="/kilometerregistratie-app/">app</a> mag
+          allemaal. Neem de manier die je in november nog volhoudt.
+        </li>
+        <li>
+          <strong>Zet de gegevens van de auto erin.</strong> Merk, type, kenteken en de datum waarop je de auto kreeg.
+        </li>
+        <li>
+          <strong>Leg de eerste rit vast.</strong> Ook als het een privérit naar familie is en je in een auto van de
+          zaak rijdt. Juist de ritten rond de jaarwisseling worden vergeten.
+        </li>
+      </ol>
+
+      <h2 id="afsluiten">2026 afsluiten</h2>
+      <p>Loop het oude jaar na zolang je het nog weet. In februari is dat een stuk lastiger.</p>
+      <ul>
+        <li><strong>Zoek de gaten.</strong> Is er een dag waarop je wel reed en geen rit hebt staan? Je agenda en je facturen helpen.</li>
+        <li><strong>Controleer de standen.</strong> Bij een auto van de zaak is de eindstand van elke rit de beginstand van de volgende.</li>
+        <li><strong>Geef elke rit een soort.</strong> Zakelijk, woon-werk of privé. Een rit zonder soort kun je bij een controle niet uitleggen.</li>
+        <li><strong>Tel de privékilometers op.</strong> Met een auto van de zaak moet je op maximaal 500 uitkomen.</li>
+        <li><strong>Maak een kopie.</strong> Exporteer het jaar en zet het bestand ook op een tweede plek.</li>
+      </ul>
+      <p>
+        Voor je aangifte over 2026 reken je met € 0,25 per zakelijke kilometer. Die verhoging van € 0,23 naar
+        € 0,25 geldt <a href={BRON.km} target="_blank" rel="noopener">met terugwerkende kracht vanaf 1 januari 2026</a>.
+        Ondernemers bewaren hun administratie zeven jaar; de regels staan bij de Belastingdienst onder
+        <a href={BRON.bewaren} target="_blank" rel="noopener">administratie bewaren</a>.
+      </p>
+
+      <h2 id="bedragen">De bedragen van 2027</h2>
+      <p>
+        De kilometervergoeding blijft in 2027 gelijk: € 0,25 per zakelijke kilometer. De Eerste Kamer nam het
+        <a href={BRON.plan} target="_blank" rel="noopener">Belastingplan 2027</a> op 15 december 2026 aan, en
+        accountantsorganisatie SRA noemt het bedrag in het overzicht van de
+        <a href={BRON.wkr} target="_blank" rel="noopener">werkkostenregeling 2027</a>.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Zakelijke km in 2027</th><th>Bedrag</th><th>Dat is per werkweek</th></tr></thead>
+          <tbody>
+            {voorbeelden.map((r) => (
+              <tr><td class="font-semibold text-ink">{r.km} km</td><td>{r.jaar}</td><td>ongeveer {r.week} km</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        De laatste kolom gaat uit van 46 werkweken. Als ondernemer is het bedrag een aftrekpost op je winst en
+        dus niet wat je terugkrijgt. Je eigen getallen vul je in bij de
+        <a href="/kilometervergoeding-berekenen/">rekenhulp</a>.
+      </p>
+      <p>
+        De grens voor privégebruik van een auto van de zaak blijft 500 kilometer per kalenderjaar. Rijd je
+        elektrisch en krijg je in 2027 een andere auto, vraag dan je leasemaatschappij of boekhouder welk
+        percentage bijtelling daarvoor geldt. Dat hangt af van het jaar waarin de auto voor het eerst op naam kwam.
+      </p>
+
+      <h2 id="per-rit">Wat je per rit vastlegt</h2>
+      <p>
+        De Belastingdienst beschrijft wat er in een
+        <a href={BRON.sluitend} target="_blank" rel="noopener">sluitende rittenregistratie</a> staat. Dat is de
+        lijst voor een auto van de zaak waarvoor je geen bijtelling wilt:
+      </p>
+      <ul>
+        <li>de datum;</li>
+        <li>de begin- en eindstand van de kilometerteller;</li>
+        <li>het vertrek- en aankomstadres;</li>
+        <li>of de rit zakelijk of privé was;</li>
+        <li>de route als je van de gebruikelijke afweek, en de kilometers die je privé omreed.</li>
+      </ul>
+      <p>
+        Voor een privérit zijn de standen en de soort genoeg, en privéritten die op elkaar volgen mag je
+        samenvoegen. Een voorbeeld van een ingevulde administratie staat bij
+        <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
+      </p>
+
+      <h2 id="auto">Eigen auto of auto van de zaak</h2>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
+          <thead><tr><th></th><th>Eigen auto</th><th>Auto van de zaak, geen bijtelling</th></tr></thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Welke ritten</td><td>Alleen zakelijke</td><td>Alle ritten, ook privé</td></tr>
+            <tr><td class="font-semibold text-ink">Stand op 1 januari</td><td>Handig</td><td>Nodig</td></tr>
+            <tr><td class="font-semibold text-ink">Later beginnen</td><td>Kan, je mist alleen aftrek</td><td>Geeft een gat</td></tr>
+            <tr><td class="font-semibold text-ink">Waar het om draait</td><td>€ 0,25 per kilometer</td><td>Niet meer dan 500 km privé</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Ben je werknemer en rijd je nauwelijks privé, dan vraag je een
+        <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> aan. Zzp’ers en
+        eenmanszaken <a href={BRON.verklaring} target="_blank" rel="noopener">kunnen die niet aanvragen</a>. Zij
+        tonen het aan met de rittenregistratie zelf. Meer daarover staat bij
+        <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>.
+      </p>
+
+      <h2 id="januari">De eerste maand</h2>
+      <p>
+        De meeste administraties stranden in januari. Zet daarom twee afspraken in je agenda: elke vrijdag vijf
+        minuten om de ritten van de week na te lopen, en op 31 januari een vergelijking tussen de teller in de auto
+        en je administratie. Klopt het na een maand, dan heb je een werkwijze die het jaar uithoudt. Meer over zo’n
+        vaste routine lees je bij <a href="/kilometers-bijhouden/">kilometers bijhouden</a>.
+      </p>
+
+      <h2 id="app">Beginnen met Rittenregistratie.app</h2>
+      <p>
+        Rittenregistratie.app is een app voor Android die ritten vastlegt terwijl je rijdt. Voor een goede start in
+        2027 doe je dit:
+      </p>
+      <ol>
+        <li>Installeer de app en vul je kenteken in.</li>
+        <li>Zet bij het voertuig de kilometerstand van 1 januari als beginstand.</li>
+        <li>Geef toestemming voor locatie en lichaamsbeweging, zodat de app merkt dat je rijdt.</li>
+        <li>Maak een korte rit en kies daarna zakelijk, woon-werk of privé.</li>
+      </ol>
+      <p>
+        Gratis zijn tien automatisch vastgelegde ritten per maand, onbeperkt zelf ritten invoeren en de export naar
+        Excel. Wat Premium toevoegt, staat bij de <a href="/prijzen/">prijzen</a>. Een iPhone-versie is er nog niet.
+      </p>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          Deze pagina is een uitleg en geen belastingadvies. Rittenregistratie.app is een onafhankelijke app van
+          {SITE.bedrijf}, niet verbonden aan of goedgekeurd door de Belastingdienst. Vraag bij twijfel over je
+          eigen situatie je boekhouder.
+        </p>
+      </div>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="mt-6">
+        <Faq vragen={vragen} />
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.sluitend} target="_blank" rel="noopener">Belastingdienst: Hoe houd ik een sluitende rittenregistratie bij?</a></li>
+        <li><a href={BRON.verklaring} target="_blank" rel="noopener">Belastingdienst: Wanneer kan ik een Verklaring geen privégebruik auto aanvragen?</a></li>
+        <li><a href={BRON.km} target="_blank" rel="noopener">Belastingdienst: Verhoging onbelaste kilometervergoeding</a></li>
+        <li><a href={BRON.plan} target="_blank" rel="noopener">Eerste Kamer: Belastingplan 2027</a></li>
+        <li><a href={BRON.wkr} target="_blank" rel="noopener">SRA: Bedragen werkkostenregeling 2027</a></li>
+      </ul>
+    </article>
+
+    <aside class="hidden self-start lg:sticky lg:top-24 lg:block">
+      <nav aria-label="Op deze pagina" class="rounded-2xl border border-slate-200 p-5">
+        <p class="text-sm font-extrabold uppercase tracking-wide text-zacht">Op deze pagina</p>
+        <ul class="mt-3 space-y-2 text-[14px]">
+          {inhoud.map(([id, titel]) => (
+            <li><a href={`#${id}`} class="text-slate-700 hover:text-merk">{titel}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-5 rounded-2xl bg-ink p-5 text-white">
+        <p class="text-lg font-extrabold">Begin 2027 met een lege lijst</p>
+        <p class="mt-2 text-[14px] leading-relaxed text-slate-300">
+          Voor Android. Tien automatische ritten per maand en de export naar Excel zijn gratis.
+        </p>
+        <a href={SITE.playUrl} target="_blank" rel="noopener" class="btn-primary mt-4 w-full !py-2.5 text-sm">Gratis in Google Play</a>
+      </div>
+    </aside>
+  </div>
+
+  <Verder links={verwant(Astro.url.pathname)} />
+  <CtaBand />
+</Layout>

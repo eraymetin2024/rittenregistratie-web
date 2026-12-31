@@ -28,6 +28,7 @@ export const NAV = [
 
 // SEO-pillarpagina's (voor interne links in footer + home).
 export const TOPICS = [
+  { label: 'Rittenregistratie 2027', href: '/rittenregistratie-2027/' },
   { label: 'Gratis rittenregistratie app', href: '/gratis-rittenregistratie-app/' },
   { label: 'Kilometerregistratie app', href: '/kilometerregistratie-app/' },
   { label: 'Rittenregistratie Belastingdienst', href: '/rittenregistratie-belastingdienst/' },
@@ -55,7 +56,7 @@ export const PRIJZEN = {
 export const BEACON_OP_VOORRAAD = false;
 
 // Onbelaste kilometervergoeding per jaar (bron: Belastingdienst).
-export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25 } as const;
+export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25, 2027: 0.25 } as const;
 
 // De laatste versie, voor de aankondiging op de homepage en /updates.
 export const RELEASE = {
