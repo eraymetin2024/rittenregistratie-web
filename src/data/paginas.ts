@@ -16,6 +16,12 @@ export const PAGINAS: Record<string, Pagina> = {
     tekst: 'Op 1 januari goed beginnen: de kilometerstand, de bedragen en een checklist.',
     verwant: ['belastingdienst', 'bijhouden', 'vergoeding', 'excel', 'app', 'verklaring'],
   },
+  eindheffing: {
+    href: '/pseudo-eindheffing-berekenen/',
+    titel: 'Pseudo-eindheffing berekenen',
+    tekst: 'Voor werkgevers: de 12% over fossiele auto’s van de zaak in 2027, per maand uitgerekend.',
+    verwant: ['verklaring', 'jaar', 'belastingdienst', 'software', 'berekenen', 'bijhouden'],
+  },
   belastingdienst: {
     href: '/rittenregistratie-belastingdienst/',
     titel: 'Rittenregistratie en de Belastingdienst',

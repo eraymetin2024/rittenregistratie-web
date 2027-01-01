@@ -41,6 +41,7 @@ export const TOPICS = [
   { label: 'Beste rittenregistratie app', href: '/beste-rittenregistratie-app/' },
   { label: 'Verklaring geen privégebruik auto', href: '/verklaring-geen-privegebruik-auto/' },
   { label: 'Kilometervergoeding berekenen', href: '/kilometervergoeding-berekenen/' },
+  { label: 'Pseudo-eindheffing berekenen', href: '/pseudo-eindheffing-berekenen/' },
 ];
 
 // Prijzen zoals ze in Google Play staan voor Nederland. In andere landen toont

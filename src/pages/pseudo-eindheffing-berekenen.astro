@@ -1,0 +1,498 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import BedrijfInteresse from '../components/BedrijfInteresse.astro';
+import { SITE } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+import { verwant } from '../data/paginas';
+import { DAGEN_IN_MAAND, MAANDEN, MAANDEN_KORT } from '../lib/eindheffing';
+
+const BRON = {
+  nieuwsbrief: 'https://download.belastingdienst.nl/belastingdienst/docs/nieuwsbrief-loonheffingen-2027-lh2091t73fd.pdf',
+  svm: 'https://www.salarisvanmorgen.nl/2026/12/16/belangrijkste-wijzigingen-belastingen-2027-loon-en-inkomstenbelasting-autobelastingen/',
+  rendement: 'https://www.rendement.nl/autovandezaak/nieuws/pseudo-eindheffing-auto-twee-uitzonderingen-zijn-een.html',
+  rdw: 'https://opendata.rdw.nl/',
+};
+
+const vragen: Vraag[] = [
+  {
+    id: '500-km',
+    groep: 'belasting',
+    v: 'Geldt de heffing ook als de werknemer minder dan 500 kilometer privé rijdt?',
+    a:
+      'Ja. De grens van 500 kilometer hoort bij de bijtelling van de werknemer. Voor de pseudo-eindheffing bestaat ' +
+      'zo’n grens niet. Mag de auto voor privé of woon-werkverkeer worden gebruikt, dan geldt de heffing, ook met een ' +
+      'sluitende rittenregistratie.',
+  },
+  {
+    id: 'woon-werk',
+    groep: 'belasting',
+    v: 'Telt woon-werkverkeer als privé?',
+    a:
+      'Voor deze heffing wel. Een auto die alleen voor het werk en de rit naar huis wordt gebruikt, valt er dus ook ' +
+      'onder. Voor de bijtelling is woon-werkverkeer juist zakelijk.',
+  },
+  {
+    id: 'hybride',
+    groep: 'belasting',
+    v: 'Geldt de heffing voor een hybride?',
+    a:
+      'Ja. De heffing geldt voor personenauto’s die helemaal of voor een deel op fossiele brandstof rijden. Alleen ' +
+      'een volledig elektrische auto valt erbuiten.',
+  },
+  {
+    id: 'doorberekenen',
+    groep: 'belasting',
+    v: 'Mag ik de heffing op de werknemer verhalen?',
+    a: 'Nee. De Belastingdienst schrijft dat de werkgever de heffing verschuldigd is en haar niet op de werknemer mag verhalen.',
+  },
+  {
+    id: 'zzp-dga',
+    groep: 'belasting',
+    v: 'Betaal ik dit ook als zzp’er of dga?',
+    a:
+      'Een zzp’er zonder personeel niet, want er is geen werkgever en werknemer. Een directeur-grootaandeelhouder die ' +
+      'in een fossiele auto van de eigen bv rijdt, valt er wel onder. Dat schrijft vakblad Salaris Vanmorgen.',
+  },
+  {
+    id: 'betalen',
+    groep: 'belasting',
+    v: 'Wanneer geef ik de heffing aan?',
+    a:
+      'Bij aangifte per maand of per vier weken uiterlijk met de aangifte over het tweede tijdvak van het volgende ' +
+      'jaar. Eerder mag ook. Doe je aangifte per halfjaar, dan gaat het mee met het tweede halfjaar. Bij een ' +
+      'jaaraangifte staat het in de aangifte over dat jaar.',
+  },
+  {
+    id: 'andere-uitkomst',
+    groep: 'belasting',
+    v: 'Mijn salarispakket geeft een ander bedrag. Hoe kan dat?',
+    a:
+      'De regel van 14 dagen is laat in de wet gekomen. De Belastingdienst waarschuwt dat salarissoftware soms nog met ' +
+      'de oude uitzonderingen rekent, waardoor je te veel kunt betalen. Bij maand- en vierwekenaangiften herstel je ' +
+      'dat uiterlijk in de aangifte over het tweede tijdvak van 2028. Vraag je leverancier met welke regels het pakket werkt.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Pseudo-eindheffing berekenen 2027: fossiele auto van de zaak',
+    datePublished: '2027-01-01',
+    dateModified: '2027-01-01',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/pseudo-eindheffing-berekenen/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Rekenhulp pseudo-eindheffing',
+    url: `${SITE.domein}/pseudo-eindheffing-berekenen/`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Kennisbank', item: SITE.domein + '/kennisbank/' },
+      { '@type': 'ListItem', position: 3, name: 'Pseudo-eindheffing berekenen', item: SITE.domein + '/pseudo-eindheffing-berekenen/' },
+    ],
+  },
+  faqSchema(vragen),
+];
+
+const label = 'block text-sm font-bold text-slate-700';
+const veld = 'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[16px] font-semibold text-ink';
+---
+
+<Layout
+  volledigeTitel="Pseudo-eindheffing berekenen 2027: fossiele auto (12%)"
+  description="Bereken de pseudo-eindheffing van 2027 voor een fossiele auto van de zaak: 12% van de cataloguswaarde, per maand, met de 14-dagenregel en het overgangsrecht."
+  ogType="article"
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <a href="/kennisbank/" class="hover:text-merk">Kennisbank</a> ›
+        <span class="text-slate-700">Pseudo-eindheffing berekenen</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Pseudo-eindheffing berekenen voor 2027
+      </h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Sinds 1 januari 2027 betaal je als werkgever 12% van de cataloguswaarde per jaar voor een personenauto op
+        fossiele brandstof die een werknemer ook privé of voor woon-werkverkeer mag gebruiken. Reken hier per auto
+        uit om welke maanden en welk bedrag het gaat.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-x py-12">
+    <div class="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]" id="rekenhulp">
+      <form id="heffing" class="min-w-0 rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-2xl font-extrabold">De auto</h2>
+
+        <div class="mt-5">
+          <label for="kenteken" class={label}>Kenteken <span class="font-normal text-zacht">(hoeft niet)</span></label>
+          <div class="mt-1.5 flex gap-2">
+            <input id="kenteken" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XX-123-X" class="w-full min-w-0 rounded-xl border border-slate-300 px-4 py-3 text-[16px] font-semibold uppercase placeholder:font-normal" />
+            <button type="button" id="ophalen" class="btn-ghost flex-none">Ophalen</button>
+          </div>
+          <p id="rdw" role="status" class="mt-2 text-[13px] leading-relaxed text-zacht">
+            Haalt brandstof, soort en catalogusprijs op uit de open data van de RDW. Wij bewaren het kenteken niet.
+          </p>
+        </div>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <label class={label}>
+            Brandstof
+            <select id="brandstof" class={veld}>
+              <option value="fossiel">Fossiel of hybride</option>
+              <option value="elektrisch">Volledig elektrisch</option>
+            </select>
+          </label>
+          <label class={label}>
+            Soort voertuig
+            <select id="soort" class={veld}>
+              <option value="personenauto">Personenauto (klasse M1)</option>
+              <option value="bestelauto">Bestelauto (klasse N1)</option>
+            </select>
+          </label>
+          <label class={label}>
+            <span id="waarde-naam">Cataloguswaarde</span>
+            <input id="waarde" type="text" inputmode="decimal" autocomplete="off" value="30.000" class={veld} />
+            <span id="waarde-uitleg" class="mt-1 block text-xs font-normal text-zacht">In euro, inclusief btw en bpm.</span>
+          </label>
+          <label class={label}>
+            Voor het eerst in gebruik
+            <select id="leeftijd" class={veld}>
+              <option value="jong">25 jaar geleden of korter</option>
+              <option value="oud">Meer dan 25 jaar geleden</option>
+            </select>
+          </label>
+        </div>
+
+        <h2 class="mt-9 text-2xl font-extrabold">Het gebruik</h2>
+        <div class="mt-5 grid gap-4">
+          <label class={label}>
+            Waarvoor mag de werknemer de auto gebruiken?
+            <select id="gebruik" class={veld}>
+              <option value="prive">Ook privé of woon-werk</option>
+              <option value="zakelijk">Alleen zakelijk, ook niet van en naar huis</option>
+              <option value="onbekend">Niet vastgelegd of weet ik niet</option>
+            </select>
+          </label>
+          <label class={label}>
+            Had een werknemer van jou deze auto al vóór 1 januari 2027, ook voor privé of woon-werk?
+            <select id="voor2027" class={veld}>
+              <option value="nee">Nee</option>
+              <option value="ja">Ja, en ik kan dat aantonen</option>
+              <option value="onbekend">Weet ik niet</option>
+            </select>
+          </label>
+          <label class={label}>
+            Is er iets bijzonders met de auto?
+            <select id="situatie" class={veld}>
+              <option value="geen">Nee</option>
+              <option value="lesauto">Lesauto met handgeschakelde versnelling</option>
+              <option value="demo">Demonstratieauto van een autodealer</option>
+            </select>
+          </label>
+        </div>
+
+        <fieldset class="mt-9">
+          <legend class="text-2xl font-extrabold">De dagen in 2027</legend>
+          <p class="mt-2 text-[15px] leading-relaxed text-slate-700">
+            Kies de periode waarin de auto bij een werknemer stond. Waren het losse dagen, pas dan de maanden eronder aan.
+          </p>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label class={label}>Vanaf<input id="van" type="date" value="2027-01-01" min="2027-01-01" max="2027-12-31" class={veld} /></label>
+            <label class={label}>Tot en met<input id="tot" type="date" value="2027-12-31" min="2027-01-01" max="2027-12-31" class={veld} /></label>
+          </div>
+          <p id="periode-fout" role="alert" class="mt-2 hidden text-[14px] font-semibold text-red-700">De einddatum ligt voor de begindatum.</p>
+          <div class="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
+            {MAANDEN.map((m, i) => (
+              <label class="block text-[13px] font-bold capitalize text-slate-700">
+                {m}
+                <input data-maand={i} type="number" inputmode="numeric" min="0" max={DAGEN_IN_MAAND[i]} step="1" value={DAGEN_IN_MAAND[i]} class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-[16px] font-semibold" />
+              </label>
+            ))}
+          </div>
+          <p class="mt-3 text-[13px] leading-relaxed text-zacht">
+            Het gaat om kalenderdagen per auto. Een deel van een dag telt als een dag. Hebben twee werknemers de auto op
+            dezelfde dag, dan is dat één dag.
+          </p>
+        </fieldset>
+      </form>
+
+      <div class="min-w-0 rounded-2xl bg-ink p-6 text-white sm:p-8 lg:sticky lg:top-20">
+        <div aria-live="polite">
+          <p class="text-sm font-bold uppercase tracking-wide text-merk-light">Uitkomst voor deze auto</p>
+          <p class="mt-3 break-words text-5xl font-extrabold tracking-tight" id="uit-totaal">€ 3.600,00</p>
+          <p class="mt-1 text-slate-300" id="uit-onder">pseudo-eindheffing over 2027</p>
+          <p class="mt-4 rounded-xl bg-white/10 px-4 py-3 text-[15px] leading-relaxed" id="uit-waarom">
+            In 12 maanden stond de auto meer dan 14 dagen ter beschikking.
+          </p>
+          <p class="mt-3 hidden rounded-xl bg-amber-300/15 px-4 py-3 text-[15px] leading-relaxed text-amber-100" id="uit-let-op"></p>
+        </div>
+        <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-[15px]">
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">12% over een heel jaar</dt><dd class="font-bold" id="uit-jaar">€ 3.600,00</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">Per maand</dt><dd class="font-bold" id="uit-maand">€ 300,00</dd></div>
+        </dl>
+        <ol class="mt-5 grid grid-cols-2 gap-x-6 gap-y-1.5 border-t border-white/10 pt-5 text-[14px]" id="uit-maanden">
+          {MAANDEN_KORT.map((m) => (
+            <li class="flex justify-between gap-2"><span class="capitalize text-slate-300">{m}</span><span class="font-semibold">€ 300,00</span></li>
+          ))}
+        </ol>
+        <p class="mt-6 border-t border-white/10 pt-5 text-[13px] leading-relaxed text-slate-300">
+          <strong class="text-white">Geen garantie.</strong> Dit is een rekenvoorbeeld en geen belastingadvies. We staan
+          er niet voor in dat de uitkomst juist of volledig is, en je kunt er geen rechten aan ontlenen. Controleer het
+          bedrag met je salarisadministrateur of de Belastingdienst voordat je aangifte doet.
+        </p>
+        <a href="#bedrijf" class="btn-primary mt-6 w-full">Bijhouden voor al mijn auto’s</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x pb-16">
+    <article class="prose-x max-w-3xl">
+      <h2>Hoe de berekening werkt</h2>
+      <p class="rounded-xl border border-slate-200 bg-mist px-5 py-4 !text-[18px] font-bold text-ink">
+        cataloguswaarde × 12% ÷ 12 × aantal maanden met meer dan 14 dagen
+      </p>
+      <p>
+        Bij een cataloguswaarde van € 30.000 is de heffing € 3.600 per jaar, ofwel € 300 per maand. Je rekent altijd
+        met hele kalendermaanden, ook als je per vier weken aangifte doet. Is de auto meer dan 25 jaar geleden voor het
+        eerst in gebruik genomen, dan reken je met de waarde in het economische verkeer in plaats van de
+        cataloguswaarde.
+      </p>
+      <p>
+        De heffing geldt per auto en komt bovenop de bijtelling die de werknemer misschien al betaalt. De regels staan in de
+        <a href={BRON.nieuwsbrief} target="_blank" rel="noopener">Nieuwsbrief Loonheffingen 2027</a> van de
+        Belastingdienst, uitgave 3 van 24 december 2026.
+      </p>
+
+      <h2>De grens van 14 dagen</h2>
+      <p>
+        Staat een auto in een kalendermaand op hoogstens 14 dagen ter beschikking, dan betaal je over die maand niets.
+        Vanaf de vijftiende dag geldt de heffing voor de hele maand. Het maakt niet uit hoeveel werknemers de auto
+        hadden en of je hem huurt of bezit. Dit zijn de voorbeelden van de Belastingdienst:
+      </p>
+      <table>
+        <thead><tr><th>De auto stond bij een werknemer</th><th>Dagen</th><th>Heffing</th></tr></thead>
+        <tbody>
+          <tr><td>3 t/m 7 januari en 21 t/m 27 januari</td><td>5 + 7 = 12</td><td>Nee</td></tr>
+          <tr><td>25 mei t/m 10 juni</td><td>7 in mei, 10 in juni</td><td>Nee</td></tr>
+          <tr><td>10 t/m 19 oktober bij A, 20 t/m 29 oktober bij B</td><td>10 + 10 = 20</td><td>Ja, over oktober</td></tr>
+          <tr><td>14 mei t/m 13 november, cataloguswaarde € 30.000</td><td>mei 18, november 13</td><td>Mei t/m oktober: € 1.800</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Het gaat om de dagen waarop de auto ter beschikking stond, niet om de dagen waarop ermee is gereden. Leg
+        daarom vast wanneer een werknemer de sleutel krijgt en wanneer de auto terug is.
+      </p>
+
+      <h2>Auto’s die je al voor 2027 had</h2>
+      <p>
+        Stond de auto al voor 1 januari 2027 ter beschikking van een werknemer van je, dan geldt de heffing voor die auto
+        pas vanaf 1 januari 2031. Je mag de auto in de tussentijd ook aan een andere werknemer geven. Neemt een andere werkgever de auto
+        over, dan vervalt het overgangsrecht. Bij de overgang van een hele onderneming blijft het bestaan.
+      </p>
+      <p>Bewaar het bewijs, bijvoorbeeld de gebruikersovereenkomst of het leasecontract met de datum erop.</p>
+
+      <h2>Wanneer je niets betaalt</h2>
+      <ul>
+        <li>De auto rijdt volledig elektrisch.</li>
+        <li>Het is geen personenauto: in het kentekenregister staat een andere klasse dan M1.</li>
+        <li>
+          De auto wordt alleen zakelijk gebruikt. Privéritten en woon-werkverkeer zijn verboden en gebeuren ook echt niet. Je toont
+          dat aan met een <a href="/rittenregistratie-belastingdienst/">sluitende rittenregistratie</a> en met toezicht.
+        </li>
+        <li>Het is een lesauto met een handgeschakelde versnelling waarmee je rijles geeft.</li>
+        <li>
+          Je bent autodealer en het is een demonstratieauto. Het kenteken staat op jouw naam, je verkoopt of least dit merk en
+          type, en klanten kunnen de auto bekijken en er een proefrit mee maken.
+        </li>
+      </ul>
+
+      <h2>Veelgestelde vragen</h2>
+      <div class="mt-6"><Faq vragen={vragen} /></div>
+
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
+        <h2 class="!mt-0 !text-xl">Goed om te weten</h2>
+        <p class="!text-[15px]">
+          We geven geen garantie op deze uitleg en de rekenhulp. De regels zijn in december 2026 nog aangepast en kunnen
+          weer veranderen. Rittenregistratie.app is een onafhankelijke app van {SITE.bedrijf}, niet verbonden aan of
+          goedgekeurd door de Belastingdienst.
+        </p>
+      </div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.nieuwsbrief} target="_blank" rel="noopener">Belastingdienst: Nieuwsbrief Loonheffingen 2027, uitgave 3, onderwerp 2 (pdf)</a></li>
+        <li><a href={BRON.svm} target="_blank" rel="noopener">Salaris Vanmorgen: wijzigingen 2027, over zzp’ers en dga’s</a></li>
+        <li><a href={BRON.rendement} target="_blank" rel="noopener">Rendement: de grens van 14 dagen, en cataloguswaarde inclusief btw en bpm</a></li>
+        <li><a href={BRON.rdw} target="_blank" rel="noopener">RDW: open data voor de gegevens bij een kenteken</a></li>
+      </ul>
+    </article>
+  </div>
+
+  <BedrijfInteresse />
+  <Verder links={verwant(Astro.url.pathname)} />
+  <CtaBand />
+</Layout>
+
+<script>
+  import { bereken, dagenUitPeriode, leesRdw, MAANDEN_KORT, DAGEN_GRENS, type Invoer, type Reden } from '../lib/eindheffing';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const keuze = (id: string) => $<HTMLSelectElement>(id);
+  const invoer = (id: string) => $<HTMLInputElement>(id);
+  const geld = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const maandvelden = [...document.querySelectorAll<HTMLInputElement>('[data-maand]')];
+
+  /** "30.000", "30000,50" en "30000.50" worden alle drie goed gelezen. */
+  const bedrag = (s: string) => {
+    const kaal = s.replace(/[^\d.,]/g, '');
+    const n = kaal.includes(',')
+      ? kaal.replace(/\./g, '').replace(',', '.')
+      : /^\d{1,3}(\.\d{3})+$/.test(kaal) ? kaal.replace(/\./g, '') : kaal;
+    return parseFloat(n) || 0;
+  };
+
+  const WAAROM: Record<Reden, string> = {
+    elektrisch: 'Voor een volledig elektrische auto geldt de heffing niet.',
+    bestelauto: 'De heffing geldt alleen voor personenauto’s van klasse M1. Controleer de klasse in het kentekenregister.',
+    zakelijk:
+      'Dit klopt alleen als privéritten en woon-werkverkeer verboden zijn en ook echt niet voorkomen. Je toont dat aan met een sluitende rittenregistratie en toezicht.',
+    lesauto: 'Dit klopt alleen als je met de auto rijles geeft en de bestuurder zelf schakelt met een koppeling.',
+    demo: 'Dit klopt alleen als je hoofdzakelijk nieuwe auto’s verkoopt of least, het kenteken op jouw naam staat en klanten met de auto kunnen proefrijden.',
+    overgangsrecht: 'Door het overgangsrecht geldt de heffing voor deze auto pas vanaf 1 januari 2031. Bewaar het bewijs dat een werknemer hem al voor 2027 had.',
+  };
+
+  function toon() {
+    const oud = keuze('leeftijd').value === 'oud';
+    $('waarde-naam').textContent = oud ? 'Waarde in het economische verkeer' : 'Cataloguswaarde';
+    $('waarde-uitleg').textContent = oud ? 'In euro: wat de auto nu waard is, niet de nieuwprijs.' : 'In euro, inclusief btw en bpm.';
+
+    const i: Invoer = {
+      brandstof: keuze('brandstof').value as Invoer['brandstof'],
+      soort: keuze('soort').value as Invoer['soort'],
+      gebruik: keuze('gebruik').value as Invoer['gebruik'],
+      voor2027: keuze('voor2027').value as Invoer['voor2027'],
+      situatie: keuze('situatie').value as Invoer['situatie'],
+      waarde: bedrag(invoer('waarde').value),
+      dagen: maandvelden.map((v) => Number(v.value)),
+    };
+    const u = bereken(i);
+    const leeg = !u.reden && i.waarde <= 0;
+
+    $('uit-totaal').textContent = leeg ? '–' : geld(u.totaal);
+    $('uit-onder').textContent = u.reden ? 'als je antwoorden kloppen' : 'pseudo-eindheffing over 2027';
+    $('uit-waarom').textContent = u.reden
+      ? WAAROM[u.reden]
+      : leeg
+        ? `Vul de ${oud ? 'waarde van de auto' : 'cataloguswaarde'} in om het bedrag te zien.`
+        : u.aantalMaanden
+          ? `In ${u.aantalMaanden} ${u.aantalMaanden === 1 ? 'maand' : 'maanden'} stond de auto meer dan ${DAGEN_GRENS} dagen ter beschikking.`
+          : `In geen enkele maand stond de auto meer dan ${DAGEN_GRENS} dagen ter beschikking.`;
+
+    const letOp: string[] = [];
+    if ((u.reden === 'zakelijk' || u.reden === 'overgangsrecht' || u.reden === 'demo' || u.reden === 'lesauto') && u.zonderUitzondering > 0)
+      letOp.push(`Kun je dit niet aantonen, dan gaat het om ${geld(u.zonderUitzondering)}.`);
+    if (!u.reden && i.gebruik === 'onbekend')
+      letOp.push('We rekenen met heffing, omdat je zonder verbod op privégebruik en woon-werkverkeer niet kunt aantonen dat de auto alleen zakelijk is.');
+    if (!u.reden && i.voor2027 === 'onbekend')
+      letOp.push('Zoek uit of een werknemer deze auto al voor 2027 had. Dan betaal je tot en met 2030 niets.');
+    $('uit-let-op').textContent = letOp.join(' ');
+    $('uit-let-op').classList.toggle('hidden', !letOp.length);
+
+    $('uit-jaar').textContent = geld(u.jaarbedrag);
+    $('uit-maand').textContent = geld(u.maandbedrag);
+    $('uit-maanden').replaceChildren(
+      ...u.maanden.map((m, n) => {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between gap-2';
+        const naam = document.createElement('span');
+        naam.className = 'capitalize text-slate-300';
+        naam.textContent = MAANDEN_KORT[n];
+        const wat = document.createElement('span');
+        const telt = m.telt && !u.reden;
+        wat.className = telt ? 'font-semibold' : 'text-slate-400';
+        wat.textContent = telt ? geld(u.maandbedrag) : u.reden ? '€ 0' : `€ 0 (${m.dagen} d)`;
+        li.append(naam, wat);
+        return li;
+      }),
+    );
+  }
+
+  function periode() {
+    const dagen = dagenUitPeriode(invoer('van').value, invoer('tot').value);
+    $('periode-fout').classList.toggle('hidden', !!dagen || !invoer('van').value || !invoer('tot').value);
+    if (dagen) maandvelden.forEach((v, n) => (v.value = String(dagen[n])));
+    toon();
+  }
+
+  async function ophalen() {
+    const status = $('rdw');
+    const plaat = invoer('kenteken').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (plaat.length !== 6) {
+      status.textContent = 'Een Nederlands kenteken heeft zes letters en cijfers.';
+      return;
+    }
+    status.textContent = 'Bezig met ophalen…';
+    const knop = $<HTMLButtonElement>('ophalen');
+    knop.disabled = true;
+    try {
+      const vraag = async (set: string) => {
+        const r = await fetch(`https://opendata.rdw.nl/resource/${set}.json?kenteken=${plaat}`);
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      };
+      const [[auto], brandstoffen] = await Promise.all([vraag('m9d7-ebf2'), vraag('8ys7-d773')]);
+      if (!auto) {
+        status.textContent = 'De RDW kent dit kenteken niet. Vul de gegevens zelf in.';
+        return;
+      }
+      const g = leesRdw(auto, brandstoffen);
+      const zelf: string[] = [];
+      if (g.brandstof) keuze('brandstof').value = g.brandstof; else zelf.push('de brandstof');
+      if (g.soort) keuze('soort').value = g.soort; else zelf.push('de soort');
+      if (g.ouder25 === null) zelf.push('hoe oud de auto is'); else keuze('leeftijd').value = g.ouder25 ? 'oud' : 'jong';
+      // Bij een auto ouder dan 25 jaar telt de huidige waarde, en die kent de RDW niet.
+      const prijs = g.ouder25 ? null : g.catalogusprijs;
+      invoer('waarde').value = prijs ? prijs.toLocaleString('nl-NL') : '';
+      if (!prijs) zelf.push(g.ouder25 ? 'de huidige waarde' : 'de cataloguswaarde');
+      status.textContent =
+        `${[auto.merk, auto.handelsbenaming].filter(Boolean).join(' ')} gevonden en ingevuld.` +
+        (zelf.length ? ` Vul zelf nog in: ${zelf.join(', ')}.` : ' Controleer de catalogusprijs met je factuur of leasecontract.');
+      toon();
+    } catch {
+      status.textContent = 'De RDW is nu niet bereikbaar. Vul de gegevens zelf in.';
+    } finally {
+      knop.disabled = false;
+    }
+  }
+
+  $('heffing').addEventListener('submit', (e) => e.preventDefault());
+  $('heffing').addEventListener('input', (e) => {
+    const id = (e.target as HTMLElement).id;
+    if (id === 'kenteken') return;
+    if (id === 'van' || id === 'tot') periode(); else toon();
+  });
+  $('ophalen').addEventListener('click', ophalen);
+  invoer('kenteken').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); ophalen(); }
+  });
+  toon();
+</script>
