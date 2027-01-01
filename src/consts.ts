@@ -22,7 +22,7 @@ export const NAV = [
   { label: 'Hoe het werkt', href: '/hoe-het-werkt/' },
   { label: 'Prijzen', href: '/prijzen/' },
   { label: 'Voor ZZP', href: '/voor-zzp/' },
-  { label: 'Voor bedrijven', href: '/pseudo-eindheffing-berekenen/#bedrijf' },
+  { label: 'Voor bedrijven', href: '/voor-bedrijven/' },
   { label: 'Kennisbank', href: '/kennisbank/' },
   { label: 'FAQ', href: '/faq/' },
 ];

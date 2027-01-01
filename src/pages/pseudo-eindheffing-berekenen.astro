@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Faq from '../components/Faq.astro';
 import Verder from '../components/Verder.astro';
-import BedrijfInteresse from '../components/BedrijfInteresse.astro';
 import { SITE } from '../consts';
 import { faqSchema, type Vraag } from '../data/vragen';
 import { verwant } from '../data/paginas';
@@ -259,7 +258,7 @@ const veld = 'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-
           er niet voor in dat de uitkomst juist of volledig is, en je kunt er geen rechten aan ontlenen. Controleer het
           bedrag met je salarisadministrateur of de Belastingdienst voordat je aangifte doet.
         </p>
-        <a href="#bedrijf" class="btn-primary mt-6 w-full">Bijhouden voor al mijn auto’s</a>
+        <a href="/voor-bedrijven/" class="btn-primary mt-6 w-full">Bijhouden voor al mijn auto’s</a>
       </div>
     </div>
   </section>
@@ -347,7 +346,18 @@ const veld = 'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-
     </article>
   </div>
 
-  <BedrijfInteresse />
+  <section id="bedrijf" class="scroll-mt-20 bg-mist py-16">
+    <div class="container-x flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div class="max-w-2xl">
+        <h2 class="text-3xl lg:text-4xl">Wil je dit voor al je auto’s bijhouden?</h2>
+        <p class="mt-4 text-[17px] leading-relaxed text-slate-700">
+          We bouwen een versie voor bedrijven die de dagen en de heffing per auto bijhoudt. Die is er nog niet. Je kunt
+          nu al een aanvraag doen.
+        </p>
+      </div>
+      <a href="/voor-bedrijven/#aanvraag" class="btn-primary flex-none !px-7 !py-4">Doe een aanvraag</a>
+    </div>
+  </section>
   <Verder links={verwant(Astro.url.pathname)} />
   <CtaBand />
 </Layout>

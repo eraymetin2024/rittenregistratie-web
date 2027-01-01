@@ -1,0 +1,245 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Faq from '../components/Faq.astro';
+import BedrijfAanvraag from '../components/BedrijfAanvraag.astro';
+import { SITE } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+import { bereken, DAGEN_GRENS, DAGEN_IN_MAAND } from '../lib/eindheffing';
+
+const BRON = 'https://download.belastingdienst.nl/belastingdienst/docs/nieuwsbrief-loonheffingen-2027-lh2091t73fd.pdf';
+const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL');
+
+// Het voorbeeld rekent met dezelfde regels als de rekenhulp.
+const maand = (dagen: number, waarde: number) =>
+  bereken({
+    brandstof: 'fossiel', soort: 'personenauto', gebruik: 'prive', voor2027: 'nee', situatie: 'geen',
+    waarde, dagen: DAGEN_IN_MAAND.map((_, m) => (m === 2 ? dagen : 0)),
+  }).totaal;
+const voorbeeld = [
+  { auto: 'Poolauto', dagen: 11, heffing: maand(11, 30000) },
+  { auto: 'Auto van verkoop', dagen: 31, heffing: maand(31, 30000) },
+  { auto: 'Vervangende auto', dagen: 13, heffing: maand(13, 36000) },
+];
+
+const onderdelen = [
+  ['Dagen per auto', `Leg vast wie een auto meekrijgt en wanneer hij terug is. De teller loopt per auto en per maand, met een waarschuwing vóór de grens van ${DAGEN_GRENS} dagen.`],
+  ['Heffing met uitleg', 'Per auto en per maand een bedrag, met de reden erbij. Ontbreekt er een gegeven, dan staat dat er ook.'],
+  ['Ritten van je team', 'Elke rijder legt ritten vast met de app op de eigen telefoon. Er hoeft geen kastje in de auto.'],
+  ['Maand afsluiten', 'De rijder levert de maand in, jij keurt hem goed. Daarna staat hij vast en is elke wijziging terug te zien.'],
+  ['Overgangsrecht', 'Bewaar per auto het bewijs dat een werknemer hem al vóór 2027 had.'],
+  ['Salarisadministratie', 'Een overzicht in Excel van de heffing en de kilometers, om door te geven aan wie de lonen doet.'],
+];
+
+const stappen = [
+  ['Je stuurt je aanvraag', 'Vertel hoeveel auto’s je hebt en waar je nu tegenaan loopt.'],
+  ['We nemen contact op', 'Je krijgt een antwoord per e-mail. Heb je een telefoonnummer ingevuld, dan kunnen we ook bellen.'],
+  ['Je beslist later', 'Is de bedrijfsversie klaar, dan hoor je wat hij kost en kun je hem proberen. Tot die tijd zit je nergens aan vast.'],
+];
+
+const vragen: Vraag[] = [
+  {
+    id: 'wanneer',
+    groep: 'app',
+    v: 'Wanneer komt de bedrijfsversie?',
+    a:
+      'Tegelijk met onze iPhone-versie, omdat in een team vaak beide soorten telefoons voorkomen. Een datum noemen we ' +
+      'niet. Bedrijven die een aanvraag hebben gedaan, horen het als eerste.',
+  },
+  {
+    id: 'prijs',
+    groep: 'betalen',
+    v: 'Wat gaat het kosten?',
+    a: 'De prijs staat nog niet vast. Je hoort hem voordat je iets afspreekt. Een aanvraag doen is gratis en verplicht je tot niets.',
+  },
+  {
+    id: 'nu-beginnen',
+    groep: 'app',
+    v: 'Kunnen we nu al beginnen?',
+    a:
+      'Een rijder met een Android-telefoon kan de gewone app nu al gebruiken en zijn ritten naar Excel exporteren. Een ' +
+      'gezamenlijk overzicht voor het bedrijf zit daar niet in. De heffing van 2027 reken je per auto uit met de gratis rekenhulp.',
+  },
+  {
+    id: 'meekijken',
+    groep: 'privacy',
+    v: 'Kan ik zien waar een werknemer op dit moment rijdt?',
+    a: 'Nee, en dat gaan we ook niet maken. De bedrijfsversie is een administratie en geen volgsysteem.',
+  },
+];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Voor bedrijven', item: SITE.domein + '/voor-bedrijven/' },
+    ],
+  },
+  faqSchema(vragen),
+];
+---
+
+<Layout
+  title="Rittenregistratie voor bedrijven"
+  description="Rittenregistratie voor bedrijven met meerdere auto’s: dagen per auto, de heffing van 2027 en de ritten van je team. In ontwikkeling, doe nu je aanvraag."
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x grid items-center gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
+      <div>
+        <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+          <a href="/" class="hover:text-merk">Home</a> › <span class="text-slate-700">Voor bedrijven</span>
+        </nav>
+        <h1 class="mt-5 text-4xl leading-[1.05] sm:text-6xl">Alle auto’s van de zaak in één administratie</h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed">
+          We bouwen een versie van Rittenregistratie.app voor bedrijven. Je ziet per auto wie hem had, hoeveel
+          dagen dat waren en wat dat betekent voor de heffing van 2027.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#aanvraag" class="btn-primary !px-7 !py-4">Doe een aanvraag</a>
+          <a href="/pseudo-eindheffing-berekenen/" class="btn-ghost !px-7 !py-4">Bereken de heffing</a>
+        </div>
+        <p class="mt-6 max-w-xl text-[15px] leading-relaxed">
+          <strong>Nog niet te gebruiken.</strong> De bedrijfsversie komt tegelijk met onze iPhone-versie.
+        </p>
+      </div>
+
+      <figure class="wit rounded-[22px] bg-white p-5 sm:p-7">
+        <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span class="text-xl font-bold text-ink">Maart 2027</span>
+          <span class="text-[14px] text-zacht">Voorbeeld met verzonnen gegevens</span>
+        </figcaption>
+        <ul class="mt-4 divide-y divide-slate-200 border-t border-slate-200">
+          {voorbeeld.map((v) => (
+            <li class="py-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <span class="text-[17px] font-semibold text-ink">{v.auto}</span>
+                <span class="text-[17px] font-bold text-ink">{euro(v.heffing)}</span>
+              </div>
+              <div class="relative mt-3 h-2.5 rounded-full bg-slate-200" aria-hidden="true">
+                <div class:list={['h-full rounded-full', v.dagen > DAGEN_GRENS ? 'bg-ink' : 'bg-merk']} style={`width:${(v.dagen / 31) * 100}%`}></div>
+                <span class="absolute -bottom-1 -top-1 w-0.5 bg-red-600" style={`left:${(DAGEN_GRENS / 31) * 100}%`}></span>
+              </div>
+              <p class="mt-2 text-[15px] text-slate-700">
+                {v.dagen} van de 31 dagen{v.dagen > DAGEN_GRENS
+                  ? `, over de grens van ${DAGEN_GRENS}`
+                  : `, nog ${DAGEN_GRENS - v.dagen} ${DAGEN_GRENS - v.dagen === 1 ? 'dag' : 'dagen'} tot de grens`}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p class="border-t border-slate-200 pt-4 text-[14px] leading-relaxed text-zacht">
+          Zo kan het maandoverzicht eruitzien. De rode streep is de grens van {DAGEN_GRENS} dagen.
+        </p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="container-x py-20 lg:py-28">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <h2 class="text-4xl leading-[1.08] lg:text-5xl">Sinds 1 januari tellen de dagen</h2>
+      <div class="space-y-5 text-[18px] leading-relaxed text-slate-700">
+        <p>
+          Geef je een werknemer een personenauto op benzine, diesel of gas mee, ook voor privé of woon-werk? Dan betaal
+          je als werkgever vanaf 2027 <strong class="text-ink">12% van de cataloguswaarde per jaar</strong>. Bij een auto van
+          € 30.000 is dat € 300 per maand.
+        </p>
+        <p>
+          Staat de auto in een maand hoogstens {DAGEN_GRENS} dagen bij werknemers, dan betaal je over die maand niets. Dat moet je
+          wel kunnen laten zien. De bekende grens van 500 privékilometers helpt hier niet.
+        </p>
+        <p>
+          Voor auto’s die een werknemer van je al vóór 2027 had, geldt de heffing pas vanaf 2031.
+          <a href="/pseudo-eindheffing-berekenen/" class="font-semibold text-merk underline underline-offset-4">Reken het uit voor je eigen auto</a>
+          of lees de <a href={BRON} target="_blank" rel="noopener" class="font-semibold text-merk underline underline-offset-4">uitleg van de Belastingdienst</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-mist py-20 lg:py-28">
+    <div class="container-x">
+      <h2 class="max-w-2xl text-4xl leading-[1.08] lg:text-5xl">Wat de bedrijfsversie gaat doen</h2>
+      <p class="mt-5 max-w-2xl text-[18px] leading-relaxed text-slate-700">
+        Dit is ons plan. Wat bedrijven ons nu vertellen, bepaalt wat we als eerste afmaken.
+      </p>
+      <dl class="mt-12 grid gap-x-12 sm:grid-cols-2">
+        {onderdelen.map(([titel, tekst]) => (
+          <div class="border-t border-slate-300 py-7">
+            <dt class="text-xl font-bold text-ink">{titel}</dt>
+            <dd class="mt-2 text-[17px] leading-relaxed text-slate-700">{tekst}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="container-x py-20 lg:py-28">
+    <h2 class="max-w-3xl text-4xl leading-[1.08] lg:text-5xl">Privéritten blijven van de werknemer</h2>
+    <p class="mt-5 max-w-2xl text-[18px] leading-relaxed text-slate-700">
+      Een administratie werkt alleen als je team er vertrouwen in heeft. Zo richten we het in:
+    </p>
+    <div class="mt-10 overflow-x-auto">
+      <table class="w-full border-collapse text-left text-[15px] sm:text-[17px]">
+        <thead>
+          <tr class="border-b-2 border-ink text-ink"><th class="py-3 pr-4 font-bold">Wat ziet het bedrijf?</th><th class="px-2 py-3 font-bold sm:px-4">Zakelijke rit</th><th class="px-2 py-3 font-bold sm:px-4">Privérit</th></tr>
+        </thead>
+        <tbody class="text-slate-700">
+          {[
+            ['Datum en kilometers', 'Ja', 'Per dag en in totaal'],
+            ['Adressen en route', 'Ja', 'Nee'],
+            ['Tijdstip', 'Ja', 'Nee'],
+            ['Waar de auto nu rijdt', 'Nee', 'Nee'],
+          ].map(([wat, zakelijk, prive]) => (
+            <tr class="border-b border-slate-200"><th scope="row" class="py-4 pr-4 font-semibold text-ink">{wat}</th><td class="px-2 py-4 sm:px-4">{zakelijk}</td><td class="px-2 py-4 sm:px-4">{prive}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="aanvraag" class="aurora scroll-mt-16">
+    <div class="container-x grid items-start gap-12 py-20 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:py-28">
+      <div>
+        <h2 class="text-4xl leading-[1.08] lg:text-5xl">Doe een aanvraag</h2>
+        <p class="mt-5 max-w-lg text-[18px] leading-relaxed">
+          Je helpt ons kiezen wat we eerst bouwen, en je hoort als eerste wanneer je kunt beginnen.
+        </p>
+        <ol class="mt-10 space-y-7">
+          {stappen.map(([titel, tekst], i) => (
+            <li class="flex gap-5">
+              <span class="grid h-9 w-9 flex-none place-items-center rounded-full bg-geel text-[16px] font-bold text-ink [.aurora_&]:!text-[#0b1020]" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="text-xl">{titel}</h3>
+                <p class="mt-1 text-[16px] leading-relaxed">{tekst}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-10 text-[16px] leading-relaxed">
+          Liever zelf mailen? <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('Rittenregistratie voor ons bedrijf')}`} class="font-semibold text-white underline underline-offset-4">{SITE.email}</a>
+        </p>
+      </div>
+      <BedrijfAanvraag />
+    </div>
+  </section>
+
+  <section class="container-x py-20 lg:py-28">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+      <h2 class="text-4xl leading-[1.08] lg:text-5xl">Vragen van bedrijven</h2>
+      <div>
+        <Faq vragen={vragen} />
+        <p class="mt-6 text-[15px] leading-relaxed text-zacht">
+          Bedragen en regels op deze pagina zijn uitleg en geen belastingadvies. We geven geen garantie dat ze volledig
+          zijn. {SITE.bedrijf} is onafhankelijk en niet verbonden aan de Belastingdienst.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Dit blok is hoger dan de tekening van de weg; zonder deze regel zie je de rand ervan. */
+  #aanvraag::before { content: none; }
+</style>

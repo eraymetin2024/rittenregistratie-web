@@ -1,0 +1,162 @@
+---
+// Aanvraagformulier voor bedrijven. Het versturen staat in lib/interesse.ts; alleen op het
+// echte domein gaat er iets weg. Hoort één keer op een pagina te staan.
+import { SITE } from '../consts';
+
+const doelen = ['Ik wil als een van de eerste bedrijven meedoen', 'Ik wil weten wat het gaat kosten', 'Ik heb een andere vraag'];
+const aantallen = ['1 tot 2', '3 tot 5', '6 tot 10', '11 tot 25', 'Meer dan 25'];
+const telefoons = ['Alleen Android', 'Alleen iPhone', 'Allebei', 'Weet ik niet'];
+const wensen = [
+  'Waarschuwing voor de 14 dagen',
+  'Heffing per auto en per maand',
+  'Ritten van het hele team',
+  'Overzicht voor de salarisadministratie',
+  'Bewijs voor het overgangsrecht',
+];
+const label = 'block text-[15px] font-semibold text-ink';
+const veld =
+  'mt-1.5 w-full rounded-[10px] border border-slate-400 bg-white px-4 py-3 text-[16px] font-normal text-ink aria-[invalid=true]:border-red-600';
+---
+
+<div class="rounded-[22px] bg-white p-6 text-ink sm:p-10">
+  <form id="aanvraagformulier" novalidate>
+    <fieldset>
+      <legend class="text-[15px] font-semibold text-ink">Waar gaat het om?</legend>
+      <div class="mt-2 divide-y divide-slate-200 rounded-[10px] border border-slate-400">
+        {doelen.map((d, i) => (
+          <label class="flex cursor-pointer items-center gap-3 px-4 py-3 text-[16px]">
+            <input type="radio" name="doel" value={d} checked={i === 0} class="h-4 w-4 flex-none accent-[#1E4FD6]" /> {d}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <label class={label}>Bedrijfsnaam<input name="bedrijf" type="text" autocomplete="organization" maxlength="120" required class={veld} /></label>
+      <label class={label}>Je naam<input name="naam" type="text" autocomplete="name" maxlength="120" required class={veld} /></label>
+      <label class={label}>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="200" required class={veld} /></label>
+      <label class={label}>
+        <span>Telefoonnummer <span class="font-normal text-zacht">(hoeft niet)</span></span>
+        <input name="telefoon" type="tel" autocomplete="tel" maxlength="40" class={veld} />
+      </label>
+      <label class={label}>
+        Aantal auto’s
+        <select name="aantal" required class={veld}>
+          <option value="">Maak een keuze</option>
+          {aantallen.map((a) => <option>{a}</option>)}
+        </select>
+      </label>
+      <label class={label}>
+        <span>Telefoons van de rijders <span class="font-normal text-zacht">(hoeft niet)</span></span>
+        <select name="telefoons" class={veld}>
+          <option value="">Maak een keuze</option>
+          {telefoons.map((t) => <option>{t}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <fieldset class="mt-6">
+      <legend class="text-[15px] font-semibold text-ink">Waar heb je wat aan? <span class="font-normal text-zacht">(hoeft niet)</span></legend>
+      <div class="mt-2 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+        {wensen.map((w) => (
+          <label class="flex cursor-pointer items-start gap-3 text-[16px] leading-snug">
+            <input type="checkbox" name="wens" value={w} class="mt-0.5 h-4 w-4 flex-none accent-[#1E4FD6]" /> {w}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <label class:list={[label, 'mt-6']}>
+      <span>Toelichting <span class="font-normal text-zacht">(hoeft niet)</span></span>
+      <textarea name="toelichting" rows="4" maxlength="1500" class={veld + ' resize-y'}></textarea>
+    </label>
+
+    <!-- Onzichtbaar voor mensen; een robot vult het in. -->
+    <div class="hidden" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+
+    <label class="mt-6 flex items-start gap-3 text-[15px] leading-relaxed text-slate-700">
+      <input type="checkbox" name="akkoord" required class="mt-1 h-4 w-4 flex-none accent-[#1E4FD6]" />
+      <span>
+        {SITE.bedrijf} mag contact met mij opnemen over de bedrijfsversie. We gebruiken je gegevens nergens anders
+        voor en verwijderen ze uiterlijk na twaalf maanden. Zie het <a href="/privacy/" class="font-semibold text-merk underline underline-offset-2">privacybeleid</a>.
+      </span>
+    </label>
+
+    <p id="aanvraag-fout" role="alert" class="mt-5 hidden rounded-[10px] bg-red-50 px-4 py-3 text-[15px] font-semibold text-red-800"></p>
+    <button type="submit" class="btn-primary mt-6 w-full !py-4">Aanvraag versturen</button>
+  </form>
+
+  <div id="aanvraag-klaar" class="hidden focus:outline-none" role="status" tabindex="-1">
+    <h3 class="text-3xl">Je aanvraag is binnen</h3>
+    <p class="mt-4 text-[17px] leading-relaxed text-slate-700">
+      We antwoorden naar het e-mailadres dat je hebt ingevuld. Wil je nog iets toevoegen, mail dan naar
+      <a href={`mailto:${SITE.email}`} class="font-semibold text-merk underline underline-offset-2">{SITE.email}</a>.
+    </p>
+    <p id="aanvraag-proef" class="mt-5 hidden rounded-[10px] bg-amber-50 px-4 py-3 text-[15px] text-amber-900">
+      Proefweergave: dit is niet de echte site, er is niets verstuurd.
+    </p>
+  </div>
+</div>
+
+<script>
+  import { SITE } from '../consts';
+  import { stuurInteresse } from '../lib/interesse';
+
+  const form = document.getElementById('aanvraagformulier') as HTMLFormElement;
+  const fout = document.getElementById('aanvraag-fout')!;
+  const knop = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+  const toonFout = (tekst: string) => {
+    fout.textContent = tekst;
+    fout.classList.toggle('hidden', !tekst);
+  };
+  const klaar = (proef: boolean) => {
+    form.classList.add('hidden');
+    const el = document.getElementById('aanvraag-klaar')!;
+    document.getElementById('aanvraag-proef')!.classList.toggle('hidden', !proef);
+    el.classList.remove('hidden');
+    el.focus();
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const tekst = (naam: string) => String(d.get(naam) ?? '').trim();
+    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    const mist = (naam: string, melding: string) => {
+      toonFout(melding);
+      const el = form.elements.namedItem(naam) as HTMLElement;
+      el.setAttribute('aria-invalid', 'true');
+      el.focus();
+    };
+    if (!tekst('bedrijf')) return mist('bedrijf', 'Vul de naam van het bedrijf in.');
+    if (!tekst('naam')) return mist('naam', 'Vul je naam in.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tekst('email'))) return mist('email', 'Vul een geldig e-mailadres in.');
+    if (!tekst('aantal')) return mist('aantal', 'Kies hoeveel auto’s het bedrijf heeft.');
+    if (!d.get('akkoord')) return mist('akkoord', 'Geef aan dat we contact mogen opnemen. Anders kunnen we niet antwoorden.');
+    toonFout('');
+    if (tekst('website')) return klaar(false);
+
+    knop.disabled = true;
+    knop.textContent = 'Bezig met versturen…';
+    const uitkomst = await stuurInteresse({
+      doel: tekst('doel'),
+      bedrijf: tekst('bedrijf'),
+      naam: tekst('naam'),
+      email: tekst('email'),
+      telefoon: tekst('telefoon'),
+      aantal: tekst('aantal'),
+      telefoons: tekst('telefoons'),
+      wensen: d.getAll('wens').map(String),
+      toelichting: tekst('toelichting'),
+    });
+    knop.disabled = false;
+    knop.textContent = 'Aanvraag versturen';
+    if (uitkomst === 'verstuurd' || uitkomst === 'proef') return klaar(uitkomst === 'proef');
+    toonFout(
+      uitkomst === 'dubbel'
+        ? `We hebben al een bericht van dit e-mailadres. Wil je iets toevoegen, mail dan naar ${SITE.email}.`
+        : `Versturen is niet gelukt. Probeer het later nog eens of mail naar ${SITE.email}.`,
+    );
+  });
+</script>

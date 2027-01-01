@@ -659,6 +659,8 @@ function ticketDetail(): string {
     </div>
     <div id="gesprek" class="mt-4 lg:max-h-[46vh] lg:overflow-y-auto">${gesprekHtml(t)}</div>
 
+    ${t.platform === 'web' ? `<p class="mt-6 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Bu mesaj web sitesinden geldi. Gönderen uygulamayı kullanmıyor olabilir ve buradaki cevabı görmez.
+      <a class="font-bold underline" href="mailto:${esc(t.email)}?subject=${encodeURIComponent('Re: ' + t.onderwerp)}">E-postayla cevapla</a></p>` : ''}
     <div class="mt-6 flex flex-wrap items-center gap-2">
       <label for="antwoord" class="font-bold">Cevap</label>
       <select data-keuze="sjabloon" class="${veld} ml-auto" aria-label="Hazır cevap ekle">

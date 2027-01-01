@@ -23,6 +23,7 @@ export const GET: APIRoute = () => {
     link('Functies', '/functies/', 'wat de app doet, met per functie gratis of Premium.'),
     link('Hoe het werkt', '/hoe-het-werkt/', 'instellen en gebruiken in zes stappen.'),
     link('Prijzen', '/prijzen/', 'gratis en Premium naast elkaar.'),
+    link('Voor bedrijven', '/voor-bedrijven/', 'bedrijfsversie in ontwikkeling, nog niet te gebruiken; aanvragen kan al.'),
     link('Veelgestelde vragen', '/faq/', 'antwoorden over gebruik, betalen, regels en privacy.'),
     link('Over ons', '/over-ons/', 'wie de app maakt, met de feiten op een rij.'),
     '',
