@@ -62,7 +62,7 @@ export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25, 2027: 0.25 } as c
 
 // Welke schermafbeeldingen de site toont. 'v15' is het ontwerp van versie 1.5.0,
 // 'v14' dat van 1.4.0. Phone.astro kiest hiermee het juiste bestand.
-export const SCHERMEN: 'v14' | 'v15' = 'v15';
+export const SCHERMEN: 'v14' | 'v15' = 'v14';
 
 // De laatste versie, voor de aankondiging op de homepage en /updates.
 export const RELEASE = {
