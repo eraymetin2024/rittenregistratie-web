@@ -22,6 +22,7 @@ export const NAV = [
   { label: 'Hoe het werkt', href: '/hoe-het-werkt/' },
   { label: 'Prijzen', href: '/prijzen/' },
   { label: 'Voor ZZP', href: '/voor-zzp/' },
+  { label: 'Voor bedrijven', href: '/pseudo-eindheffing-berekenen/#bedrijf' },
   { label: 'Kennisbank', href: '/kennisbank/' },
   { label: 'FAQ', href: '/faq/' },
 ];
@@ -58,6 +59,10 @@ export const BEACON_OP_VOORRAAD = false;
 
 // Onbelaste kilometervergoeding per jaar (bron: Belastingdienst).
 export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25, 2027: 0.25 } as const;
+
+// Welke schermafbeeldingen de site toont. 'v15' is het ontwerp van versie 1.5.0,
+// 'v14' dat van 1.4.0. Phone.astro kiest hiermee het juiste bestand.
+export const SCHERMEN: 'v14' | 'v15' = 'v15';
 
 // De laatste versie, voor de aankondiging op de homepage en /updates.
 export const RELEASE = {

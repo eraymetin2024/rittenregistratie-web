@@ -11,6 +11,8 @@ export default {
         goud: '#F5B400',
         groen: '#16A34A',
         ink: '#0B1020',
+        inktlicht: '#1A2340',
+        geel: '#FFCC00',
         zacht: '#64748B',
         mist: '#F4F6FB',
       },

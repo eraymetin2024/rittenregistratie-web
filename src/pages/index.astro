@@ -2,18 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import Phone from '../components/Phone.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Auto from '../components/Auto.astro';
 import StoreBadges from '../components/StoreBadges.astro';
 import Faq from '../components/Faq.astro';
-import { SITE, PRIJZEN, TOPICS, RELEASE, BEACON_OP_VOORRAAD } from '../consts';
+import { SITE, PRIJZEN, TOPICS, RELEASE, BEACON_OP_VOORRAAD, KM_TARIEF } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
 
 const functies = [
-  { icon: 'gps', titel: 'Ritten worden vanzelf vastgelegd', tekst: 'Je telefoon herkent dat je rijdt en legt de rit vast: datum, tijden, adressen en afstand. De app hoeft niet open te staan.', href: '/automatische-rittenregistratie/' },
-  { icon: 'swipe', titel: 'Zakelijk, woon-werk of privé', tekst: 'Na de rit kies je met één tik de soort. De app onthoudt je vaste adressen en stelt de volgende keer zelf de juiste soort voor.', href: '/kilometers-bijhouden/' },
-  { icon: 'shield', titel: 'Controle op gaten', tekst: 'De app kijkt of je kilometerstanden op elkaar aansluiten en wijst aan waar een rit ontbreekt, vóórdat je boekhouder het ziet.', href: '/rittenregistratie-belastingdienst/' },
-  { icon: 'car', titel: 'Meerdere auto’s', tekst: 'Vul het kenteken in en de app haalt merk, type en APK-datum op bij de RDW. Wisselen doe je in de kop van je rittenlijst.', href: '/functies/' },
-  { icon: 'doc', titel: 'Excel en PDF', tekst: 'Excel is gratis, per maand of per jaar. Het PDF-rapport en het maandrapport per mail naar jou of je boekhouder zitten in Premium.', href: '/rittenregistratie-excel/' },
-  { icon: 'meter', titel: 'Bijtelling in beeld', tekst: 'Zie hoeveel privékilometers je dit jaar reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer.', href: '/verklaring-geen-privegebruik-auto/' },
+  { titel: 'Ritten worden vanzelf vastgelegd', tekst: 'Je telefoon herkent dat je rijdt en legt de rit vast: datum, tijden, adressen en afstand. De app hoeft niet open te staan.', href: '/automatische-rittenregistratie/' },
+  { titel: 'Zakelijk, woon-werk of privé', tekst: 'Na de rit kies je met één tik de soort. De app onthoudt je vaste adressen en stelt de volgende keer zelf de juiste soort voor.', href: '/kilometers-bijhouden/' },
+  { titel: 'Controle op gaten', tekst: 'De app kijkt of je kilometerstanden op elkaar aansluiten en wijst aan waar een rit ontbreekt, vóórdat je boekhouder het ziet.', href: '/rittenregistratie-belastingdienst/' },
+  { titel: 'Meerdere auto’s', tekst: 'Vul het kenteken in en de app haalt merk, type en APK-datum op bij de RDW. Wisselen doe je in de kop van je rittenlijst.', href: '/functies/' },
+  { titel: 'Excel en PDF', tekst: 'Excel is gratis, per maand of per jaar. Het PDF-rapport en het maandrapport per mail naar jou of je boekhouder zitten in Premium.', href: '/rittenregistratie-excel/' },
+  { titel: 'Bijtelling in beeld', tekst: 'Zie hoeveel privékilometers je dit jaar reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer.', href: '/verklaring-geen-privegebruik-auto/' },
 ];
 
 const schermen = [
@@ -73,14 +74,11 @@ const jsonld = [
   faqSchema(thuisVragen),
 ];
 
-const icons: Record<string, string> = {
-  gps: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"/></svg>',
-  shield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  swipe: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  doc: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h6M9 17h6" stroke-linecap="round"/></svg>',
-  car: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16V11l2-5h12l2 5v5M4 16h16M4 16v2M20 16v2M7 13h.01M17 13h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  meter: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17a8 8 0 1 1 16 0" stroke-linecap="round"/><path d="M12 17l4-6" stroke-linecap="round"/></svg>',
-};
+// Rekenhulp op de homepage: bedrag per kilometer van dit jaar.
+const weg = 'M400 1430L640 1010C760 800 830 700 990 560S1290 240 1330-60';
+const TARIEF = KM_TARIEF[2027];
+const startKm = 12000;
+const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
 ---
 
 <Layout
@@ -88,40 +86,197 @@ const icons: Record<string, string> = {
   description="Rittenregistratie app voor Android die je ritten vanzelf vastlegt, met de gegevens die de Belastingdienst vraagt. Gratis te gebruiken, met Excel-export."
   jsonld={jsonld}
 >
-  <!-- HERO: één boodschap, één knop, één beeld -->
-  <section class="border-b border-slate-200 bg-mist">
-    <div class="container-x grid items-center gap-10 py-14 sm:grid-cols-[1fr_auto] lg:gap-20 lg:py-20">
-      <div class="max-w-xl">
-        <a
-          href="#nieuw"
-          class="inline-flex items-center gap-2.5 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-merk hover:text-merk"
-        >
-          <span class="h-2 w-2 rounded-full bg-oranje"></span>
-          Nieuw: versie {RELEASE.versie} {RELEASE.live ? 'staat in Google Play' : 'komt eraan'}
-        </a>
-        <h1 class="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+  <!-- HERO: de koplampen verlichten de app -->
+  <section class="held relative overflow-hidden bg-ink text-white">
+    <div class="container-x relative z-10 pt-12 sm:pt-16 lg:flex lg:h-[800px] min-[1400px]:h-[860px] lg:items-center lg:pt-0">
+      <div class="lg:w-[56%] lg:pb-16 xl:w-[62%]">
+        <h1 class="kop-home text-[clamp(2.1rem,10.4vw,4.4rem)] leading-none lg:text-[clamp(3.4rem,5.75vw,5.4rem)]">
           Je rittenregistratie houdt zichzelf bij
         </h1>
-        <p class="mt-5 text-lg leading-relaxed text-slate-700">
+        <p class="mt-6 max-w-[500px] text-lg leading-relaxed text-slate-300 lg:text-[22px] lg:leading-normal">
           De app legt elke rit vast terwijl je rijdt. Jij kiest alleen nog zakelijk, woon-werk of privé.
         </p>
-        <div class="mt-8">
-          <StoreBadges />
-        </div>
-        <p class="mt-5 text-[15px] text-zacht">Gratis te gebruiken, zonder account of betaalgegevens.</p>
+        <StoreBadges dark class="mt-8" />
+        <p class="mt-5 text-[15px] text-slate-300">Gratis te gebruiken, zonder account of betaalgegevens.</p>
+        <p class="mt-3 text-[15px]">
+          <a href="#nieuw" class="font-semibold text-geel underline underline-offset-4">
+            Nieuw: versie {RELEASE.versie} {RELEASE.live ? 'staat in Google Play' : 'komt eraan'}
+          </a>
+        </p>
       </div>
-      <div class="mx-auto w-[220px] lg:w-[250px]">
-        <Phone src="/screenshots/v14_ritten.webp" alt="Rittenlijst in de Rittenregistratie app met datum, adressen en kilometerstanden" eager />
+    </div>
+    <div class="toneel">
+      <div class="toneel-vlak">
+        <svg width="1440" height="900" viewBox="0 0 1440 900" aria-hidden="true">
+          <defs>
+            <linearGradient id="bundel" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#FFE27A" stop-opacity=".95"></stop>
+              <stop offset=".35" stop-color="#FFCC00" stop-opacity=".38"></stop>
+              <stop offset="1" stop-color="#FFCC00" stop-opacity="0"></stop>
+            </linearGradient>
+            <filter id="zacht" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter>
+          </defs>
+          <g fill="none">
+            <path d={weg} stroke="#1A2340" stroke-width="290"></path>
+            <path d={weg} stroke="#56627F" stroke-width="268"></path>
+            <path d={weg} stroke="#131A2F" stroke-width="262"></path>
+            <path d={weg} stroke="#E7EAF3" stroke-opacity=".55" stroke-width="5" stroke-dasharray="44 40"></path>
+          </g>
+          <g transform="translate(866 752) rotate(41)" fill="url(#bundel)" filter="url(#zacht)">
+            <path d="M-40-95L-210-640Q-60-720 60-640L-16-95z"></path>
+            <path d="M16-95L-60-640Q90-720 230-640L40-95z"></path>
+          </g>
+          <Auto x={866} y={752} hoek={41} schaal={0.98} />
+        </svg>
+        <div class="absolute left-[1052px] top-[72px] w-[312px]">
+          <Phone src="/screenshots/v14_ritten.webp" alt="Rittenlijst in de Rittenregistratie app met datum, adressen en kilometerstanden" w={312} eager />
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- FUNCTIES -->
+  <section id="functies" class="scroll-mt-20 bg-mist py-20 lg:py-28">
+    <div class="container-x">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <h2 class="max-w-[720px] text-4xl leading-[1.06] lg:text-[3.3rem]">Minder werk, en een administratie die klopt</h2>
+        <p class="max-w-[440px] text-[17px] leading-relaxed text-zacht">
+          Een rittenregistratie gaat zelden mis op de regels. Het gaat mis op de rit van dinsdag die je
+          vrijdag nog moest opschrijven. Daarom neemt de app het vastleggen over.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-4 lg:grid-cols-12 lg:gap-5">
+        <a href={functies[0].href} class="vak overflow-hidden bg-geel lg:col-span-7 lg:min-h-[470px]">
+          <div class="sm:max-w-[330px]">
+            <h3>{functies[0].titel}</h3>
+            <p class="text-ink">{functies[0].tekst}</p>
+          </div>
+          <p class="mt-8 text-[88px] font-bold leading-[.8] tracking-[-.06em] text-ink sm:mt-auto lg:text-[116px]" aria-hidden="true">8,12<span class="text-[34px] tracking-tight"> km</span></p>
+          <div class="mx-auto mt-10 h-[300px] w-[250px] sm:absolute sm:right-8 sm:top-10 sm:mt-0 sm:h-auto lg:right-9 lg:w-[262px]">
+            <Phone src="/screenshots/v14_lijst.webp" alt="Ritten in de app met adressen, afstand en soort rit" w={262} />
+          </div>
+        </a>
+
+        <a href={functies[2].href} class="vak bg-ink text-white lg:col-span-5">
+          <h3>{functies[2].titel}</h3>
+          <p class="text-slate-300">{functies[2].tekst}</p>
+          <div class="mt-auto space-y-2 pt-10 text-[15px] sm:text-base" aria-hidden="true">
+            <div class="flex justify-between gap-3 rounded-[10px] bg-inktlicht px-4 py-3"><span class="font-semibold text-[#8FB0FF]">Zakelijk</span><span>54.787 <span class="text-slate-400">naar</span> 54.804</span></div>
+            <div class="flex justify-between gap-3 rounded-[10px] border-[1.5px] border-dashed border-geel px-4 py-3 font-semibold text-geel"><span>Hier ontbreekt een rit</span><span>8 km</span></div>
+            <div class="flex justify-between gap-3 rounded-[10px] bg-inktlicht px-4 py-3"><span class="font-semibold text-[#8FB0FF]">Zakelijk</span><span>54.812 <span class="text-slate-400">naar</span> 54.839</span></div>
+          </div>
+        </a>
+
+        <a href={functies[1].href} class="vak bg-white lg:col-span-5 lg:min-h-[360px]">
+          <h3>{functies[1].titel}</h3>
+          <p class="text-zacht">{functies[1].tekst}</p>
+          <div class="mt-auto grid grid-cols-3 gap-2.5 pt-8 text-center text-[14px] font-bold text-white sm:text-[17px]" aria-hidden="true">
+            <span class="rounded-xl bg-[#2A62F5] py-7">Zakelijk</span><span class="rounded-xl bg-[#0A7C7F] py-7">Woon-werk</span><span class="rounded-xl bg-[#BF5408] py-7">Privé</span>
+          </div>
+        </a>
+
+        <a href={functies[3].href} class="vak bg-[#DDE6FF] lg:col-span-7">
+          <h3>{functies[3].titel}</h3>
+          <p class="text-[#3C4861]">{functies[3].tekst}</p>
+          <div class="mt-auto flex flex-wrap items-end justify-between gap-5 pt-8 text-ink" aria-hidden="true">
+            <span class="flex h-[72px] overflow-hidden rounded-xl border-[3px] border-ink bg-geel sm:h-[84px]">
+              <span class="flex w-10 items-end justify-center bg-[#2A62F5] pb-2 text-base font-bold text-white">NL</span>
+              <span class="flex items-center px-4 text-[36px] font-bold tracking-wide sm:px-6 sm:text-[46px]">GT-123-X</span>
+            </span>
+            <span class="text-[17px] leading-relaxed sm:text-right"><b>Volkswagen Golf</b><br />Benzine</span>
+          </div>
+        </a>
+
+        <a href={functies[4].href} class="vak overflow-hidden bg-[#1E4FD6] text-white lg:col-span-7 lg:min-h-[380px]">
+          <div class="sm:max-w-[340px]">
+            <h3>{functies[4].titel}</h3>
+            <p class="text-[#DCE6FF]">{functies[4].tekst}</p>
+          </div>
+          <div class="mx-auto -mb-16 mt-8 w-[250px] rotate-[5deg] rounded-[10px] bg-white p-6 shadow-2xl sm:absolute sm:-bottom-10 sm:right-10 sm:mb-0" aria-hidden="true">
+            <b class="text-[17px] text-ink">Rittenregistratie</b>
+            <div class="mb-4 mt-1 text-sm text-zacht">december 2026, GT-123-X</div>
+            {[1, 2, 3, 4, 5, 6].map(() => (
+              <div class="grid grid-cols-[1fr_1.5fr_.7fr] gap-2.5 border-t border-slate-200 py-2.5">
+                <i class="h-[7px] rounded bg-slate-300"></i><i class="h-[7px] rounded bg-slate-200"></i><i class="h-[7px] rounded bg-[#2A62F5]"></i>
+              </div>
+            ))}
+          </div>
+        </a>
+
+        <a href={functies[5].href} class="vak bg-white lg:col-span-5">
+          <h3>{functies[5].titel}</h3>
+          <p class="text-zacht">{functies[5].tekst}</p>
+          <svg viewBox="0 0 290 170" class="mt-auto w-[270px] max-w-full pt-6" aria-hidden="true">
+            <g fill="none" stroke-width="22" stroke-linecap="round">
+              <path d="M20 150a125 125 0 0 1 250 0" stroke="#E3E7F0"></path>
+              <path d="M20 150a125 125 0 0 1 250 0" stroke="#D9640F" pathLength="100" stroke-dasharray="93 100"></path>
+            </g>
+            <text x="145" y="128" text-anchor="middle" font-size="52" font-weight="700" fill="#0B1020" letter-spacing="-2">466</text>
+            <text x="145" y="154" text-anchor="middle" font-size="16" fill="#4C5870">van 500 km privé</text>
+          </svg>
+        </a>
+      </div>
+      <p class="mt-9"><a href="/functies/" class="text-lg font-bold text-merk-dark underline underline-offset-4">Alle functies bekijken</a></p>
+    </div>
+  </section>
+
+  <!-- SCHERMEN -->
+  <section class="bg-white pb-20 pt-20 lg:pt-28">
+    <div class="container-x">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Zo ziet het eruit</p>
+        <h2 class="mt-3 text-4xl lg:text-[3.3rem]">Echte schermen uit de app</h2>
+      </div>
+      <div class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {schermen.map((s) => (
+          <figure>
+            <Phone src={s.img} alt={`${s.titel} in de Rittenregistratie app`} class="mx-auto w-full max-w-[250px]" />
+            <figcaption class="mt-6">
+              <h3 class="text-xl">{s.titel}</h3>
+              <p class="mt-2 text-[15px] leading-relaxed text-zacht">{s.tekst}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOE HET WERKT -->
+  <section class="overflow-hidden bg-ink py-20 text-white lg:py-28">
+    <div class="container-x">
+      <h2 class="text-4xl lg:text-[3.3rem]">Zo begin je</h2>
+    </div>
+    <svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMid slice" class="mt-10 h-[110px] w-full lg:mt-14 lg:h-[150px]" aria-hidden="true">
+      <defs><linearGradient id="bundel2" x1="0" x2="1"><stop offset="0" stop-color="#FFCC00" stop-opacity=".6"></stop><stop offset="1" stop-color="#FFCC00" stop-opacity="0"></stop></linearGradient></defs>
+      <rect x="-1200" y="10" width="3840" height="130" fill="#161E36"></rect>
+      <path d="M-1200 12H2640M-1200 138H2640" stroke="#56627F" stroke-width="3"></path>
+      <path d="M-1200 75H2640" stroke="#E7EAF3" stroke-opacity=".5" stroke-width="4" stroke-dasharray="40 36"></path>
+      <g class="rijdt">
+        <path d="M778 58L1190 16V134L778 92z" fill="url(#bundel2)"></path>
+        <Auto x={720} y={75} hoek={90} schaal={0.6} />
+      </g>
+    </svg>
+    <div class="container-x">
+      <ol class="mt-10 grid gap-10 md:grid-cols-3 lg:mt-12 lg:gap-14">
+        {stappen.map((s) => (
+          <li>
+            <span class="text-[17px] font-bold text-geel">Stap {s.n}</span>
+            <h3 class="mt-3 text-[26px] leading-tight">{s.t}</h3>
+            <p class="mt-3 text-[17px] leading-relaxed text-slate-300">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-12"><a href="/hoe-het-werkt/" class="text-lg font-bold text-geel underline underline-offset-4">Uitgebreide uitleg, stap voor stap</a></p>
+    </div>
+  </section>
+
   <!-- NIEUW: de aankondiging van de laatste versie, met de drie vragen die we het vaakst krijgen -->
-  <section id="nieuw" class="container-x scroll-mt-24 py-16">
+  <section id="nieuw" class="container-x scroll-mt-24 py-20 lg:py-24">
     <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
       <div>
         <p class="eyebrow">Nieuw</p>
-        <h2 class="mt-3 text-3xl font-extrabold">Versie {RELEASE.versie} {RELEASE.live ? 'is er' : 'komt eraan'}</h2>
+        <h2 class="mt-3 text-4xl lg:text-5xl">Versie {RELEASE.versie} {RELEASE.live ? 'is er' : 'komt eraan'}</h2>
         <p class="mt-3 text-zacht">
           {RELEASE.live
             ? 'Sinds ' + RELEASE.datum + ' in Google Play. Staat automatisch bijwerken aan, dan heb je hem al.'
@@ -135,7 +290,7 @@ const icons: Record<string, string> = {
         <p class="mt-7"><a href="/updates/" class="font-bold text-merk underline underline-offset-4">Alles over deze versie</a></p>
       </div>
 
-      <dl class="divide-y divide-slate-200 self-start rounded-2xl border border-slate-200 text-[15px] leading-relaxed">
+      <dl class="divide-y divide-slate-200 self-start rounded-[22px] bg-mist px-3 text-[15px] leading-relaxed">
         <div class="p-5">
           <dt class="font-bold text-ink">Is er een iPhone-versie?</dt>
           <dd class="mt-1 text-zacht">
@@ -163,73 +318,45 @@ const icons: Record<string, string> = {
     </div>
   </section>
 
-  <!-- FUNCTIES -->
-  <section id="functies" class="border-t border-slate-200 bg-white"><div class="container-x py-20">
-    <div class="max-w-2xl" data-reveal>
-      <p class="eyebrow">Wat de app doet</p>
-      <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Minder werk, en een administratie die klopt</h2>
-      <p class="mt-4 text-lg text-zacht">
-        Een rittenregistratie gaat zelden mis op de regels. Het gaat mis op de rit van dinsdag die je
-        vrijdag nog moest opschrijven. Daarom neemt de app het vastleggen over.
-      </p>
-    </div>
-    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {functies.map((f) => (
-        <a href={f.href} class="group rounded-2xl border border-slate-200 bg-white p-6 transition-colors hover:border-merk" data-reveal>
-          <div class="grid h-11 w-11 place-items-center rounded-xl bg-merk/10 text-merk">
-            <Fragment set:html={icons[f.icon]} />
-          </div>
-          <h3 class="mt-5 text-lg font-bold group-hover:text-merk">{f.titel}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{f.tekst}</p>
-        </a>
-      ))}
-    </div>
-    <p class="mt-8"><a href="/functies/" class="font-bold text-merk underline underline-offset-4">Alle functies bekijken</a></p>
-    </div>
-  </section>
-
-  <!-- SCHERMEN -->
-  <section class="bg-mist py-20">
-    <div class="container-x">
-      <div class="max-w-2xl" data-reveal>
-        <p class="eyebrow">Zo ziet het eruit</p>
-        <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Echte schermen uit de app</h2>
+  <!-- BEDRIJVEN EN REKENHULP -->
+  <section class="bg-white py-20 lg:py-28">
+    <div class="container-x grid gap-4 lg:grid-cols-2 lg:gap-5">
+      <div class="relative flex min-h-[470px] flex-col overflow-hidden rounded-[22px] bg-ink p-7 pb-36 text-white sm:p-12 sm:pb-36">
+        <h2 class="text-[2.1rem] leading-[1.08] lg:text-[2.6rem]">Rijdt je hele team?</h2>
+        <p class="mt-4 max-w-[440px] text-[17px] leading-relaxed text-slate-300">
+          We onderzoeken of we een bedrijfsversie gaan maken. Die bestaat nog niet. Vertel ons hoeveel auto’s je hebt
+          en wat je nodig hebt, dan nemen we contact op als we eraan beginnen.
+        </p>
+        <p class="mt-7"><a href="/pseudo-eindheffing-berekenen/#bedrijf" class="btn-primary">Laat je interesse weten</a></p>
+        <p class="mt-5"><a href="/pseudo-eindheffing-berekenen/" class="font-semibold text-white underline underline-offset-4">Bereken de pseudo-eindheffing 2027</a></p>
+        <svg viewBox="0 0 640 120" class="absolute bottom-4 left-0 w-[640px] max-w-none" aria-hidden="true">
+          <Auto x={110} y={60} hoek={90} schaal={0.55} lak="#F4F6FB" schaduw="#B9C2D4" />
+          <Auto x={262} y={60} hoek={90} schaal={0.55} lak="#F4F6FB" schaduw="#B9C2D4" />
+          <Auto x={414} y={60} hoek={90} schaal={0.55} />
+          <Auto x={566} y={60} hoek={90} schaal={0.55} lak="#F4F6FB" schaduw="#B9C2D4" />
+        </svg>
       </div>
-      <div class="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-        {schermen.map((s) => (
-          <figure data-reveal>
-            <Phone src={s.img} alt={`${s.titel} in de Rittenregistratie app`} class="mx-auto w-full max-w-[220px]" />
-            <figcaption class="mt-6">
-              <h3 class="text-lg font-bold">{s.titel}</h3>
-              <p class="mt-2 text-[15px] leading-relaxed text-zacht">{s.tekst}</p>
-            </figcaption>
-          </figure>
-        ))}
+
+      <div class="flex min-h-[470px] flex-col rounded-[22px] bg-mist p-7 sm:p-12">
+        <h2 class="text-[2.1rem] leading-[1.08] lg:text-[2.6rem]">Reken je kilometer&shy;vergoeding uit</h2>
+        <div class="mt-8 flex items-baseline justify-between gap-4">
+          <label for="km" class="text-[17px] text-zacht">Zakelijke kilometers per jaar</label>
+          <output for="km" id="km-uit" class="whitespace-nowrap text-xl font-bold">{startKm.toLocaleString('nl-NL')} km</output>
+        </div>
+        <input id="km" type="range" min="1000" max="40000" step="500" value={startKm} class="schuif mt-4 w-full" data-tarief={TARIEF} />
+        <p class="mt-7 text-[4.2rem] font-bold leading-none tracking-[-.045em] sm:text-[5.2rem]" id="km-bedrag" aria-live="polite">{euro(startKm * TARIEF)}</p>
+        <p class="mt-4 text-[17px] leading-relaxed text-zacht">
+          Bij € {TARIEF.toLocaleString('nl-NL', { minimumFractionDigits: 2 })} per kilometer in 2027. Dit bedrag trek je als
+          ondernemer met een eigen auto van je winst af.
+        </p>
+        <p class="mt-auto pt-7"><a href="/kilometervergoeding-berekenen/" class="text-lg font-bold text-merk-dark underline underline-offset-4">Naar de uitgebreide rekenhulp</a></p>
       </div>
     </div>
-  </section>
-
-  <!-- HOE HET WERKT -->
-  <section class="container-x py-20">
-    <div class="max-w-2xl" data-reveal>
-      <p class="eyebrow">In drie stappen</p>
-      <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Zo begin je</h2>
-    </div>
-    <ol class="mt-10 grid gap-5 md:grid-cols-3">
-      {stappen.map((s) => (
-        <li class="rounded-2xl border border-slate-200 p-6" data-reveal>
-          <span class="text-sm font-extrabold text-merk">Stap {s.n}</span>
-          <h3 class="mt-2 text-lg font-bold">{s.t}</h3>
-          <p class="mt-2 text-[15px] leading-relaxed text-zacht">{s.d}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="mt-8"><a href="/hoe-het-werkt/" class="font-bold text-merk underline underline-offset-4">Uitgebreide uitleg, stap voor stap</a></p>
   </section>
 
   <!-- KENNIS: lange tekst voor wie wil weten hoe het zit -->
-  <section class="border-y border-slate-200 bg-white py-20">
-    <div class="container-x grid gap-12 lg:grid-cols-[1.6fr_1fr]">
+  <section class="bg-white pb-24 pt-4">
+    <div class="container-x grid gap-12 lg:grid-cols-[1.7fr_1fr] lg:gap-20">
       <article class="prose-x max-w-none">
         <p class="eyebrow">Goed om te weten</p>
         <h2 class="!mt-3">Wat is een rittenregistratie, en wanneer heb je er een nodig?</h2>
@@ -308,7 +435,7 @@ const icons: Record<string, string> = {
       </article>
 
       <aside class="space-y-5 self-start lg:sticky lg:top-24">
-        <div class="rounded-2xl border border-slate-200 bg-mist p-6">
+        <div class="rounded-[22px] bg-mist p-7">
           <h2 class="text-lg font-extrabold">Cijfers voor 2026</h2>
           <dl class="mt-4 space-y-3 text-[15px]">
             <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Kilometervergoeding</dt><dd class="font-bold">€ 0,25 per km</dd></div>
@@ -321,7 +448,7 @@ const icons: Record<string, string> = {
             Het percentage hangt af van de CO2-uitstoot van de auto.
           </p>
         </div>
-        <div class="rounded-2xl border border-slate-200 p-6">
+        <div class="rounded-[22px] bg-mist p-7">
           <h2 class="text-lg font-extrabold"><a href="/kennisbank/" class="hover:text-merk">Kennisbank</a></h2>
           <ul class="mt-4 space-y-2.5 text-[15px]">
             {TOPICS.map((t) => (
@@ -334,27 +461,30 @@ const icons: Record<string, string> = {
   </section>
 
   <!-- PRIJZEN -->
-  <section class="container-x py-20">
-    <div class="max-w-2xl" data-reveal>
-      <p class="eyebrow">Prijzen</p>
-      <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Gratis beginnen, Premium als het je tijd scheelt</h2>
-    </div>
-    <div class="mt-10 grid max-w-4xl gap-5 sm:grid-cols-2">
-      <div class="rounded-2xl border border-slate-200 p-7" data-reveal>
-        <h3 class="text-lg font-bold">Gratis</h3>
-        <p class="mt-1 text-3xl font-extrabold">€ 0</p>
-        <ul class="mt-5 space-y-2 text-[15px] text-slate-700">
+  <section class="bg-mist py-20 lg:py-28">
+    <div class="container-x grid gap-5 lg:grid-cols-3">
+      <div class="pb-4 lg:pr-8">
+        <h2 class="text-4xl leading-[1.06] lg:text-[2.9rem]">Gratis beginnen, Premium als het je tijd scheelt</h2>
+        <p class="mt-6 text-base leading-relaxed text-zacht">
+          Prijzen zoals in Google Play voor Nederland, inclusief btw. Je betaalt via Google; de btw-factuur download je daar ook.
+          <a href="/prijzen/" class="font-bold text-merk-dark underline underline-offset-4">Alles over prijzen en facturen</a>
+        </p>
+      </div>
+      <div class="rounded-[22px] bg-white p-8 lg:p-10">
+        <h3 class="text-[22px]">Gratis</h3>
+        <p class="mt-3 text-[3.6rem] font-bold leading-none tracking-[-.04em]">€ 0</p>
+        <ul class="mt-16 space-y-3 text-[17px] text-slate-700">
           <li>✓ Onbeperkt zelf ritten invoeren</li>
           <li>✓ Tien automatische ritten per maand</li>
           <li>✓ Excel-export</li>
           <li>✓ Eén voertuig</li>
         </ul>
       </div>
-      <div class="rounded-2xl border-2 border-merk p-7" data-reveal>
-        <h3 class="text-lg font-bold">Premium</h3>
-        <p class="mt-1 text-3xl font-extrabold">{PRIJZEN.jaar}<span class="text-base font-semibold text-zacht"> per jaar</span></p>
-        <p class="text-sm text-zacht">of {PRIJZEN.maand} per maand</p>
-        <ul class="mt-5 space-y-2 text-[15px] text-slate-700">
+      <div class="rounded-[22px] bg-ink p-8 text-white lg:p-10">
+        <h3 class="text-[22px] text-geel">Premium</h3>
+        <p class="mt-3 text-[3.6rem] font-bold leading-none tracking-[-.04em]">{PRIJZEN.jaar}</p>
+        <p class="mt-3 text-base text-slate-300"><span>per jaar</span> of {PRIJZEN.maand} per maand</p>
+        <ul class="mt-7 space-y-3 text-[17px] text-slate-200">
           <li>✓ Onbeperkt automatisch vastleggen</li>
           <li>✓ PDF-rapport en maandrapport per mail</li>
           <li>✓ Meerdere voertuigen</li>
@@ -362,25 +492,67 @@ const icons: Record<string, string> = {
         </ul>
       </div>
     </div>
-    <p class="mt-6 max-w-2xl text-sm text-zacht">
-      Prijzen zoals in Google Play voor Nederland, inclusief btw. Je betaalt via Google; de btw-factuur download je daar ook.
-      <a href="/prijzen/" class="font-bold text-merk underline underline-offset-4">Alles over prijzen en facturen</a>
-    </p>
   </section>
 
   <!-- VRAGEN -->
-  <section class="bg-mist py-20">
-    <div class="container-x">
-      <div class="max-w-2xl" data-reveal>
+  <section class="bg-mist pb-24 lg:pb-32">
+    <div class="container-x grid gap-8 lg:grid-cols-[1fr_2fr]">
+      <div>
         <p class="eyebrow">Veelgestelde vragen</p>
-        <h2 class="mt-3 text-3xl font-extrabold sm:text-4xl">Wat mensen ons het vaakst vragen</h2>
+        <h2 class="mt-3 text-4xl leading-[1.06] lg:text-[2.9rem]">Wat mensen ons het vaakst vragen</h2>
+        <p class="mt-6"><a href="/faq/" class="font-bold text-merk-dark underline underline-offset-4">Alle vragen en antwoorden</a></p>
       </div>
-      <div class="mt-10 max-w-3xl">
-        <Faq vragen={thuisVragen} />
-      </div>
-      <p class="mt-6"><a href="/faq/" class="font-bold text-merk underline underline-offset-4">Alle vragen en antwoorden</a></p>
+      <Faq vragen={thuisVragen} />
     </div>
   </section>
 
   <CtaBand />
+
+  <script>
+    // Rekenhulp: kilometers maal het bedrag per kilometer.
+    const km = document.getElementById('km') as HTMLInputElement | null;
+    const uit = document.getElementById('km-uit');
+    const bedrag = document.getElementById('km-bedrag');
+    const reken = () => {
+      if (!km || !uit || !bedrag) return;
+      const n = Number(km.value);
+      uit.textContent = n.toLocaleString('nl-NL') + ' km';
+      bedrag.textContent = '€ ' + Math.round(n * Number(km.dataset.tarief)).toLocaleString('nl-NL');
+      km.style.setProperty('--vol', ((n - Number(km.min)) / (Number(km.max) - Number(km.min))) * 100 + '%');
+    };
+    km?.addEventListener('input', reken);
+    reken();
+  </script>
 </Layout>
+
+<style>
+  /* Het toneel is getekend op 1440 x 900 en schuift en schaalt mee. */
+  .toneel { position: relative; height: 510px; margin-top: -20px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 110px); mask-image: linear-gradient(transparent, #000 110px); }
+  .toneel-vlak { position: absolute; left: calc(50% - 671px); top: -12px; width: 1440px; height: 900px; transform: scale(0.62); transform-origin: 0 0; }
+  .toneel-vlak > svg { position: absolute; inset: 0; overflow: visible; }
+  @media (min-width: 1024px) {
+    .toneel { position: absolute; inset: 0; height: auto; margin: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .toneel-vlak { left: calc(50% - 720px); top: 0; transform: scale(0.74); transform-origin: 50% 0; }
+  }
+  @media (min-width: 1200px) { .toneel-vlak { transform: scale(0.86); } }
+  @media (min-width: 1400px) { .toneel-vlak { transform: none; } }
+
+  .vak { position: relative; display: flex; flex-direction: column; border-radius: 22px; padding: 28px; transition: transform 0.2s ease-out; }
+  .vak h3 { font-size: 27px; line-height: 1.15; }
+  .vak h3 + p { margin-top: 12px; max-width: 410px; font-size: 16.5px; line-height: 1.55; }
+  @media (min-width: 640px) { .vak { padding: 36px; } }
+  @media (hover: hover) { .vak:hover h3 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; } }
+
+  .schuif { -webkit-appearance: none; appearance: none; height: 32px; background: transparent; cursor: pointer; --vol: 28.2%; }
+  .schuif::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2a62f5 var(--vol), #d0d7e5 var(--vol)); }
+  .schuif::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2a62f5 var(--vol), #d0d7e5 var(--vol)); }
+  .schuif::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; border: 7px solid #2a62f5; background: #fff; }
+  .schuif::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 7px solid #2a62f5; background: #fff; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rijdt { animation: rijden 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    @media (max-width: 767px) { .rijdt { animation-name: rijden-smal; } }
+    @keyframes rijden-smal { from { transform: translateX(-260px); } to { transform: translateX(-60px); } }
+    @keyframes rijden { from { transform: translateX(-420px); } to { transform: translateX(210px); } }
+  }
+</style>

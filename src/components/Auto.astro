@@ -1,0 +1,16 @@
+---
+// De auto van boven, als groep binnen een <svg>. Middelpunt op 0,0, neus naar boven.
+const { x = 0, y = 0, hoek = 0, schaal = 1, lak = '#FFCC00', schaduw = '#B98F00' } = Astro.props;
+---
+<g transform={`translate(${x} ${y}) rotate(${hoek}) scale(${schaal})`}>
+  <rect x="-54" y="-104" width="108" height="214" rx="40" fill="#000" opacity=".35"></rect>
+  <path d="M-46-42l-13 3q-6 4-5 12l18-3zM46-42l13 3q6 4 5 12l-18-3z" fill={schaduw}></path>
+  <path d="M-30-108Q0-116 30-108 46-103 48-80L49-20 48 74Q47 100 32 104 0 110-32 104-47 100-48 74L-49-20-48-80Q-46-103-30-108z" fill={lak}></path>
+  <path d="M-34-100Q0-108 34-100L38-46Q0-58-38-46z" fill={schaduw} opacity=".35"></path>
+  <path d="M-39-44Q0-60 39-44L32-14Q0-22-32-14z" fill="#0D1426"></path>
+  <path d="M-32-12Q0-20 32-12L32 46Q0 52-32 46z" fill={schaduw} opacity=".22"></path>
+  <path d="M-32 50Q0 56 32 50L37 74Q0 84-37 74z" fill="#0D1426"></path>
+  <path d="M-42-36-35-10-35 44-41 64zM42-36 35-10 35 44 41 64z" fill="#18213A"></path>
+  <path d="M-44-88q3-14 15-16l-3 12zM44-88q-3-14-15-16l3 12z" fill="#FFF3B8"></path>
+  <path d="M-45 88q3 12 15 14l-2-9zM45 88q-3 12-15 14l2-9z" fill="#E33B3B"></path>
+</g>

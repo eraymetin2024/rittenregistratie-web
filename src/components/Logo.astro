@@ -1,12 +1,12 @@
 ---
 // Het logo is het icoon van de app zelf, met de naam in twee korte regels ernaast:
 // zo blijft het woordmerk compact, ook op een smal scherm.
-const { class: klass = 'h-10 w-10', naam = true } = Astro.props;
+const { class: klass = 'h-10 w-10', naam = true, licht = false } = Astro.props;
 ---
 <img src="/logo.png" alt="" width="40" height="40" class={`${klass} flex-none rounded-[10px]`} decoding="async" />
 {naam && (
-  <span class="flex flex-col text-[13px] uppercase leading-[1.15] tracking-[0.14em] text-ink">
+  <span class:list={['flex flex-col text-[13px] uppercase leading-[1.15] tracking-[0.14em]', licht ? 'text-white' : 'text-ink']}>
     <span class="font-extrabold">Ritten</span>
-    <span class="font-medium text-slate-500">registratie</span>
+    <span class:list={['font-medium', licht ? 'text-slate-300' : 'text-slate-500']}>registratie</span>
   </span>
 )}

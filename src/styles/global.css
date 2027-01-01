@@ -61,11 +61,6 @@ html.js [data-reveal].in {
   }
 }
 
-/* Kop van een pagina: rustig vlak, geen kleurwolken. */
-.aurora {
-  background: #f4f6fb;
-  border-bottom: 1px solid #e2e8f0;
-}
 .grid-mask {
   background-image: linear-gradient(rgba(15, 16, 32, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(15, 16, 32, 0.04) 1px, transparent 1px);
@@ -94,5 +89,77 @@ html.js [data-reveal].in {
    in een kop van 36 px. Daar iets kleiner, en afbreken als het toch moet. */
 h1, h2, h3 { overflow-wrap: break-word; }
 @media (max-width: 479px) {
-  main h1 { font-size: 1.8rem !important; line-height: 1.15 !important; hyphens: auto; }
+  main h1:not(.kop-home) { font-size: 1.8rem !important; line-height: 1.15 !important; hyphens: auto; }
+}
+
+/* ------------------------------------------------------------------------
+   Ontwerp "Nachtrit": alleen voor de openbare site (body.site, zie Layout).
+   Het beheerpaneel gebruikt dit bestand ook en houdt zijn eigen uiterlijk.
+   ------------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/schibsted-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113;
+}
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/schibsted-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Zelfde breedte als Schibsted, zodat de tekst niet verspringt tijdens het laden. */
+@font-face {
+  font-family: 'Site Reserve';
+  src: local('Arial');
+  size-adjust: 103%;
+}
+
+body.site { font-family: 'Schibsted Grotesk', 'Site Reserve', Arial, sans-serif; }
+.site .container-x { max-width: 1280px; }
+.site :is(h1, h2, h3) { font-weight: 700; letter-spacing: -0.022em; text-wrap: balance; }
+.site :is(h1, h2) { letter-spacing: -0.032em; }
+.site .text-zacht { color: #4c5870; }
+.site :focus-visible { outline: 3px solid #5b8bff; outline-offset: 3px; }
+
+.site .btn-primary { @apply rounded-[10px] bg-geel text-[16px] text-ink; }
+.site .btn-primary:hover { background: #ffd83d; }
+.site .btn-ghost { @apply rounded-[10px] text-[16px]; }
+.site .eyebrow { @apply text-[15px] normal-case tracking-normal; }
+
+.telefoon { border: 7px solid #05070f; border-radius: 13.5% / 6.4%; box-shadow: 0 0 0 1.5px #3a4257, 0 30px 60px -24px rgba(5, 8, 20, 0.5); }
+.telefoon img { border-radius: 11.5% / 5.4%; }
+
+/* Kop van elke pagina: nacht, met de weg die rechts wegloopt. */
+.site .aurora {
+  position: relative;
+  overflow: hidden;
+  background: #0b1020;
+  color: #c3cbdb;
+}
+.site .aurora::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/img/weg.svg') no-repeat right -120px top / auto max(640px, 100%);
+  opacity: 0.75;
+}
+.site .aurora > * { position: relative; }
+/* Blauwe tekst iets donkerder, zodat hij overal goed leesbaar is. */
+.site :is([class~='text-merk'], .eyebrow) { color: #1e4fd6; }
+.site :where(main) .artikel a:not([class]), .site main p a:not([class]), .site main li a:not([class]) { color: #1e4fd6; }
+/* Attribuutselectors: zo neemt @apply deze regels niet over in knoppen. Witte vakken houden hun eigen kleuren. */
+.site .aurora :is(h1, h2, h3, strong, [class~='text-ink']):not(:where(.wit, .wit *, [class~='bg-white'], [class~='bg-white'] *)) { color: #fff; }
+.site .aurora :is(p, li, dd, dt, [class~='text-zacht'], [class~='text-slate-600'], [class~='text-slate-700']):not(:where(.wit, .wit *, [class~='bg-white'], [class~='bg-white'] *)) { color: #c3cbdb; }
+.site .aurora :is(.eyebrow, a[class~='text-merk'], a [class~='text-merk'], [class~='text-merk']):not(:where(.wit, .wit *, [class~='bg-white'], [class~='bg-white'] *)) { color: #ffcc00; }
+.site .aurora nav a:hover:not(:where(.wit, .wit *, [class~='bg-white'], [class~='bg-white'] *)) { color: #fff; }
+.site .aurora :is(.wit, [class~='bg-white']) { color: #0b1020; }
+.site .aurora a.bg-ink { background: #fff; color: #0b1020; }
+.site .aurora a.bg-ink .text-white\/70 { color: #4c5870; }
+.site .aurora .btn-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.site .aurora .btn-ghost:hover { border-color: #fff; }
+@media (max-width: 1023px) {
+  .site .aurora::before { background-position: right -330px top; opacity: 0.5; }
 }

@@ -1,17 +1,32 @@
 ---
 // Toont een echte app-screenshot in een strakke telefoon-behuizing.
-const { src, alt = '', class: klass = '', w = 280, h = 622, eager = false } = Astro.props;
+// Pagina's verwijzen naar v14_*.webp. Staat SCHERMEN op v15, dan komt daarvoor het
+// scherm van 1.5.0 in de plaats, als dat er is.
+import { SCHERMEN } from '../consts';
+const { src, alt = '', class: klass = '', w = 280, eager = false } = Astro.props;
+
+const NIEUW: Record<string, string> = {
+  '/screenshots/v14_ritten.webp': '/screenshots/v15_ritten.webp',
+  '/screenshots/v14_lijst.webp': '/screenshots/v15_lijst.webp',
+  '/screenshots/v14_overzicht.webp': '/screenshots/v15_overzicht.webp',
+  '/screenshots/v14_rapporten.webp': '/screenshots/v15_rapporten.webp',
+  '/screenshots/v14_instellingen.webp': '/screenshots/v15_instellingen.webp',
+  '/screenshots/05_achtergrond_setup.png': '/screenshots/v15_achtergrond.webp',
+  '/screenshots/06_werktijden.png': '/screenshots/v15_werktijden.webp',
+};
+const beeld = (SCHERMEN === 'v15' && NIEUW[src]) || src;
+const h = Math.round(w * (beeld.includes('/v15_') ? 1185 / 560 : 1333 / 600));
 ---
 <div class={`relative ${klass}`}>
-  <div class="overflow-hidden rounded-[2.3rem] border-[9px] border-[#0B1020] bg-[#0B1020] ring-1 ring-white/15">
+  <div class="telefoon overflow-hidden bg-[#05070F]">
     <img
-      src={src}
+      src={beeld}
       alt={alt}
       width={w}
       height={h}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      class="block w-full"
+      class="block h-auto w-full"
     />
   </div>
 </div>
