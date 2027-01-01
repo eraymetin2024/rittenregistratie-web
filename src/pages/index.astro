@@ -7,6 +7,7 @@ import StoreBadges from '../components/StoreBadges.astro';
 import Faq from '../components/Faq.astro';
 import { SITE, PRIJZEN, TOPICS, RELEASE, BEACON_OP_VOORRAAD, KM_TARIEF } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
+import { appSchema } from '../data/schema';
 
 const functies = [
   { titel: 'Ritten worden vanzelf vastgelegd', tekst: 'Je telefoon herkent dat je rijdt en legt de rit vast: datum, tijden, adressen en afstand. De app hoeft niet open te staan.', href: '/automatische-rittenregistratie/' },
@@ -43,34 +44,7 @@ const vergelijk: [string, string, string, string][] = [
 const thuisVragen = vragenVan('android-iphone', 'kosten', 'gratis', 'factuur', 'eisen', 'tweede-auto', 'wachtwoord', 'gegevens');
 
 const jsonld = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE.bedrijf,
-    url: SITE.domein,
-    logo: SITE.domein + '/icon-512.png',
-    email: SITE.email,
-    address: { '@type': 'PostalAddress', streetAddress: 'Sloestraat 15', postalCode: '4456 AN', addressLocality: 'Lewedorp', addressCountry: 'NL' },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE.naam,
-    url: SITE.domein,
-    inLanguage: 'nl-NL',
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Rittenregistratie',
-    operatingSystem: 'Android',
-    applicationCategory: 'BusinessApplication',
-    softwareVersion: RELEASE.versie,
-    description: SITE.beschrijving,
-    downloadUrl: SITE.playUrl,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    publisher: { '@type': 'Organization', name: SITE.bedrijf },
-  },
+  appSchema({ premium: true }),
   faqSchema(thuisVragen),
 ];
 
@@ -366,7 +340,7 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
           bijtelling betalen, dan moet je kunnen aantonen dat je per jaar niet meer dan 500 kilometer privé
           rijdt. En rijd je als ondernemer zakelijk met je eigen auto, dan onderbouw je met je
           kilometeradministratie het bedrag dat je van je winst aftrekt:
-          in 2026 is dat <a href="/kilometervergoeding/">€ 0,25 per kilometer</a>.
+          in 2027 is dat <a href="/kilometervergoeding/">€ 0,25 per kilometer</a>.
         </p>
         <h3>Welke gegevens moeten erin staan?</h3>
         <p>De Belastingdienst vraagt per rit:</p>
@@ -436,16 +410,16 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
 
       <aside class="space-y-5 self-start lg:sticky lg:top-24">
         <div class="rounded-[22px] bg-mist p-7">
-          <h2 class="text-lg font-extrabold">Cijfers voor 2026</h2>
+          <h2 class="text-lg font-extrabold">Cijfers voor 2027</h2>
           <dl class="mt-4 space-y-3 text-[15px]">
             <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Kilometervergoeding</dt><dd class="font-bold">€ 0,25 per km</dd></div>
             <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Grens privé, auto van de zaak</dt><dd class="font-bold">500 km per jaar</dd></div>
-            <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Bijtelling</dt><dd class="font-bold">18% of 22%</dd></div>
+            <div class="flex justify-between gap-4 border-b border-slate-200 pb-3"><dt class="text-zacht">Bijtelling</dt><dd class="font-bold">22%, elektrisch 20%</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-zacht">Bewaren</dt><dd class="font-bold">7 jaar</dd></div>
           </dl>
           <p class="mt-4 text-xs leading-relaxed text-zacht">
-            Bron: <a class="underline" href="https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026" rel="noopener" target="_blank">Belastingdienst</a>.
-            Het percentage hangt af van de CO2-uitstoot van de auto.
+            Uitleg en bronnen: <a class="underline" href="/rittenregistratie-2027/#bijtelling">bijtelling in 2027</a>.
+            Het lage percentage geldt tot € 30.000, voor een auto die in 2027 voor het eerst is toegelaten.
           </p>
         </div>
         <div class="rounded-[22px] bg-mist p-7">

@@ -9,6 +9,7 @@ import { SITE, KM_TARIEF } from '../consts';
 import { faqSchema, type Vraag } from '../data/vragen';
 
 const BRON = {
+  nieuwsbrief: 'https://download.belastingdienst.nl/belastingdienst/docs/nieuwsbrief-loonheffingen-2027-lh2091t73fd.pdf',
   ondernemer: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/zakelijk-gebruik-privevervoermiddel-2026',
   werknemer: 'https://www.rijksoverheid.nl/vraag-en-antwoord/inkomstenbelasting/wat-is-de-maximale-kilometervergoeding-die-ik-van-mijn-werkgever-kan-ontvangen',
   bijtelling: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
@@ -18,7 +19,8 @@ const BRON = {
 // Bedragen komen uit consts.ts, zodat deze pagina en de rekenhulp gelijk lopen.
 const bedrag = (n: number) => '€ ' + n.toFixed(2).replace('.', ',');
 const jaren = [
-  { jaar: 2026, bedrag: bedrag(KM_TARIEF[2026]), toelichting: 'Met terugwerkende kracht vanaf 1 januari 2026' },
+  { jaar: 2027, bedrag: bedrag(KM_TARIEF[2027]), toelichting: 'Ongewijzigd ten opzichte van 2026' },
+  { jaar: 2026, bedrag: bedrag(KM_TARIEF[2026]), toelichting: 'Gebruik je voor de aangifte over 2026; gold met terugwerkende kracht' },
   { jaar: 2025, bedrag: bedrag(KM_TARIEF[2025]), toelichting: 'Gebruik je voor de aangifte over 2025' },
   { jaar: 2024, bedrag: bedrag(KM_TARIEF[2024]), toelichting: 'Gebruik je voor de aangifte over 2024' },
 ];
@@ -27,10 +29,10 @@ const vragen: Vraag[] = [
   {
     id: 'hoeveel',
     groep: 'belasting',
-    v: 'Hoeveel is de kilometervergoeding in 2026?',
+    v: 'Hoeveel is de kilometervergoeding in 2027?',
     a:
-      'In 2026 is de kilometervergoeding € 0,25 per kilometer. In 2024 en 2025 was dat € 0,23. De verhoging ' +
-      'geldt met terugwerkende kracht vanaf 1 januari 2026, dus voor alle kilometers die je in 2026 rijdt.',
+      'In 2027 is de kilometervergoeding € 0,25 per kilometer, hetzelfde als in 2026. In 2024 en 2025 was dat ' +
+      '€ 0,23. De verhoging geldt met terugwerkende kracht vanaf 1 januari 2026.',
   },
   {
     id: 'belastingvrij',
@@ -44,9 +46,9 @@ const vragen: Vraag[] = [
   {
     id: 'maximaal',
     groep: 'belasting',
-    v: 'Wat is de maximale kilometervergoeding in 2026?',
+    v: 'Wat is de maximale kilometervergoeding in 2027?',
     a:
-      'De maximale onbelaste kilometervergoeding is in 2026 € 0,25 per kilometer. Dat is geen plafond voor ' +
+      'De maximale onbelaste kilometervergoeding is in 2027 € 0,25 per kilometer. Dat is geen plafond voor ' +
       'wat een werkgever mag betalen, maar de grens tot waar de vergoeding onbelast blijft.',
   },
   {
@@ -63,7 +65,7 @@ const vragen: Vraag[] = [
     v: 'Geldt de kilometervergoeding ook voor zzp’ers?',
     a:
       'Ja, al is het voor een ondernemer geen vergoeding maar een aftrekpost. Rijd je zakelijk met je ' +
-      'privéauto, dan trek je in 2026 € 0,25 per zakelijke kilometer af van je winst. Je onderbouwt dat met ' +
+      'privéauto, dan trek je in 2027 € 0,25 per zakelijke kilometer af van je winst. Je onderbouwt dat met ' +
       'een overzicht van je zakelijke ritten.',
   },
   {
@@ -123,11 +125,11 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Kilometervergoeding 2026: € 0,25 per kilometer, onbelast',
+    headline: 'Kilometervergoeding 2027 en 2026: € 0,25 per kilometer, onbelast',
     description:
-      'De kilometervergoeding in 2026 is € 0,25 per kilometer. Uitleg over de onbelaste vergoeding voor werknemers, de aftrek voor zzp’ers, de terugwerkende kracht en wat je moet bijhouden.',
+      'De kilometervergoeding is in 2027 en 2026 € 0,25 per kilometer. Uitleg over de onbelaste vergoeding voor werknemers, de aftrek voor zzp’ers, de terugwerkende kracht en wat je moet bijhouden.',
     datePublished: '2026-06-14',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -138,14 +140,14 @@ const jsonld = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Kilometervergoeding 2026', item: SITE.domein + '/kilometervergoeding/' },
+      { '@type': 'ListItem', position: 2, name: 'Kilometervergoeding 2027', item: SITE.domein + '/kilometervergoeding/' },
     ],
   },
   faqSchema(vragen),
 ];
 
 const inhoud = [
-  ['bedrag', 'Het bedrag in 2026'],
+  ['bedrag', 'Het bedrag in 2027'],
   ['namen', 'Zakelijk, onbelast, maximaal'],
   ['werknemer', 'Werknemers'],
   ['zzp', 'Zzp’ers'],
@@ -159,8 +161,8 @@ const inhoud = [
 ---
 
 <Layout
-  volledigeTitel="Kilometervergoeding 2026: zakelijk € 0,25 per km onbelast"
-  description="De kilometervergoeding in 2026 is € 0,25 per km, onbelast. Lees wat het maximum is voor werknemers, hoe zzp’ers het aftrekken en wat je moet bijhouden."
+  volledigeTitel="Kilometervergoeding 2027 en 2026: € 0,25 per km onbelast"
+  description="De kilometervergoeding is in 2027 € 0,25 per km, net als in 2026. Lees wat het maximum is voor werknemers, hoe zzp’ers het aftrekken en wat je moet bijhouden."
   ogType="article"
   jsonld={jsonld}
 >
@@ -168,18 +170,18 @@ const inhoud = [
     <div class="container-x py-14 lg:py-16">
       <nav aria-label="Kruimelpad" class="text-sm text-zacht">
         <a href="/" class="hover:text-merk">Home</a> ›
-        <span class="text-slate-700">Kilometervergoeding 2026</span>
+        <span class="text-slate-700">Kilometervergoeding 2027</span>
       </nav>
       <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
-        Kilometervergoeding 2026: €&nbsp;0,25 per kilometer, onbelast
+        Kilometervergoeding 2027 en 2026: €&nbsp;0,25 per kilometer, onbelast
       </h1>
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
-        De kilometervergoeding is in 2026 € 0,25 per kilometer. Dat is het bedrag dat een werkgever onbelast mag
+        De kilometervergoeding is in 2027 € 0,25 per kilometer, net als in 2026. Dat is het bedrag dat een werkgever onbelast mag
         vergoeden, en het bedrag dat een zzp’er per zakelijke kilometer met de privéauto van de winst aftrekt.
-        In 2024 en 2025 was het € 0,23. De verhoging geldt met terugwerkende kracht vanaf 1 januari 2026.
+        In 2024 en 2025 was het € 0,23.
       </p>
 
-      <dl class="mt-8 grid max-w-2xl grid-cols-3 gap-3">
+      <dl class="mt-8 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
         {jaren.map((j, i) => (
           <div class:list={['rounded-2xl border bg-white p-3 sm:p-5', i === 0 ? 'border-merk' : 'border-slate-200']}>
             <dt class="text-sm font-bold text-zacht"><span class="sr-only">Kilometervergoeding </span>{j.jaar}</dt>
@@ -195,7 +197,7 @@ const inhoud = [
         <a href="/kilometervergoeding-berekenen/" class="btn-primary">Bereken je kilometervergoeding</a>
         <a href="/kilometerregistratie-app/" class="btn-ghost">Kilometers bijhouden met de app</a>
       </div>
-      <p class="mt-5 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 8 minuten</p>
+      <p class="mt-5 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 8 minuten</p>
     </div>
   </section>
 
@@ -204,8 +206,8 @@ const inhoud = [
       <div class="rounded-2xl border border-slate-200 bg-mist p-6">
         <h2 class="!mt-0 !text-xl">In het kort</h2>
         <ul>
-          <li>De kilometervergoeding is in 2026 <strong>€ 0,25 per kilometer</strong>. In 2024 en 2025 was dat € 0,23.</li>
-          <li>De verhoging geldt met terugwerkende kracht vanaf <strong>1 januari 2026</strong>, dus voor het hele jaar.</li>
+          <li>De kilometervergoeding is in 2027 en 2026 <strong>€ 0,25 per kilometer</strong>. In 2024 en 2025 was dat € 0,23.</li>
+          <li>De verhoging geldt met terugwerkende kracht vanaf <strong>1 januari 2026</strong>, dus ook voor je hele aangifte over 2026.</li>
           <li>Voor <strong>werknemers</strong> is het een maximum: tot € 0,25 per kilometer mag een werkgever onbelast vergoeden. Het is geen recht.</li>
           <li><strong>Zzp’ers</strong> trekken € 0,25 per zakelijke kilometer met de privéauto af van hun winst. Brandstof en andere autokosten komen daar niet bij.</li>
           <li>Het bedrag is hetzelfde voor auto, motor en fiets.</li>
@@ -213,9 +215,9 @@ const inhoud = [
         </ul>
       </div>
 
-      <h2 id="bedrag">Hoeveel is de kilometervergoeding in 2026?</h2>
+      <h2 id="bedrag">Hoeveel is de kilometervergoeding in 2027?</h2>
       <p>
-        In 2026 is de kilometervergoeding € 0,25 per kilometer. Het is één vlak bedrag. Het maakt niet uit hoeveel
+        In 2027 is de kilometervergoeding € 0,25 per kilometer. Dat is niet veranderd ten opzichte van 2026. Het is één vlak bedrag. Het maakt niet uit hoeveel
         kilometer je rijdt, in welke auto of op welke brandstof.
       </p>
       <div class="overflow-x-auto">
@@ -231,7 +233,9 @@ const inhoud = [
         </table>
       </div>
       <p>
-        Voor ondernemers staat het bedrag bij de Belastingdienst onder
+        De Belastingdienst bevestigt het bedrag in de
+        <a href={BRON.nieuwsbrief} target="_blank" rel="noopener">Nieuwsbrief Loonheffingen 2027</a>. Voor ondernemers
+        staat het onder
         <a href={BRON.ondernemer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
         Voor werknemers legt de Rijksoverheid het uit bij
         <a href={BRON.werknemer} target="_blank" rel="noopener">de maximale kilometervergoeding van je werkgever</a>.
@@ -241,15 +245,15 @@ const inhoud = [
         <p>
           Vul je kilometers in bij de
           <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>. Je ziet het bedrag
-          per jaar en per maand, voor zakelijke ritten of voor woon-werkverkeer, met het bedrag van 2024, 2025 of
-          2026.
+          per jaar en per maand, voor zakelijke ritten of voor woon-werkverkeer, met het bedrag van 2024 tot en met
+          2027.
         </p>
       </div>
 
       <h2 id="namen">Zakelijke, onbelaste en maximale kilometervergoeding: hetzelfde bedrag</h2>
       <p>
-        De zakelijke kilometervergoeding 2026, de onbelaste of belastingvrije kilometervergoeding, de maximale
-        kilometervergoeding en de reiskostenvergoeding 2026: wie daarop zoekt, komt steeds bij € 0,25 uit. De
+        De zakelijke kilometervergoeding 2027, de onbelaste of belastingvrije kilometervergoeding, de maximale
+        kilometervergoeding en de reiskostenvergoeding 2027: wie daarop zoekt, komt steeds bij € 0,25 uit. De
         namen leggen elk een ander accent.
       </p>
       <ul>
@@ -277,9 +281,9 @@ const inhoud = [
         hier ook.
       </p>
 
-      <h2 id="werknemer">Reiskostenvergoeding 2026 voor werknemers: maximaal € 0,25 per km onbelast</h2>
+      <h2 id="werknemer">Reiskostenvergoeding 2027 voor werknemers: maximaal € 0,25 per km onbelast</h2>
       <p>
-        Rijd je voor je werk met je eigen auto, motor of fiets, dan mag je werkgever je in 2026 tot € 0,25 per
+        Rijd je voor je werk met je eigen auto, motor of fiets, dan mag je werkgever je in 2027 tot € 0,25 per
         kilometer onbelast vergoeden. Dat geldt voor zakelijke ritten en voor de rit tussen huis en werk.
       </p>
       <h3>Een maximum, geen recht</h3>
@@ -302,7 +306,7 @@ const inhoud = [
       <p>
         Bij woon-werkverkeer reken je de enkele reisafstand keer twee, keer het aantal dagen dat je echt reist.
         Woon je 18 kilometer van je werk en reis je 180 dagen per jaar, dan is dat 18 × 2 × 180 = 6.480 kilometer.
-        Daarover mag je werkgever in 2026 maximaal € 1.620 onbelast vergoeden.
+        Daarover mag je werkgever in 2027 maximaal € 1.620 onbelast vergoeden.
       </p>
       <h3>Declareren bij je werkgever</h3>
       <p>
@@ -320,12 +324,12 @@ const inhoud = [
 
       <h2 id="zzp">Kilometervergoeding voor zzp’ers: € 0,25 aftrekken van je winst</h2>
       <p>
-        Rijd je als zzp’er of met een eenmanszaak zakelijk in een auto die privé van jou is, dan trek je in 2026
+        Rijd je als zzp’er of met een eenmanszaak zakelijk in een auto die privé van jou is, dan trek je in 2027
         voor elke zakelijke kilometer € 0,25 af van je winst. Je ontvangt dus niets: het is een kostenpost in je
         administratie, die je winst en daarmee je belasting verlaagt.
       </p>
       <p>
-        Een voorbeeld. Je rijdt in 2026 8.000 zakelijke kilometers met je eigen auto. Dan trek je
+        Een voorbeeld. Je rijdt in 2027 8.000 zakelijke kilometers met je eigen auto. Dan trek je
         8.000 × € 0,25 = € 2.000 af van je winst. Met het bedrag van 2025 was dat € 1.840 geweest.
       </p>
       <h3>Alle autokosten zitten in het bedrag</h3>
@@ -343,9 +347,8 @@ const inhoud = [
       <h3>Staat de auto op de zaak?</h3>
       <p>
         Dan geldt de € 0,25 niet. Je trekt de werkelijke autokosten af en telt een bedrag voor privégebruik bij je
-        winst: de bijtelling. In 2026 is dat 22% van de cataloguswaarde, of 18% voor een auto zonder CO2-uitstoot,
-        waarvoor voorwaarden gelden. De percentages staan bij de Belastingdienst onder
-        <a href={BRON.bijtelling} target="_blank" rel="noopener">bijtelling privégebruik auto 2026</a>.
+        winst: de bijtelling. In 2027 is dat 22% van de cataloguswaarde. Voor een volledig elektrische auto die in 2027 voor het eerst is toegelaten, is het 20% over de eerste € 30.000.
+        De percentages en de bronnen staan bij de <a href="/rittenregistratie-2027/#bijtelling">bijtelling in 2027</a>.
       </p>
       <p>
         De bijtelling vervalt als je met een sluitende rittenregistratie aantoont dat je op jaarbasis niet meer
@@ -367,10 +370,10 @@ const inhoud = [
               <td>Geen kilometervergoeding, wel bijtelling</td>
             </tr>
             <tr>
-              <td class="font-semibold text-ink">Bedrag in 2026</td>
+              <td class="font-semibold text-ink">Bedrag in 2027</td>
               <td>Maximaal € 0,25 per km</td>
               <td>€ 0,25 per zakelijke km</td>
-              <td>22% of 18% bijtelling, tenzij je niet meer dan 500 km privé rijdt</td>
+              <td>Bijtelling, meestal 22%, tenzij je niet meer dan 500 km privé rijdt</td>
             </tr>
             <tr>
               <td class="font-semibold text-ink">Brandstof en onderhoud</td>
@@ -403,7 +406,8 @@ const inhoud = [
           nabetalen. Of je werkgever dat doet, hangt af van je cao of de regeling in je bedrijf.
         </li>
         <li>
-          <strong>Aangifte over 2025.</strong> Daarvoor reken je met € 0,23. Het bedrag hoort bij het jaar waarin
+          <strong>Aangifte over 2026.</strong> Doe je die in 2027, dan reken je met € 0,25 over het hele jaar. Voor
+          2025 blijft het € 0,23. Het bedrag hoort bij het jaar waarin
           je reed, niet bij het jaar waarin je aangifte doet.
         </li>
       </ul>
@@ -460,7 +464,7 @@ const inhoud = [
             Rittenregistratie is een app voor Android die je ritten vastlegt met datum, tijden, adressen en
             afstand. Na de rit kies je zakelijk, woon-werk of privé. Bovenaan je rittenlijst staan je zakelijke
             kilometers en het bedrag dat daarbij hoort. De app rekent per jaar met het bedrag dat toen gold:
-            € 0,23 voor 2025, € 0,25 voor 2026.
+            € 0,23 voor 2025, € 0,25 voor 2026 en 2027.
           </p>
           <ul>
             <li>
@@ -492,13 +496,14 @@ const inhoud = [
         </p>
       </div>
 
-      <h2 id="vragen">Veelgestelde vragen over de kilometervergoeding 2026</h2>
+      <h2 id="vragen">Veelgestelde vragen over de kilometervergoeding 2027</h2>
       <div class="mt-6">
         <Faq vragen={vragen} />
       </div>
 
       <h2>Bronnen</h2>
       <ul>
+        <li><a href={BRON.nieuwsbrief} target="_blank" rel="noopener">Belastingdienst: Nieuwsbrief Loonheffingen 2027</a></li>
         <li><a href={BRON.ondernemer} target="_blank" rel="noopener">Belastingdienst: Zakelijk gebruik privévervoermiddel 2026</a></li>
         <li><a href={BRON.werknemer} target="_blank" rel="noopener">Rijksoverheid: Maximale kilometervergoeding van je werkgever</a></li>
         <li><a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>

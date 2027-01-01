@@ -17,14 +17,14 @@ const BRON = {
 // onder de tabel worden hieruit berekend, zodat tekst en tabel gelijk blijven.
 const thuis = 'Sloestraat 15, Lewedorp';
 const ritten = [
-  { datum: '02-03-2026', km: 51, van: thuis, naar: 'Stationsplein 9, Bergen op Zoom', route: '', soort: 'Zakelijk', prive: 0, opm: 'Klantbezoek' },
-  { datum: '02-03-2026', km: 57, van: 'Stationsplein 9, Bergen op Zoom', naar: thuis, route: 'Via Goes, 6 km om voor een pakket', soort: 'Zakelijk', prive: 6, opm: 'Terugrit' },
-  { datum: '03-03-2026', km: 10, van: thuis, naar: 'Stationsplein 1, Goes', route: '', soort: 'Woon-werk', prive: 0, opm: '' },
-  { datum: '03-03-2026', km: 10, van: 'Stationsplein 1, Goes', naar: thuis, route: '', soort: 'Woon-werk', prive: 0, opm: '' },
-  { datum: '05-03-2026', km: 13, van: thuis, naar: 'Markt 1, Middelburg', route: '', soort: 'Zakelijk', prive: 0, opm: 'Overleg leverancier' },
-  { datum: '05-03-2026', km: 13, van: 'Markt 1, Middelburg', naar: thuis, route: '', soort: 'Zakelijk', prive: 0, opm: 'Terugrit' },
-  { datum: '07-03-2026', km: 10, van: thuis, naar: 'Grote Markt 1, Goes', route: '', soort: 'Privé', prive: 10, opm: '' },
-  { datum: '07-03-2026', km: 10, van: 'Grote Markt 1, Goes', naar: thuis, route: '', soort: 'Privé', prive: 10, opm: '' },
+  { datum: '02-03-2027', km: 51, van: thuis, naar: 'Stationsplein 9, Bergen op Zoom', route: '', soort: 'Zakelijk', prive: 0, opm: 'Klantbezoek' },
+  { datum: '02-03-2027', km: 57, van: 'Stationsplein 9, Bergen op Zoom', naar: thuis, route: 'Via Goes, 6 km om voor een pakket', soort: 'Zakelijk', prive: 6, opm: 'Terugrit' },
+  { datum: '03-03-2027', km: 10, van: thuis, naar: 'Stationsplein 1, Goes', route: '', soort: 'Woon-werk', prive: 0, opm: '' },
+  { datum: '03-03-2027', km: 10, van: 'Stationsplein 1, Goes', naar: thuis, route: '', soort: 'Woon-werk', prive: 0, opm: '' },
+  { datum: '05-03-2027', km: 13, van: thuis, naar: 'Markt 1, Middelburg', route: '', soort: 'Zakelijk', prive: 0, opm: 'Overleg leverancier' },
+  { datum: '05-03-2027', km: 13, van: 'Markt 1, Middelburg', naar: thuis, route: '', soort: 'Zakelijk', prive: 0, opm: 'Terugrit' },
+  { datum: '07-03-2027', km: 10, van: thuis, naar: 'Grote Markt 1, Goes', route: '', soort: 'Privé', prive: 10, opm: '' },
+  { datum: '07-03-2027', km: 10, van: 'Grote Markt 1, Goes', naar: thuis, route: '', soort: 'Privé', prive: 10, opm: '' },
 ];
 const START = 48210;
 let stand = START;
@@ -111,7 +111,7 @@ const vragen: Vraag[] = [
     v: 'Welk formulier gebruik ik voor de kilometervergoeding met mijn privéauto?',
     a:
       'Dan volstaat een eenvoudiger km registratie formulier: per zakelijke rit de datum, het vertrek- en ' +
-      'aankomstadres, het aantal kilometers en het doel. Het bedrag is in 2026 € 0,25 per zakelijke kilometer.',
+      'aankomstadres, het aantal kilometers en het doel. Het bedrag is in 2027 € 0,25 per zakelijke kilometer.',
   },
   {
     id: 'app-export',
@@ -139,7 +139,7 @@ const jsonld = [
     description:
       'Een ingevuld voorbeeld van een rittenregistratie met de kolommen die de Belastingdienst vraagt, een leeg formulier om af te drukken en uitleg om het in Excel op te zetten.',
     datePublished: '2026-12-21',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -193,7 +193,7 @@ const inhoud = [
         kunt overnemen, een leeg formulier dat je afdrukt of opslaat als pdf, en de formules om het in Excel
         sluitend te houden.
       </p>
-      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 9 minuten</p>
     </div>
   </section>
 
@@ -218,8 +218,8 @@ const inhoud = [
       <div class="mt-6 rounded-2xl border border-slate-200 p-5">
         <dl id="voorbeeld-auto" class="grid gap-x-8 gap-y-1 text-[15px] sm:grid-cols-3">
           <div><dt class="font-bold text-ink">Merk en type</dt><dd class="text-slate-700">Volkswagen Golf</dd></div>
-          <div><dt class="font-bold text-ink">Kenteken</dt><dd class="text-slate-700">XX-123-X</dd></div>
-          <div><dt class="font-bold text-ink">Periode</dt><dd class="text-slate-700">01-01-2026 t/m 31-12-2026</dd></div>
+          <div><dt class="font-bold text-ink">Kenteken</dt><dd class="text-slate-700">GT-000-X</dd></div>
+          <div><dt class="font-bold text-ink">Periode</dt><dd class="text-slate-700">01-01-2027 t/m 31-12-2027</dd></div>
         </dl>
         <div class="overflow-x-auto">
           <table id="voorbeeld-tabel" class="min-w-[1040px] !text-[14px]">
@@ -376,7 +376,7 @@ const inhoud = [
       </p>
       <ol>
         <li>
-          <strong>Eén tabblad per auto en per jaar.</strong> Noem het bijvoorbeeld “Golf 2026”. Zet merk, type,
+          <strong>Eén tabblad per auto en per jaar.</strong> Noem het bijvoorbeeld “Golf 2027”. Zet merk, type,
           kenteken en periode in de bovenste regels.
         </li>
         <li>
@@ -439,7 +439,7 @@ const inhoud = [
       <h2 id="kilometerregistratie">Km registratie formulier voor een privéauto</h2>
       <p>
         Rijd je zakelijk met je eigen auto, dan heb je geen volledige rittenregistratie met privéritten en
-        tellerstanden nodig. Je onderbouwt dan alleen de zakelijke kilometers, waarvoor in 2026 een bedrag van
+        tellerstanden nodig. Je onderbouwt dan alleen de zakelijke kilometers, waarvoor in 2027 een bedrag van
         € 0,25 per kilometer geldt. In 2024 en 2025 was dat € 0,23. De regeling staat bij de Belastingdienst
         onder <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
         Een kilometerregistratie in Excel kan er dan zo uitzien:
@@ -448,17 +448,17 @@ const inhoud = [
         <table class="min-w-[640px]">
           <thead><tr><th>Datum</th><th>Van</th><th>Naar</th><th>Km</th><th>Doel</th></tr></thead>
           <tbody>
-            <tr><td class="whitespace-nowrap">02-03-2026</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 9, Bergen op Zoom</td><td>51</td><td>Klantbezoek</td></tr>
-            <tr><td class="whitespace-nowrap">02-03-2026</td><td>Stationsplein 9, Bergen op Zoom</td><td>Sloestraat 15, Lewedorp</td><td>51</td><td>Terugrit</td></tr>
-            <tr><td class="whitespace-nowrap">05-03-2026</td><td>Sloestraat 15, Lewedorp</td><td>Markt 1, Middelburg</td><td>13</td><td>Overleg leverancier</td></tr>
-            <tr><td class="whitespace-nowrap">05-03-2026</td><td>Markt 1, Middelburg</td><td>Sloestraat 15, Lewedorp</td><td>13</td><td>Terugrit</td></tr>
+            <tr><td class="whitespace-nowrap">02-03-2027</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 9, Bergen op Zoom</td><td>51</td><td>Klantbezoek</td></tr>
+            <tr><td class="whitespace-nowrap">02-03-2027</td><td>Stationsplein 9, Bergen op Zoom</td><td>Sloestraat 15, Lewedorp</td><td>51</td><td>Terugrit</td></tr>
+            <tr><td class="whitespace-nowrap">05-03-2027</td><td>Sloestraat 15, Lewedorp</td><td>Markt 1, Middelburg</td><td>13</td><td>Overleg leverancier</td></tr>
+            <tr><td class="whitespace-nowrap">05-03-2027</td><td>Markt 1, Middelburg</td><td>Sloestraat 15, Lewedorp</td><td>13</td><td>Terugrit</td></tr>
           </tbody>
         </table>
       </div>
       <p>
         Dat zijn 128 zakelijke kilometers, ofwel 128 × € 0,25 = € 32,00. Reken een heel jaar door met de
         <a href="/kilometervergoeding-berekenen/">rekenhulp voor de kilometervergoeding</a>, of lees op de pagina
-        over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a> voor wie het bedrag geldt.
+        over de <a href="/kilometervergoeding/">kilometervergoeding in 2027</a> voor wie het bedrag geldt.
       </p>
 
       <h2 id="valkuilen">Waar het in Excel misgaat</h2>

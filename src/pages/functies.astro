@@ -6,6 +6,7 @@ import Faq from '../components/Faq.astro';
 import Verder from '../components/Verder.astro';
 import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
+import { appSchema } from '../data/schema';
 import { verwant } from '../data/paginas';
 
 // Alles wat de app vandaag doet, per onderdeel. Bij elke functie staat in welke
@@ -189,9 +190,9 @@ const groepen: Groep[] = [
       {
         titel: 'Bijtelling- en vergoedingsoverzicht',
         tekst:
-          'Bij een auto van de zaak: een schatting van de bijtelling, met het percentage dat in 2026 voor jouw auto ' +
+          'Bij een auto van de zaak: een schatting van de bijtelling, met het percentage dat voor jouw auto ' +
           'geldt. Bij zakelijke kilometers met je eigen auto: het bedrag van de ' +
-          `${lnk('/kilometervergoeding/', 'kilometervergoeding')}, in 2026 € 0,25 per kilometer.`,
+          `${lnk('/kilometervergoeding/', 'kilometervergoeding')}, in 2026 en 2027 € 0,25 per kilometer.`,
         in: [PREMIUM],
       },
     ],
@@ -355,18 +356,7 @@ const niet = [
 const vragen = vragenVan('automatisch', 'gratis', 'export', 'tweede-auto', 'offline', 'eisen');
 
 const jsonld = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Rittenregistratie',
-    operatingSystem: 'Android',
-    applicationCategory: 'BusinessApplication',
-    downloadUrl: SITE.playUrl,
-    url: `${SITE.domein}/functies/`,
-    featureList: groepen.flatMap((g) => g.functies.map((f) => f.titel)),
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-    publisher: { '@type': 'Organization', name: SITE.bedrijf },
-  },
+  appSchema({ featureList: groepen.flatMap((g) => g.functies.map((f) => f.titel)) }),
   faqSchema(vragen),
 ];
 ---

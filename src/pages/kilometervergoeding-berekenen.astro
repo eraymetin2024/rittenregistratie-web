@@ -18,17 +18,17 @@ const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFraction
 const voorbeelden = [2500, 5000, 10000, 15000, 20000, 30000].map((km) => ({
   km: km.toLocaleString('nl-NL'),
   a: euro(km * KM_TARIEF[2025]),
-  b: euro(km * KM_TARIEF[2026]),
-  v: euro(km * (KM_TARIEF[2026] - KM_TARIEF[2025])),
+  b: euro(km * KM_TARIEF[2027]),
+  v: euro(km * (KM_TARIEF[2027] - KM_TARIEF[2025])),
 }));
 
 const vragen: Vraag[] = [
   {
     id: 'hoeveel',
     groep: 'belasting',
-    v: 'Hoeveel is de kilometervergoeding in 2026?',
+    v: 'Hoeveel is de kilometervergoeding in 2027?',
     a:
-      'In 2026 is de onbelaste kilometervergoeding € 0,25 per kilometer. In 2024 en 2025 was dat € 0,23. ' +
+      'In 2027 is de onbelaste kilometervergoeding € 0,25 per kilometer, net als in 2026. In 2024 en 2025 was dat € 0,23. ' +
       'De verhoging geldt met terugwerkende kracht vanaf 1 januari 2026.',
   },
   {
@@ -37,7 +37,7 @@ const vragen: Vraag[] = [
     v: 'Hoe bereken je de kilometervergoeding?',
     a:
       'Vermenigvuldig het aantal zakelijke kilometers met het bedrag per kilometer. Bij 12.000 zakelijke ' +
-      'kilometers in 2026 is dat 12.000 × € 0,25 = € 3.000. Voor woon-werkverkeer reken je de enkele reisafstand ' +
+      'kilometers in 2027 is dat 12.000 × € 0,25 = € 3.000. Voor woon-werkverkeer reken je de enkele reisafstand ' +
       'keer twee, keer het aantal dagen dat je reist.',
   },
   {
@@ -89,9 +89,9 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Kilometervergoeding berekenen 2026: rekenhulp en uitleg',
+    headline: 'Kilometervergoeding berekenen 2027: rekenhulp en uitleg',
     datePublished: '2026-12-21',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -111,7 +111,7 @@ const jsonld = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Kilometervergoeding 2026', item: SITE.domein + '/kilometervergoeding/' },
+      { '@type': 'ListItem', position: 2, name: 'Kilometervergoeding 2027', item: SITE.domein + '/kilometervergoeding/' },
       { '@type': 'ListItem', position: 3, name: 'Kilometervergoeding berekenen', item: SITE.domein + '/kilometervergoeding-berekenen/' },
     ],
   },
@@ -120,8 +120,8 @@ const jsonld = [
 ---
 
 <Layout
-  volledigeTitel="Kilometervergoeding berekenen 2026: rekenhulp (€ 0,25 per km)"
-  description="Bereken je kilometervergoeding voor 2026: zakelijke kilometers of woon-werkverkeer, € 0,25 per km. Met formule en voorbeelden voor zzp’ers en werknemers."
+  volledigeTitel="Kilometervergoeding berekenen 2027: rekenhulp € 0,25 per km"
+  description="Bereken je kilometervergoeding voor 2027 of 2026: zakelijke kilometers of woon-werkverkeer, € 0,25 per km. Met formule en voorbeelden voor zzp en werknemer."
   ogType="article"
   jsonld={jsonld}
 >
@@ -129,16 +129,17 @@ const jsonld = [
     <div class="container-x py-14 lg:py-16">
       <nav aria-label="Kruimelpad" class="text-sm text-zacht">
         <a href="/" class="hover:text-merk">Home</a> ›
-        <a href="/kilometervergoeding/" class="hover:text-merk">Kilometervergoeding 2026</a> ›
+        <a href="/kilometervergoeding/" class="hover:text-merk">Kilometervergoeding 2027</a> ›
         <span class="text-slate-700">Berekenen</span>
       </nav>
       <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
-        Kilometervergoeding berekenen voor 2026
+        Kilometervergoeding berekenen voor 2027 en 2026
       </h1>
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
         Vul je kilometers in en je ziet direct het bedrag. De rekenhulp werkt met de bedragen van de
-        Belastingdienst: € 0,25 per kilometer in 2026, € 0,23 in 2024 en 2025.
+        Belastingdienst: € 0,25 per kilometer in 2027 en 2026, € 0,23 in 2025 en 2024.
       </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027</p>
     </div>
   </section>
 
@@ -163,8 +164,8 @@ const jsonld = [
           <label class="block text-sm font-bold text-slate-700">
             Jaar
             <select id="jaar" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[16px] font-semibold">
-              <option value="2027">2027 (€ 0,25 per km)</option>
-              <option value="2026" selected>2026 (€ 0,25 per km)</option>
+              <option value="2027" selected>2027 (€ 0,25 per km)</option>
+              <option value="2026">2026 (€ 0,25 per km)</option>
               <option value="2025">2025 (€ 0,23 per km)</option>
               <option value="2024">2024 (€ 0,23 per km)</option>
             </select>
@@ -212,7 +213,7 @@ const jsonld = [
         welke brandstof:
       </p>
       <p class="rounded-xl border border-slate-200 bg-mist px-5 py-4 !text-[18px] font-bold text-ink">
-        zakelijke kilometers × € 0,25 = kilometervergoeding 2026
+        zakelijke kilometers × € 0,25 = kilometervergoeding 2027
       </p>
       <p>Voor woon-werkverkeer reken je eerst het aantal kilometers uit:</p>
       <p class="rounded-xl border border-slate-200 bg-mist px-5 py-4 !text-[18px] font-bold text-ink">
@@ -226,12 +227,12 @@ const jsonld = [
       <h2>Voorbeelden: wat levert het op?</h2>
       <p>
         De verhoging van € 0,23 naar € 0,25 lijkt klein, maar loopt op. De laatste kolom laat zien wat je er in
-        2026 bij krijgt ten opzichte van 2025.
+        2026 en 2027 bij krijgt ten opzichte van 2025.
       </p>
       <div class="overflow-x-auto">
         <table>
           <thead>
-            <tr><th>Zakelijke km per jaar</th><th>2025 (€ 0,23)</th><th>2026 (€ 0,25)</th><th>Verschil</th></tr>
+            <tr><th>Zakelijke km per jaar</th><th>2025 (€ 0,23)</th><th>2026 en 2027 (€ 0,25)</th><th>Verschil</th></tr>
           </thead>
           <tbody>
             {voorbeelden.map((r) => (
@@ -244,7 +245,7 @@ const jsonld = [
       <h2>Voor wie geldt welk bedrag?</h2>
       <h3>Zzp’er of eenmanszaak met een privéauto</h3>
       <p>
-        Rijd je zakelijk met je eigen auto, dan trek je in 2026 voor elke zakelijke kilometer € 0,25 af van je
+        Rijd je zakelijk met je eigen auto, dan trek je in 2027 voor elke zakelijke kilometer € 0,25 af van je
         winst. Dat is geen vergoeding die je ontvangt, maar een kostenpost in je administratie. In dat bedrag
         zitten alle autokosten, zoals brandstof, verzekering en onderhoud. Je mag die
         kosten dus niet daarnaast nog eens opvoeren. De Belastingdienst beschrijft dit bij
@@ -258,7 +259,7 @@ const jsonld = [
       </p>
       <h3>Werknemer met een eigen auto</h3>
       <p>
-        Je werkgever mag je in 2026 tot € 0,25 per kilometer onbelast vergoeden, voor zakelijke ritten en voor
+        Je werkgever mag je in 2027 tot € 0,25 per kilometer onbelast vergoeden, voor zakelijke ritten en voor
         woon-werkverkeer. Dat is een maximum en geen recht: wat je krijgt, staat in je cao of arbeidscontract.
         Vergoedt je werkgever meer, dan is het meerdere loon, tenzij het in de vrije ruimte van de
         werkkostenregeling past. De Rijksoverheid legt het uit bij
@@ -287,7 +288,7 @@ const jsonld = [
         </li>
       </ul>
       <p>
-        Doe je in 2026 aangifte over 2025, dan reken je voor dat jaar gewoon met € 0,23. Het bedrag hoort bij het
+        Doe je in 2027 aangifte over 2026, dan reken je met € 0,25. Voor een aangifte over 2025 blijft het € 0,23. Het bedrag hoort bij het
         jaar waarin je reed. In Rittenregistratie.app gaat dat vanzelf: de app rekent per jaar met het bedrag dat
         toen gold.
       </p>
@@ -322,7 +323,7 @@ const jsonld = [
         legt de rit vast terwijl je rijdt, jij kiest na afloop zakelijk, woon-werk of privé. Bovenaan je rittenlijst
         staat het bedrag dat je tot nu toe hebt opgebouwd, en aan het eind van het jaar exporteer je het overzicht
         naar Excel. Lees hoe dat werkt bij <a href="/kilometers-bijhouden/">kilometers bijhouden</a>, of bekijk de
-        achtergrond op de pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>.
+        achtergrond op de pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2027</a>.
       </p>
 
       <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">
@@ -373,3 +374,11 @@ const jsonld = [
     reken();
   })();
 </script>
+
+<style>
+  /* De velden hebben de klasse "block"; zonder deze regel wint die van [hidden]
+     en staan de velden voor zakelijk en woon-werk tegelijk in beeld. */
+  #rekenhulp [hidden] {
+    display: none;
+  }
+</style>

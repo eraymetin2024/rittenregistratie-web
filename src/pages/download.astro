@@ -4,6 +4,7 @@ import Phone from '../components/Phone.astro';
 import Faq from '../components/Faq.astro';
 import { SITE, RELEASE } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
+import { appSchema } from '../data/schema';
 
 const stappen = [
   { t: 'Installeer vanuit Google Play', d: 'De app is gratis en vraagt geen betaalgegevens.' },
@@ -15,16 +16,7 @@ const stappen = [
 const vragen = vragenVan('android-iphone', 'iphone-waarom', 'mist-rit', 'account-nodig', 'nieuwe-telefoon');
 
 const jsonld = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Rittenregistratie',
-    operatingSystem: 'Android',
-    applicationCategory: 'BusinessApplication',
-    softwareVersion: RELEASE.versie,
-    downloadUrl: SITE.playUrl,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-  },
+  appSchema(),
   faqSchema(vragen),
 ];
 ---

@@ -36,7 +36,7 @@ export const PAGINAS: Record<string, Pagina> = {
   },
   vergoeding: {
     href: '/kilometervergoeding/',
-    titel: 'Kilometervergoeding 2026',
+    titel: 'Kilometervergoeding 2027',
     tekst: '€ 0,25 per kilometer: voor wie het geldt en wat je moet bijhouden.',
     verwant: ['berekenen', 'jaar', 'zzp', 'bijhouden', 'belastingdienst', 'app'],
   },

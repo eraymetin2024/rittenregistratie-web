@@ -17,8 +17,8 @@ const BRON = {
 const euro = (n: number) => '€ ' + n.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const voorbeelden = [5000, 10000, 15000, 20000].map((km) => ({
   km: km.toLocaleString('nl-NL'),
-  jaar: euro(km * KM_TARIEF[2026]),
-  maand: euro((km * KM_TARIEF[2026]) / 12),
+  jaar: euro(km * KM_TARIEF[2027]),
+  maand: euro((km * KM_TARIEF[2027]) / 12),
 }));
 
 const vragen: Vraag[] = [
@@ -61,9 +61,9 @@ const vragen: Vraag[] = [
   {
     id: 'bedrag',
     groep: 'belasting',
-    v: 'Hoeveel is een zakelijke kilometer in 2026 waard?',
+    v: 'Hoeveel is een zakelijke kilometer in 2027 waard?',
     a:
-      'In 2026 is het bedrag € 0,25 per zakelijke kilometer met een eigen auto, motor of fiets. In 2024 en 2025 ' +
+      'In 2027 is het bedrag € 0,25 per zakelijke kilometer met een eigen auto, motor of fiets, net als in 2026. In 2024 en 2025 ' +
       'was het € 0,23. Een ondernemer trekt dat bedrag af van de winst. Een werkgever mag het onbelast ' +
       'vergoeden, maar is daartoe niet verplicht.',
   },
@@ -111,7 +111,7 @@ const jsonld = [
     description:
       'Wat je per rit noteert, hoe je zakelijk, woon-werk en privé uit elkaar houdt en vier manieren om kilometers bij te houden: boekje, Excel, kastje of app.',
     datePublished: '2026-12-21',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -134,7 +134,7 @@ const inhoud = [
   ['soorten', 'Zakelijk, woon-werk en privé'],
   ['manieren', 'Vier manieren van bijhouden'],
   ['routine', 'Een routine die je volhoudt'],
-  ['opbrengst', 'Wat het oplevert in 2026'],
+  ['opbrengst', 'Wat het oplevert in 2027'],
   ['werknemer', 'Bijhouden als werknemer'],
   ['app', 'Bijhouden met de app'],
   ['fouten', 'Vijf fouten die geld kosten'],
@@ -143,7 +143,7 @@ const inhoud = [
 ---
 
 <Layout
-  volledigeTitel="Kilometers bijhouden: zakelijke km registratie in 2026"
+  volledigeTitel="Kilometers bijhouden: zakelijke km registratie in 2027"
   description="Kilometers bijhouden voor je aangifte of declaratie: wat je per rit noteert, hoe je zakelijk, woon-werk en privé scheidt en welke manier je een jaar volhoudt."
   ogType="article"
   jsonld={jsonld}
@@ -163,7 +163,7 @@ const inhoud = [
         privéauto volstaat een overzicht van je zakelijke ritten. Met een auto van de zaak heb je een volledige
         rittenregistratie met kilometerstanden nodig.
       </p>
-      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 9 minuten</p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 9 minuten</p>
     </div>
   </section>
 
@@ -172,7 +172,7 @@ const inhoud = [
       <div class="rounded-2xl border border-slate-200 bg-mist p-6">
         <h2 class="!mt-0 !text-xl">In het kort</h2>
         <ul>
-          <li>Een zakelijke kilometer met je eigen auto is in 2026 <strong>€ 0,25</strong> waard, als aftrek of als onbelaste vergoeding.</li>
+          <li>Een zakelijke kilometer met je eigen auto is in 2027 <strong>€ 0,25</strong> waard, als aftrek of als onbelaste vergoeding.</li>
           <li>Met een auto van de zaak voorkom je bijtelling als je aantoont dat je <strong>niet meer dan 500 kilometer privé</strong> per jaar rijdt.</li>
           <li>Noteer per rit <strong>datum, adressen en kilometers</strong>, en bij een auto van de zaak ook de <strong>kilometerstanden</strong>.</li>
           <li>Houd <strong>zakelijk, woon-werk en privé</strong> apart. Woon-werk telt voor de bijtelling als zakelijk en voor de btw als privé.</li>
@@ -186,18 +186,18 @@ const inhoud = [
       </p>
       <h3>Je rijdt zakelijk met je eigen auto</h3>
       <p>
-        Voor elke zakelijke kilometer met een privéauto geldt in 2026 een bedrag van € 0,25. In 2024 en 2025 was
-        dat € 0,23; de verhoging geldt met terugwerkende kracht vanaf 1 januari 2026. Ben je ondernemer, dan trek
+        Voor elke zakelijke kilometer met een privéauto geldt in 2027 een bedrag van € 0,25, net als in 2026. In 2024
+        en 2025 was dat € 0,23. Ben je ondernemer, dan trek
         je dat bedrag af van je winst. Ben je werknemer, dan mag je werkgever het onbelast vergoeden. In beide
         gevallen moet je kunnen laten zien hoeveel kilometer je zakelijk reed. De regeling staat bij de
         Belastingdienst onder
         <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>,
-        en de uitleg op onze pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>.
+        en de uitleg op onze pagina over de <a href="/kilometervergoeding/">kilometervergoeding in 2027</a>.
       </p>
       <h3>Je rijdt in een auto van de zaak</h3>
       <p>
-        Dan gaat het om de bijtelling. Die is in 2026 22% van de cataloguswaarde, of 18% voor een auto zonder
-        CO2-uitstoot, waarvoor voorwaarden gelden. De bijtelling vervalt als je aantoont dat je op jaarbasis niet
+        Dan gaat het om de bijtelling. Die is meestal 22% van de cataloguswaarde; alle percentages staan bij de
+        <a href="/rittenregistratie-2027/#bijtelling">bijtelling in 2027</a>. De bijtelling vervalt als je aantoont dat je op jaarbasis niet
         meer dan 500 kilometer privé rijdt. Dat bewijs lever je met een sluitende rittenregistratie. Wat daarin
         moet staan, lees je op de pagina over de
         <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.
@@ -342,14 +342,14 @@ const inhoud = [
         </li>
       </ul>
 
-      <h2 id="opbrengst">Wat zakelijke kilometers opleveren in 2026</h2>
+      <h2 id="opbrengst">Wat zakelijke kilometers opleveren in 2027</h2>
       <p>
         De rekensom is eenvoudig: zakelijke kilometers × € 0,25. Het bedrag is voor iedereen gelijk, ongeacht de
         auto of de brandstof, en het geldt ook voor een motor of een fiets.
       </p>
       <div class="overflow-x-auto">
         <table>
-          <thead><tr><th>Zakelijke km per jaar</th><th>Bedrag in 2026</th><th>Per maand</th></tr></thead>
+          <thead><tr><th>Zakelijke km per jaar</th><th>Bedrag in 2027</th><th>Per maand</th></tr></thead>
           <tbody>
             {voorbeelden.map((r) => (
               <tr><td class="font-semibold text-ink">{r.km} km</td><td>{r.jaar}</td><td>{r.maand}</td></tr>
@@ -367,7 +367,7 @@ const inhoud = [
 
       <h2 id="werknemer">Kilometers bijhouden als werknemer</h2>
       <p>
-        Rijd je voor je werk in je eigen auto, dan mag je werkgever je in 2026 tot € 0,25 per kilometer onbelast
+        Rijd je voor je werk in je eigen auto, dan mag je werkgever je in 2027 tot € 0,25 per kilometer onbelast
         vergoeden. Dat is een maximum en geen recht. Of je iets krijgt en hoeveel, staat in je cao of je
         arbeidscontract. Werkgevers vragen bij een declaratie vaak om een overzicht per rit, met datum,
         bestemming en kilometers. Een maandoverzicht uit Excel of uit een app kun je daarvoor gebruiken.

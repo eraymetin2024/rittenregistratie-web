@@ -1,7 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE } from '../consts';
+import { SITE, PRIJZEN, RELEASE } from '../consts';
+
+// Eén tabel met de harde feiten, voor lezers die snel willen weten wat dit is.
+const feiten: [string, string][] = [
+  ['Naam', 'Rittenregistratie.app, in Google Play: Rittenregistratie & Bijtelling'],
+  ['Maker', `${SITE.bedrijf}, Lewedorp (KvK ${SITE.kvk})`],
+  ['Wat het doet', 'Ritten vastleggen met datum, tijden, adressen en kilometerstanden, en indelen als zakelijk, woon-werk of privé'],
+  ['Voor wie', 'Zzp’ers, ondernemers en werknemers met een auto van de zaak'],
+  ['Platform', 'Android. Er is geen iPhone-versie'],
+  ['Gratis versie', 'Onbeperkt zelf ritten invoeren, tien automatische ritten per maand, Excel-export, één voertuig'],
+  ['Premium', `${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar, inclusief btw`],
+  ['Talen', 'Negen, waaronder Nederlands, Engels en Duits'],
+  ['Huidige versie', `${RELEASE.versie}, ${RELEASE.datum}`],
+  ['Keurmerk', 'Geen. De app is onafhankelijk en niet verbonden aan de Belastingdienst'],
+];
 
 const jsonld = {
   '@context': 'https://schema.org',
@@ -65,6 +79,17 @@ const jsonld = {
           <a href="/prijzen/">Premium</a>, een abonnement via Google Play. In de app staan geen advertenties
           en we verkopen je gegevens niet.
         </p>
+
+        <h2 id="feiten">De app in feiten</h2>
+        <div class="overflow-x-auto">
+          <table>
+            <tbody>
+              {feiten.map(([wat, feit]) => (
+                <tr><td class="font-semibold text-ink">{wat}</td><td>{feit}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         <h2>Waar we eerlijk over willen zijn</h2>
         <ul>

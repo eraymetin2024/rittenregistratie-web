@@ -35,9 +35,9 @@ const vragen: Vraag[] = [
     groep: 'betalen',
     v: 'Bestaat er een km registratie kastje zonder abonnement?',
     a:
-      'Dat verschilt per leverancier. Een kastje stuurt zijn ritten door via een simkaart en toont ze in een ' +
-      'portaal, en daar hoort meestal een abonnement bij. Wil je geen hardware en geen vaste kosten, dan is ' +
-      'een app met een gratis versie het alternatief. Bij ons zijn dat tien automatisch vastgelegde ritten per ' +
+      'Ja, die bestaan. Je koopt het kastje dan eenmalig. Vraag wel wat er met de dataverbinding en het portaal ' +
+      'gebeurt: soms betaal je die vooraf voor een bepaalde periode. Wil je geen hardware en geen vaste kosten, ' +
+      'dan is een app met een gratis versie het alternatief. Bij ons zijn dat tien automatisch vastgelegde ritten per ' +
       'maand, onbeperkt zelf invoeren en de Excel-export.',
   },
   {
@@ -94,7 +94,7 @@ const jsonld = [
     url: SITE.domein + '/rittenregistratie-kastje/',
     description:
       'Wat een rittenregistratie kastje is, hoe het werkt, hoe de kosten zijn opgebouwd en wanneer een app op je telefoon genoeg is.',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
   },
@@ -119,6 +119,7 @@ const inhoud = [
   ['soorten', 'Welke soorten er zijn'],
   ['werking', 'Hoe het werkt'],
   ['kosten', 'Wat het kost'],
+  ['zonder-abonnement', 'Kastje zonder abonnement'],
   ['vergelijking', 'Kastje of app'],
   ['wanneer-kastje', 'Wanneer een kastje beter is'],
   ['wanneer-app', 'Wanneer een app genoeg is'],
@@ -130,8 +131,8 @@ const inhoud = [
 ---
 
 <Layout
-  volledigeTitel="Rittenregistratie kastje of app: de verschillen op een rij"
-  description="Rittenregistratie kastje nodig? Lees hoe een km registratie kastje werkt, hoe de kosten zijn opgebouwd en wanneer een app op je telefoon genoeg is."
+  volledigeTitel="Rittenregistratie kastje zonder abonnement, of een app?"
+  description="Kan een rittenregistratie kastje zonder abonnement? Ja, maar let op de kosten voor data en portaal. Lees hoe het werkt en wanneer een app genoeg is."
   ogType="article"
   jsonld={jsonld}
 >
@@ -150,7 +151,7 @@ const inhoud = [
         abonnement voor. Voor een wagenpark is dat vaak de juiste keuze. Rijd je alleen in je eigen auto, dan doet
         een app op je telefoon hetzelfde werk. Deze pagina zet de twee naast elkaar.
       </p>
-      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 8 minuten</p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 8 minuten</p>
     </div>
   </section>
 
@@ -241,6 +242,28 @@ const inhoud = [
         er niet bij nodig. Wat je voor welk bedrag krijgt, staat op de pagina met <a href="/prijzen/">prijzen</a>.
       </p>
 
+      <h2 id="zonder-abonnement">Rittenregistratie kastje zonder abonnement: kan dat?</h2>
+      <p>
+        Ja. Er zijn leveranciers die een kastje verkopen voor een eenmalig bedrag, zonder maandelijks abonnement. Het
+        kastje moet zijn ritten wel ergens kwijt, en daar zit het verschil. Je komt drie vormen tegen:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="min-w-[560px]">
+          <thead><tr><th>Vorm</th><th>Hoe het werkt</th><th>Waar je op let</th></tr></thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Eenmalig kopen, data inbegrepen</td><td>De aanschafprijs dekt ook de verbinding en het portaal</td><td>Hoe lang “inbegrepen” of “levenslang” precies duurt</td></tr>
+            <tr><td class="font-semibold text-ink">Eenmalig kopen, dienst vooraf betaald</td><td>Je koopt de verbinding en het portaal voor een periode</td><td>Wat verlengen kost, en of je daarna nog bij je ritten kunt</td></tr>
+            <tr><td class="font-semibold text-ink">Gps-logger zonder simkaart</td><td>Het kastje bewaart de ritten, jij leest ze uit op de computer</td><td>Of de software nog werkt op jouw computer, en hoe vaak je moet uitlezen</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Reken daarom niet met de aanschafprijs maar met de totale kosten over drie jaar. Tel het kastje, de inbouw en
+        de verlenging bij elkaar op, per auto. Gaat het je vooral om geen vaste kosten, dan kan het ook zonder kastje:
+        met onze app leg je <a href="/gratis-rittenregistratie-app/">gratis en zonder abonnement</a> tien ritten per
+        maand automatisch vast en voer je de rest onbeperkt zelf in.
+      </p>
+
       <h2 id="vergelijking">Kastje of app: de vergelijking</h2>
       <p>
         In de rechterkolom staat wat voor Rittenregistratie.app geldt. Andere apps kunnen op punten afwijken.
@@ -304,7 +327,7 @@ const inhoud = [
           <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> nodig;
         </li>
         <li>
-          <strong>zakelijke ritten maakt met je eigen auto.</strong> In 2026 is de
+          <strong>zakelijke ritten maakt met je eigen auto.</strong> In 2027 is de
           <a href="/kilometervergoeding/">kilometervergoeding</a> € 0,25 per kilometer, en daarvoor moet je kunnen
           laten zien welke ritten je reed;
         </li>

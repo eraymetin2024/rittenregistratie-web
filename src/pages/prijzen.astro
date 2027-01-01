@@ -4,6 +4,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Faq from '../components/Faq.astro';
 import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
+import { appSchema } from '../data/schema';
 
 // Wat er in welke versie zit. Dezelfde indeling als in de app.
 const rijen: [string, string | boolean, string | boolean][] = [
@@ -24,36 +25,7 @@ const prijsVragen = vragenVan('kosten', 'factuur', 'zakelijk', 'opzeggen', 'geld
 // Bewust geen Product: dat is voor pagina's waar je direct afrekent, en Google eist dan
 // een productfoto, verzendkosten en retourbeleid. Premium koop je in de app via Google Play.
 const jsonld = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Rittenregistratie',
-    operatingSystem: 'Android',
-    applicationCategory: 'BusinessApplication',
-    downloadUrl: SITE.playUrl,
-    description:
-      'Rittenregistratie app voor Android. Gratis met Excel-export; Premium legt onbeperkt automatisch ritten vast, met PDF-rapport, maandrapport per mail, meerdere voertuigen en back-up.',
-    publisher: { '@type': 'Organization', name: SITE.bedrijf },
-    offers: [
-      { '@type': 'Offer', name: 'Gratis versie', price: '0', priceCurrency: 'EUR' },
-      {
-        '@type': 'Offer',
-        name: 'Premium per jaar',
-        price: '39.99',
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/InStock',
-        url: `${SITE.domein}/prijzen/`,
-      },
-      {
-        '@type': 'Offer',
-        name: 'Premium per maand',
-        price: '4.99',
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/InStock',
-        url: `${SITE.domein}/prijzen/`,
-      },
-    ],
-  },
+  appSchema({ premium: true }),
   faqSchema(prijsVragen),
 ];
 ---

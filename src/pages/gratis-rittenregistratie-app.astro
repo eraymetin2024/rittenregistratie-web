@@ -140,7 +140,7 @@ const jsonld = [
     url: `${SITE.domein}/gratis-rittenregistratie-app/`,
     description: beschrijving,
     inLanguage: 'nl-NL',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     isPartOf: { '@type': 'WebSite', name: SITE.naam, url: SITE.domein },
   },
   {
@@ -164,6 +164,7 @@ const inhoud = [
   ['premium', 'Wat alleen in Premium zit'],
   ['vergelijking', 'Gratis en Premium naast elkaar'],
   ['zonder-abonnement', 'Zonder abonnement'],
+  ['zonder-cloud', 'Zonder account en zonder cloud'],
   ['belastingdienst', 'Genoeg voor de Belastingdienst?'],
   ['voor-wie', 'Gratis of Premium: voor wie?'],
   ['excel', 'Gratis app of Excel'],
@@ -193,7 +194,7 @@ const inhoud = [
         gratis is, wat alleen in Premium zit en voor wie de gratis versie genoeg is.
       </p>
       <StoreBadges class="mt-8" />
-      <p class="mt-5 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 8 minuten</p>
+      <p class="mt-5 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 8 minuten</p>
     </div>
   </section>
 
@@ -329,6 +330,23 @@ const inhoud = [
         <a href="/rittenregistratie-kastje/">rittenregistratie met een kastje</a>.
       </p>
 
+      <h2 id="zonder-cloud">Rittenregistratie zonder account en zonder cloud</h2>
+      <p>
+        Maak je geen account aan, dan staan je ritten alleen op je eigen telefoon. Ze komen niet op onze servers. Pas
+        als je zelf een account maakt voor de back-up, staat er ook een kopie op onze servers in de EU.
+      </p>
+      <p>
+        Een rit vastleggen werkt ook zonder internet. Voor een paar dingen maakt de app wel verbinding. Om een adres
+        bij een rit te zoeken, stuurt hij de coördinaten naar OpenStreetMap, en bij het toevoegen van je auto het
+        kenteken naar de RDW. Daarnaast verwerkt de app
+        foutmeldingen en gebruiksstatistieken; adressen, routes en kentekens zitten niet in die statistieken. Het
+        hele overzicht staat in het <a href="/privacy/">privacybeleid</a>.
+      </p>
+      <p>
+        Houd er rekening mee dat lokaal opslaan ook betekent dat jij de enige bent met een kopie. Raakt je telefoon
+        kwijt, dan zijn de ritten weg. Exporteer daarom elke maand naar Excel en bewaar dat bestand ergens anders.
+      </p>
+
       <h2 id="belastingdienst">Is een gratis rittenregistratie app genoeg voor de Belastingdienst?</h2>
       <p>
         De Belastingdienst kijkt naar je administratie en niet naar wat je ervoor betaald hebt. De vorm is vrij:
@@ -348,9 +366,8 @@ const inhoud = [
       </p>
       <p>
         Rijd je in een auto van de zaak en wil je geen bijtelling, dan moet je kunnen aantonen dat je op jaarbasis
-        niet meer dan 500 kilometer privé rijdt. In 2026 is de bijtelling 22% van de cataloguswaarde, of 18% voor
-        een auto zonder CO2-uitstoot, waarvoor voorwaarden gelden; de percentages staan bij de
-        <a href={BRON.bijtelling} target="_blank" rel="noopener">Belastingdienst</a>. Voor dat bewijs moeten alle
+        niet meer dan 500 kilometer privé rijdt. De bijtelling is meestal 22% van de cataloguswaarde; alle percentages
+        staan bij de <a href="/rittenregistratie-2027/#bijtelling">bijtelling in 2027</a>. Voor dat bewijs moeten alle
         ritten in je registratie staan, ook de privéritten. Hoe dat werkt, lees je bij de
         <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>.
       </p>
@@ -383,7 +400,7 @@ const inhoud = [
       </ul>
       <p>
         Een rekensom ter vergelijking. Premium per jaar kost {PRIJZEN.jaar}. Vergeet je in een jaar 120 zakelijke
-        kilometers te noteren, dan loop je in 2026 bij € 0,25 per kilometer € 30 aan aftrek of vergoeding mis.
+        kilometers te noteren, dan loop je in 2027 bij € 0,25 per kilometer € 30 aan aftrek of vergoeding mis.
         Ben je zzp’er, kijk dan ook bij <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>. Een bredere
         vergelijking van apps staat bij de <a href="/beste-rittenregistratie-app/">beste rittenregistratie app</a>.
       </p>

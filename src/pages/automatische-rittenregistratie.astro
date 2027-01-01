@@ -89,7 +89,7 @@ const jsonld = [
     description:
       'Hoe automatische rittenregistratie werkt: je Android-telefoon herkent een rit aan beweging, gps en de Bluetooth van je auto. Wat je instelt en waar de grenzen liggen.',
     datePublished: '2026-06-14',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -114,6 +114,7 @@ const jsonld = [
 const inhoud = [
   ['wat-is', 'Wat het is'],
   ['herkennen', 'Hoe je telefoon een rit herkent'],
+  ['gps', 'Rittenregistratie via gps'],
   ['vastgelegd', 'Wat er per rit wordt vastgelegd'],
   ['instellen', 'Instellen op Android'],
   ['accu', 'Je accu'],
@@ -147,7 +148,7 @@ const inhoud = [
         tijden, adressen en afstand. Jij kiest na afloop alleen nog of de rit zakelijk, woon-werk of privé was.
         Op deze pagina lees je hoe dat herkennen werkt, wat je moet instellen en waar de grenzen liggen.
       </p>
-      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 8 minuten</p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 8 minuten</p>
     </div>
   </section>
 
@@ -233,6 +234,22 @@ const inhoud = [
           </tbody>
         </table>
       </div>
+
+      <h2 id="gps">Rittenregistratie via gps, zonder kastje</h2>
+      <p>
+        Voor een rittenregistratie met gps heb je geen apparaat in de auto nodig. In je telefoon zit al een
+        gps-ontvanger. De app gebruikt die om het begin, de route, het einde en de afstand van de rit te bepalen, en
+        zoekt bij de coördinaten het adres op.
+      </p>
+      <ul>
+        <li><strong>Wat gps goed kan:</strong> de route, de tijden en de afstand vastleggen zonder dat je iets opschrijft.</li>
+        <li><strong>Wat gps niet weet:</strong> de stand van de kilometerteller, en of de rit zakelijk of privé was. De app laat de kilometerstand meelopen met de gemeten afstand; het soort rit kies jij.</li>
+        <li><strong>Waar gps minder werkt:</strong> in een parkeergarage of tunnel is er tijdelijk geen ontvangst. Kijk na zo’n rit of het adres klopt.</li>
+      </ul>
+      <p>
+        Wil je dat de auto zelf registreert, ook als je telefoon thuis ligt, dan heb je wel een
+        <a href="/rittenregistratie-kastje/">rittenregistratie kastje</a> met een eigen gps nodig.
+      </p>
 
       <h2 id="vastgelegd">Wat de app per rit vastlegt, en wat jij nog doet</h2>
       <div class="mt-6 grid items-start gap-8 sm:grid-cols-[220px_1fr]">
@@ -410,7 +427,7 @@ const inhoud = [
       <ul>
         <li><a href="/rittenregistratie-belastingdienst/">Rittenregistratie en de Belastingdienst</a>: welke gegevens erin moeten staan.</li>
         <li><a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a>: voor werknemers met een auto van de zaak.</li>
-        <li><a href="/kilometervergoeding/">Kilometervergoeding 2026</a>: € 0,25 per zakelijke kilometer met je eigen auto.</li>
+        <li><a href="/kilometervergoeding/">Kilometervergoeding 2027</a>: € 0,25 per zakelijke kilometer met je eigen auto.</li>
       </ul>
 
       <div class="mt-10 rounded-2xl border border-slate-200 bg-mist p-6">

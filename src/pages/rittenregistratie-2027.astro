@@ -8,6 +8,9 @@ import { SITE, KM_TARIEF } from '../consts';
 import { faqSchema, type Vraag } from '../data/vragen';
 
 const BRON = {
+  bijtelling26: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  nieuwsbrief: 'https://download.belastingdienst.nl/belastingdienst/docs/nieuwsbrief-loonheffingen-2027-lh2091t73fd.pdf',
+  anwb: 'https://www.anwb.nl/auto/autobelastingen/bijtelling-elektrische-auto',
   sluitend: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-van-de-werkgever/content/hoe-houd-ik-een-sluitende-rittenregistratie-bij',
   verklaring: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/personeel-en-loon/content/verklaring-geen-privegebruik-auto-aanvragen-wijzigen-intrekken',
   bewaren: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/btw/administratie_bijhouden/administratie_bewaren/administratie_bewaren',
@@ -84,7 +87,7 @@ const jsonld = [
     description:
       'Je rittenregistratie voor 2027 beginnen: de kilometerstand van 1 januari, 2026 afsluiten, het bedrag per kilometer en wat je per rit vastlegt.',
     datePublished: '2026-12-31',
-    dateModified: '2026-12-31',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -106,6 +109,7 @@ const inhoud = [
   ['vandaag', 'Vandaag: vijf minuten werk'],
   ['afsluiten', '2026 afsluiten'],
   ['bedragen', 'De bedragen van 2027'],
+  ['bijtelling', 'Bijtelling in 2027'],
   ['per-rit', 'Wat je per rit vastlegt'],
   ['auto', 'Eigen auto of auto van de zaak'],
   ['januari', 'De eerste maand'],
@@ -135,7 +139,7 @@ const inhoud = [
         rit vastlegt, hoeft aan het eind van 2027 niets te reconstrueren. Hieronder staat wat je vandaag doet,
         hoe je 2026 afsluit en welke bedragen er in 2027 gelden.
       </p>
-      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 31 december 2026 · Leestijd ongeveer 5 minuten</p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 5 minuten</p>
     </div>
   </section>
 
@@ -211,9 +215,32 @@ const inhoud = [
         <a href="/kilometervergoeding-berekenen/">rekenhulp</a>.
       </p>
       <p>
-        De grens voor privégebruik van een auto van de zaak blijft 500 kilometer per kalenderjaar. Rijd je
-        elektrisch en krijg je in 2027 een andere auto, vraag dan je leasemaatschappij of boekhouder welk
-        percentage bijtelling daarvoor geldt. Dat hangt af van het jaar waarin de auto voor het eerst op naam kwam.
+        De grens voor privégebruik van een auto van de zaak blijft 500 kilometer per kalenderjaar. Kun je
+        dat niet aantonen, dan geldt de bijtelling.
+      </p>
+
+      <h3 id="bijtelling">Bijtelling in 2027</h3>
+      <p>
+        De bijtelling is een percentage van de waarde van de auto dat bij je inkomen wordt opgeteld. Welk percentage
+        geldt, hangt af van de aandrijving, de leeftijd en het jaar van eerste toelating.
+      </p>
+      <div class="overflow-x-auto">
+        <table>
+          <thead><tr><th>Auto</th><th>Bijtelling in 2027</th></tr></thead>
+          <tbody>
+            <tr><td class="font-semibold text-ink">Benzine, diesel of hybride</td><td>22% van de cataloguswaarde</td></tr>
+            <tr><td class="font-semibold text-ink">Volledig elektrisch, voor het eerst toegelaten in 2027</td><td>20% over de eerste € 30.000, daarboven 22%</td></tr>
+            <tr><td class="font-semibold text-ink">Volledig elektrisch, voor het eerst toegelaten in 2026</td><td>18% over de eerste € 30.000, daarboven 22%</td></tr>
+            <tr><td class="font-semibold text-ink">Youngtimer van de werkgever, vanaf 17 jaar</td><td>35% van de waarde in het economisch verkeer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Het lagere percentage voor een elektrische auto geldt 60 maanden. Voor auto’s op waterstof, voor oudere
+        elektrische auto’s en voor youngtimers die je al in 2025 had, gelden aparte regels. Bronnen: de Belastingdienst over
+        <a href={BRON.bijtelling26} target="_blank" rel="noopener">de bijtelling in 2026</a> en over
+        <a href={BRON.nieuwsbrief} target="_blank" rel="noopener">youngtimers in 2027</a>, en de ANWB over
+        <a href={BRON.anwb} target="_blank" rel="noopener">de bijtelling voor elektrische auto’s in 2027</a>.
       </p>
 
       <p>

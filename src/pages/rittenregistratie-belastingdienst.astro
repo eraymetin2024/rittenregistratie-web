@@ -111,7 +111,7 @@ const jsonld = [
     description:
       'Welke gegevens de Belastingdienst in een rittenregistratie vraagt, wanneer een registratie sluitend is, hoe de grens van 500 kilometer werkt en waar een controle op let.',
     datePublished: '2026-12-21',
-    dateModified: '2026-12-21',
+    dateModified: '2027-01-01',
     inLanguage: 'nl-NL',
     author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
     publisher: { '@type': 'Organization', name: SITE.bedrijf },
@@ -147,7 +147,7 @@ const inhoud = [
 ---
 
 <Layout
-  volledigeTitel="Rittenregistratie Belastingdienst: eisen en voorbeeld 2026"
+  volledigeTitel="Rittenregistratie Belastingdienst: eisen en voorbeeld 2027"
   description="Rittenregistratie voor de Belastingdienst: welke gegevens per rit erin moeten staan, wanneer hij sluitend is, de grens van 500 km en waar een controle op let."
   ogType="article"
   jsonld={jsonld}
@@ -167,7 +167,7 @@ const inhoud = [
         zelf kiezen, de inhoud ligt vast. Hieronder staat welke gegevens erin horen, wanneer een registratie
         sluitend is en waar een controle op let.
       </p>
-      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 21 december 2026 · Leestijd ongeveer 10 minuten</p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 1 januari 2027 · Leestijd ongeveer 10 minuten</p>
     </div>
   </section>
 
@@ -192,10 +192,9 @@ const inhoud = [
       <h3>Je rijdt in een auto van de zaak en wilt geen bijtelling</h3>
       <p>
         Mag je een auto van de zaak ook privé gebruiken, dan telt de Belastingdienst een percentage van de
-        cataloguswaarde bij je inkomen. In 2026 is dat 22%, of 18% voor een auto zonder CO2-uitstoot, waarvoor
-        voorwaarden gelden. Voor auto’s ouder dan 16 jaar geldt een verhoogde bijtelling. De percentages staan bij
-        de Belastingdienst op de pagina over de
-        <a href={BRON.bijtelling} target="_blank" rel="noopener">bijtelling privégebruik auto in 2026</a>.
+        cataloguswaarde bij je inkomen. In 2027 is dat 22%. Voor een volledig elektrische auto die in 2027 voor het eerst is
+        toegelaten, is het 20% over de eerste € 30.000. Voor youngtimers geldt een andere berekening. De
+        percentages en de bronnen staan bij de <a href="/rittenregistratie-2027/#bijtelling">bijtelling in 2027</a>.
       </p>
       <p>
         Die bijtelling vervalt als je aantoont dat je op jaarbasis niet meer dan 500 kilometer privé rijdt. Het
@@ -210,7 +209,7 @@ const inhoud = [
       </p>
       <h3>Je rijdt zakelijk met je privéauto</h3>
       <p>
-        Dan gaat het niet om bijtelling maar om de kilometervergoeding. In 2026 is dat € 0,25 per zakelijke
+        Dan gaat het niet om bijtelling maar om de kilometervergoeding. In 2027 is dat € 0,25 per zakelijke
         kilometer. Je hebt dan geen volledige rittenregistratie met alle privéritten nodig, wel een overzicht van
         de zakelijke ritten. Dat staat <a href="#kilometerregistratie">verderop</a> uitgelegd.
       </p>
@@ -287,7 +286,7 @@ const inhoud = [
       <h2 id="voorbeeld">Voorbeeld van een correcte rittenregistratie</h2>
       <p>
         Zo zien vier ritten eruit als alles erin staat. De auto is in dit voorbeeld een Volkswagen Golf met
-        kenteken XX-123-X, in gebruik van 1 januari tot en met 31 december 2026.
+        kenteken GT-000-X, in gebruik van 1 januari tot en met 31 december 2027.
       </p>
       <div class="overflow-x-auto">
         <table class="min-w-[720px]">
@@ -297,10 +296,10 @@ const inhoud = [
             </tr>
           </thead>
           <tbody>
-            <tr><td>02-03-2026</td><td>48210</td><td>48261</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 9, Bergen op Zoom</td><td>Zakelijk</td><td>0</td></tr>
-            <tr><td>02-03-2026</td><td>48261</td><td>48318</td><td>Stationsplein 9, Bergen op Zoom</td><td>Sloestraat 15, Lewedorp</td><td>Zakelijk, 6 km om</td><td>6</td></tr>
-            <tr><td>03-03-2026</td><td>48318</td><td>48328</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 1, Goes</td><td>Woon-werk</td><td>0</td></tr>
-            <tr><td>03-03-2026</td><td>48328</td><td>48338</td><td>Stationsplein 1, Goes</td><td>Sloestraat 15, Lewedorp</td><td>Woon-werk</td><td>0</td></tr>
+            <tr><td>02-03-2027</td><td>48210</td><td>48261</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 9, Bergen op Zoom</td><td>Zakelijk</td><td>0</td></tr>
+            <tr><td>02-03-2027</td><td>48261</td><td>48318</td><td>Stationsplein 9, Bergen op Zoom</td><td>Sloestraat 15, Lewedorp</td><td>Zakelijk, 6 km om</td><td>6</td></tr>
+            <tr><td>03-03-2027</td><td>48318</td><td>48328</td><td>Sloestraat 15, Lewedorp</td><td>Stationsplein 1, Goes</td><td>Woon-werk</td><td>0</td></tr>
+            <tr><td>03-03-2027</td><td>48328</td><td>48338</td><td>Stationsplein 1, Goes</td><td>Sloestraat 15, Lewedorp</td><td>Woon-werk</td><td>0</td></tr>
           </tbody>
         </table>
       </div>
@@ -389,8 +388,7 @@ const inhoud = [
       <h2 id="kilometerregistratie">Kilometerregistratie bij een privéauto</h2>
       <p>
         Rijd je zakelijk met je eigen auto, dan is er geen bijtelling en geen grens van 500 kilometer. Wel is er
-        een bedrag per zakelijke kilometer: € 0,25 in 2026, en € 0,23 in 2024 en 2025. De verhoging geldt met
-        terugwerkende kracht vanaf 1 januari 2026. Een ondernemer trekt dat bedrag af van de winst. Een werkgever
+        een bedrag per zakelijke kilometer: € 0,25 in 2027 en 2026, en € 0,23 in 2025 en 2024. Een ondernemer trekt dat bedrag af van de winst. Een werkgever
         mag het onbelast vergoeden; voor een werknemer is het een maximum en geen recht. De regeling staat bij de
         Belastingdienst onder
         <a href={BRON.privevervoer} target="_blank" rel="noopener">zakelijk gebruik privévervoermiddel 2026</a>.
@@ -399,7 +397,7 @@ const inhoud = [
         Om dat bedrag te onderbouwen houd je een kilometerregistratie bij: per zakelijke rit de datum, het
         vertrek- en aankomstadres en het aantal kilometers. Zet er ook bij voor wie of waarvoor je reed. Dat
         maakt een rit controleerbaar als iemand er later naar vraagt. De achtergrond staat op de pagina over de
-        <a href="/kilometervergoeding/">kilometervergoeding in 2026</a>, en met de
+        <a href="/kilometervergoeding/">kilometervergoeding in 2027</a>, en met de
         <a href="/kilometervergoeding-berekenen/">rekenhulp</a> zie je wat het per jaar oplevert.
       </p>
 

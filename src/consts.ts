@@ -38,7 +38,7 @@ export const TOPICS = [
   { label: 'Rittenregistratie Excel', href: '/rittenregistratie-excel/' },
   { label: 'Rittenregistratie kastje', href: '/rittenregistratie-kastje/' },
   { label: 'Kilometers bijhouden', href: '/kilometers-bijhouden/' },
-  { label: 'Kilometervergoeding 2026', href: '/kilometervergoeding/' },
+  { label: 'Kilometervergoeding 2027', href: '/kilometervergoeding/' },
   { label: 'Beste rittenregistratie app', href: '/beste-rittenregistratie-app/' },
   { label: 'Verklaring geen privégebruik auto', href: '/verklaring-geen-privegebruik-auto/' },
   { label: 'Kilometervergoeding berekenen', href: '/kilometervergoeding-berekenen/' },

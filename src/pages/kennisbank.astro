@@ -12,7 +12,7 @@ const groepen = [
   },
   {
     titel: 'Kilometervergoeding',
-    tekst: 'Het bedrag per kilometer in 2026, uitrekenen wat het oplevert en hoe je het onderbouwt.',
+    tekst: 'Het bedrag per kilometer in 2027, uitrekenen wat het oplevert en hoe je het onderbouwt.',
     sleutels: ['vergoeding', 'berekenen', 'bijhouden'],
   },
   {
@@ -28,9 +28,9 @@ const groepen = [
 ];
 
 const cijfers = [
-  ['€ 0,25', 'per zakelijke kilometer in 2026', '/kilometervergoeding/'],
+  ['€ 0,25', 'per zakelijke kilometer in 2027', '/kilometervergoeding/'],
   ['500 km', 'privé per jaar is de grens voor de bijtelling', '/verklaring-geen-privegebruik-auto/'],
-  ['22%', 'bijtelling, of 18% zonder CO2-uitstoot', '/rittenregistratie-belastingdienst/'],
+  ['22%', 'bijtelling in 2027, met een lager percentage voor nieuwe elektrische auto’s', '/rittenregistratie-2027/#bijtelling'],
   ['7 jaar', 'bewaar je de administratie', '/rittenregistratie-belastingdienst/'],
 ];
 
@@ -58,7 +58,7 @@ const jsonld = [
 
 <Layout
   title="Kennisbank rittenregistratie"
-  description="Alles over rittenregistratie op één plek: de eisen van de Belastingdienst, de verklaring geen privégebruik, de kilometervergoeding van 2026 en apps."
+  description="Alles over rittenregistratie op één plek: de eisen van de Belastingdienst, de verklaring geen privégebruik, de kilometervergoeding van 2027 en apps."
   jsonld={jsonld}
 >
   <section class="aurora">
@@ -68,15 +68,15 @@ const jsonld = [
         Rittenregistratie, uitgelegd in gewone taal
       </h1>
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
-        Veertien artikelen over de regels, de kilometervergoeding en de manieren om je ritten bij te houden.
-        Geschreven voor zzp’ers en werknemers met een auto van de zaak, met de bedragen van 2026 en een
+        Vijftien artikelen over de regels, de kilometervergoeding en de manieren om je ritten bij te houden.
+        Geschreven voor zzp’ers en werknemers met een auto van de zaak, met de bedragen van 2027 en een
         verwijzing naar de bron bij de overheid.
       </p>
     </div>
   </section>
 
   <section class="container-x py-12">
-    <h2 class="text-2xl font-extrabold">De cijfers van 2026</h2>
+    <h2 class="text-2xl font-extrabold">De cijfers van 2027</h2>
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cijfers.map(([getal, tekst, href]) => (
         <a href={href} class="group rounded-2xl border border-slate-200 p-6 transition-colors hover:border-merk">

@@ -264,9 +264,9 @@ export const VRAGEN: Vraag[] = [
   {
     id: 'kmvergoeding',
     groep: 'belasting',
-    v: 'Hoeveel is de kilometervergoeding in 2026?',
+    v: 'Hoeveel is de kilometervergoeding in 2027?',
     a:
-      'In 2026 is dat € 0,25 per zakelijke kilometer. In 2024 en 2025 was het € 0,23. Als ondernemer ' +
+      'In 2027 is dat € 0,25 per zakelijke kilometer, net als in 2026. In 2024 en 2025 was het € 0,23. Als ondernemer ' +
       'trek je dat bedrag af van je winst voor zakelijke ritten met je privéauto; een werkgever mag ' +
       'hetzelfde bedrag onbelast vergoeden. De app rekent per jaar met het bedrag dat toen gold.',
   },
