@@ -14,25 +14,31 @@ export const PAGINAS: Record<string, Pagina> = {
     href: '/rittenregistratie-2027/',
     titel: 'Rittenregistratie 2027',
     tekst: 'Op 1 januari goed beginnen: de kilometerstand, de bedragen en een checklist.',
-    verwant: ['belastingdienst', 'bijhouden', 'vergoeding', 'excel', 'app', 'verklaring'],
+    verwant: ['bijtelling', 'belastingdienst', 'bijhouden', 'vergoeding', 'excel', 'verklaring'],
+  },
+  bijtelling: {
+    href: '/bijtelling-berekenen/',
+    titel: 'Bijtelling berekenen 2027',
+    tekst: 'Rekenhulp voor de auto van de zaak: benzine, hybride, elektrisch of youngtimer.',
+    verwant: ['verklaring', 'jaar', 'belastingdienst', 'eindheffing', 'zzp', 'bijhouden'],
   },
   eindheffing: {
     href: '/pseudo-eindheffing-berekenen/',
     titel: 'Pseudo-eindheffing berekenen',
     tekst: 'Voor werkgevers: de 12% over fossiele auto’s van de zaak in 2027, per maand uitgerekend.',
-    verwant: ['verklaring', 'jaar', 'belastingdienst', 'software', 'berekenen', 'bijhouden'],
+    verwant: ['bijtelling', 'verklaring', 'jaar', 'belastingdienst', 'software', 'bijhouden'],
   },
   belastingdienst: {
     href: '/rittenregistratie-belastingdienst/',
     titel: 'Rittenregistratie en de Belastingdienst',
     tekst: 'Welke gegevens moeten erin staan, en wanneer is een administratie sluitend?',
-    verwant: ['verklaring', 'jaar', 'excel', 'bijhouden', 'automatisch', 'vergoeding'],
+    verwant: ['verklaring', 'bijtelling', 'jaar', 'excel', 'bijhouden', 'automatisch'],
   },
   verklaring: {
     href: '/verklaring-geen-privegebruik-auto/',
     titel: 'Verklaring geen privégebruik auto',
     tekst: 'Aanvragen, wijzigen en intrekken, en hoe je de 500 kilometer bewijst.',
-    verwant: ['belastingdienst', 'jaar', 'bijhouden', 'automatisch', 'excel', 'app'],
+    verwant: ['bijtelling', 'belastingdienst', 'jaar', 'bijhouden', 'automatisch', 'excel'],
   },
   vergoeding: {
     href: '/kilometervergoeding/',
@@ -98,7 +104,7 @@ export const PAGINAS: Record<string, Pagina> = {
     href: '/voor-zzp/',
     titel: 'Rittenregistratie voor zzp’ers',
     tekst: 'Auto van de zaak of privéauto: wat je als ondernemer vastlegt.',
-    verwant: ['jaar', 'vergoeding', 'belastingdienst', 'berekenen', 'bijhouden', 'app'],
+    verwant: ['jaar', 'bijtelling', 'vergoeding', 'belastingdienst', 'berekenen', 'bijhouden'],
   },
 };
 

@@ -1,0 +1,382 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import Verder from '../components/Verder.astro';
+import { SITE } from '../consts';
+import { faqSchema, type Vraag } from '../data/vragen';
+import { verwant } from '../data/paginas';
+import { MAANDEN } from '../lib/eindheffing';
+
+const BRON = {
+  nieuwsbrief: 'https://download.belastingdienst.nl/belastingdienst/docs/nieuwsbrief-loonheffingen-2027-lh2091t73fd.pdf',
+  bijtelling26: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/zakelijk/winst/inkomstenbelasting/veranderingen-inkomstenbelasting-2026/bijtelling-privegebruik-auto-2026',
+  anwbEv: 'https://www.anwb.nl/auto/autobelastingen/bijtelling-elektrische-auto',
+  anwb: 'https://www.anwb.nl/auto/autobelastingen/bijtelling',
+  sluitend: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/auto-van-de-werkgever/content/hoe-houd-ik-een-sluitende-rittenregistratie-bij',
+};
+
+const vragen: Vraag[] = [
+  {
+    id: 'netto',
+    groep: 'belasting',
+    v: 'Is de bijtelling het bedrag dat ik betaal?',
+    a:
+      'Nee. De bijtelling komt bij je inkomen of je winst, en daarover betaal je belasting. Bij € 8.800 bijtelling en een ' +
+      'belastingtarief van 40% is dat ongeveer € 3.520 per jaar. Het echte bedrag kan afwijken, omdat een hoger inkomen ook ' +
+      'invloed heeft op heffingskortingen en toeslagen.',
+  },
+  {
+    id: 'onder-500',
+    groep: 'belasting',
+    v: 'Wanneer betaal ik geen bijtelling?',
+    a:
+      'Als je kunt aantonen dat je in een kalenderjaar niet meer dan 500 kilometer privé rijdt. Daarvoor heb je een sluitende ' +
+      'rittenregistratie nodig waar alle ritten in staan, ook de privéritten. Woon-werkverkeer telt hierbij als zakelijk.',
+  },
+  {
+    id: 'elektrisch-2027',
+    groep: 'belasting',
+    v: 'Hoeveel bijtelling betaal ik in 2027 voor een elektrische auto?',
+    a:
+      'Voor een elektrische auto die in 2027 voor het eerst is toegelaten: 20% over de eerste € 30.000 van de ' +
+      'cataloguswaarde en 22% over de rest. Is de auto ouder, dan houdt hij 60 maanden het percentage van het jaar waarin hij ' +
+      'voor het eerst is toegelaten.',
+  },
+  {
+    id: 'hybride',
+    groep: 'belasting',
+    v: 'Krijgt een hybride een lagere bijtelling?',
+    a: 'Nee. Een hybride rijdt ook op brandstof en valt onder het gewone percentage van 22%. Alleen auto’s zonder uitstoot krijgen korting.',
+  },
+  {
+    id: 'cataloguswaarde',
+    groep: 'belasting',
+    v: 'Waar vind ik de cataloguswaarde van mijn auto?',
+    a:
+      'De RDW toont de catalogusprijs bij het kenteken. De knop Ophalen op deze pagina doet dat voor je. Het is de prijs van de ' +
+      'nieuwe auto, inclusief btw en bpm, en niet wat je er zelf voor betaalde.',
+  },
+  {
+    id: 'zzp',
+    groep: 'belasting',
+    v: 'Geldt de bijtelling ook voor zzp’ers?',
+    a:
+      'Ja, als de auto op de zaak staat en je er meer dan 500 kilometer per jaar privé mee rijdt. Rijd je met je privéauto, ' +
+      'dan is er geen bijtelling en trek je € 0,25 per zakelijke kilometer van je winst af.',
+  },
+];
+
+const url = `${SITE.domein}/bijtelling-berekenen/`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Bijtelling berekenen 2027: auto van de zaak',
+    datePublished: '2027-01-02',
+    dateModified: '2027-01-02',
+    inLanguage: 'nl-NL',
+    author: { '@type': 'Organization', name: SITE.bedrijf, url: SITE.domein },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: url,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Rekenhulp bijtelling 2027',
+    url,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Kennisbank', item: SITE.domein + '/kennisbank/' },
+      { '@type': 'ListItem', position: 3, name: 'Bijtelling berekenen', item: url },
+    ],
+  },
+  faqSchema(vragen),
+];
+
+const jaren = Array.from({ length: 23 }, (_, i) => 2027 - i);
+const label = 'block text-sm font-bold text-slate-700';
+const veld = 'mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[16px] font-semibold text-ink';
+---
+
+<Layout
+  volledigeTitel="Bijtelling berekenen 2027: elektrisch, hybride, benzine"
+  description="Bereken de bijtelling van je auto van de zaak in 2027. Met kenteken, per maand en per jaar, voor benzine, hybride, elektrisch en youngtimer."
+  ogType="article"
+  jsonld={jsonld}
+>
+  <section class="aurora">
+    <div class="container-x py-14 lg:py-16">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <a href="/kennisbank/" class="hover:text-merk">Kennisbank</a> ›
+        <span class="text-slate-700">Bijtelling berekenen</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">Bijtelling berekenen voor 2027</h1>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
+        Rijd je meer dan 500 kilometer per jaar privé in een auto van de zaak, dan komt er een deel van de waarde bij je
+        inkomen. Vul je kenteken in en zie wat dat in 2027 per maand en per jaar is.
+      </p>
+      <p class="mt-4 text-sm text-zacht">Bijgewerkt op 2 januari 2027</p>
+    </div>
+  </section>
+
+  <section class="container-x py-12">
+    <div class="grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
+      <form id="bijtelling" class="min-w-0 rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-2xl font-extrabold">De auto</h2>
+        <div class="mt-5">
+          <label for="kenteken" class={label}>Kenteken <span class="font-normal text-zacht">(hoeft niet)</span></label>
+          <div class="mt-1.5 flex gap-2">
+            <input id="kenteken" type="text" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XX-000-X" class="w-full min-w-0 rounded-xl border border-slate-300 px-4 py-3 text-[16px] font-semibold uppercase placeholder:font-normal" />
+            <button type="button" id="ophalen" class="btn-ghost flex-none">Ophalen</button>
+          </div>
+          <p id="rdw" role="status" class="mt-2 text-[13px] leading-relaxed text-zacht">
+            Haalt brandstof, leeftijd en catalogusprijs op uit de open data van de RDW. Wij bewaren het kenteken niet.
+          </p>
+        </div>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <label class={label}>
+            Brandstof
+            <select id="brandstof" class={veld}>
+              <option value="fossiel">Benzine, diesel, gas of hybride</option>
+              <option value="elektrisch">Volledig elektrisch</option>
+            </select>
+          </label>
+          <label class={label}>
+            <span id="waarde-naam">Cataloguswaarde</span>
+            <input id="waarde" type="text" inputmode="decimal" autocomplete="off" value="40.000" class={veld} />
+            <span id="waarde-uitleg" class="mt-1 block text-xs font-normal text-zacht">In euro, inclusief btw en bpm.</span>
+          </label>
+          <label class={label}>
+            Jaar van eerste toelating
+            <select id="jaar" class={veld}>
+              {jaren.map((j, i) => <option value={j} selected={j === 2024}>{i === jaren.length - 1 ? `${j} of eerder` : j}</option>)}
+            </select>
+          </label>
+          <label class={label}>
+            Maand van eerste toelating
+            <select id="maand" class={veld}>
+              {MAANDEN.map((m, i) => <option value={i + 1}>{m}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <h2 class="mt-9 text-2xl font-extrabold">Je belasting</h2>
+        <label class={`${label} mt-4 sm:max-w-[50%]`}>
+          Je belastingtarief in procenten
+          <input id="tarief" type="text" inputmode="decimal" autocomplete="off" value="40" class={veld} />
+          <span class="mt-1 block text-xs font-normal text-zacht">40 is een voorbeeld. Het tarief hangt af van je inkomen.</span>
+        </label>
+      </form>
+
+      <div class="min-w-0 rounded-2xl bg-ink p-6 text-white sm:p-8 lg:sticky lg:top-24">
+        <div aria-live="polite">
+          <p class="text-sm font-bold text-merk-light">Bijtelling in 2027</p>
+          <p class="mt-3 break-words text-5xl font-extrabold tracking-tight" id="uit-totaal">€ 8.800</p>
+          <p class="mt-1 text-slate-300" id="uit-onder">komt dit jaar bij je inkomen</p>
+          <p class="mt-4 rounded-xl bg-white/10 px-4 py-3 text-[15px] leading-relaxed" id="uit-waarom">22% van de cataloguswaarde.</p>
+        </div>
+        <dl class="mt-6 space-y-3 border-t border-white/10 pt-5 text-[15px]">
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">Bijtelling per maand</dt><dd class="text-right font-bold" id="uit-maand">€ 733</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-slate-300">Kost je ongeveer per jaar</dt><dd class="font-bold" id="uit-netto">€ 3.520</dd></div>
+        </dl>
+        <p class="mt-6 border-t border-white/10 pt-5 text-[13px] leading-relaxed text-slate-300">
+          <strong class="text-white">Geen garantie.</strong> Dit is een schatting en geen belastingadvies. Je kunt er geen
+          rechten aan ontlenen. Vraag bij twijfel je boekhouder of de Belastingdienst.
+        </p>
+        <a href="/download/" class="btn-primary mt-6 w-full">Privékilometers bijhouden met de app</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-x pb-16">
+    <article class="prose-x max-w-3xl">
+      <h2>Hoe de berekening werkt</h2>
+      <p class="rounded-xl border border-slate-200 bg-mist px-5 py-4 !text-[18px] font-bold text-ink">
+        waarde van de auto × percentage = bijtelling per jaar
+      </p>
+      <p>
+        Welk percentage geldt, hangt af van de aandrijving en van de datum waarop de auto voor het eerst is toegelaten.
+        Die datum staat op het kentekenbewijs. Heb je de auto maar een deel van het jaar, dan tellen alleen de maanden
+        waarin je hem had.
+      </p>
+      <table>
+        <thead><tr><th>Auto</th><th>Bijtelling in 2027</th></tr></thead>
+        <tbody>
+          <tr><td class="font-semibold text-ink">Benzine, diesel, gas of hybride, vanaf 2017</td><td>22% van de cataloguswaarde</td></tr>
+          <tr><td class="font-semibold text-ink">Dezelfde auto’s van vóór 2017</td><td>25% van de cataloguswaarde</td></tr>
+          <tr><td class="font-semibold text-ink">Elektrisch, toegelaten in 2027</td><td>20% tot € 30.000, daarboven 22%</td></tr>
+          <tr><td class="font-semibold text-ink">Elektrisch, toegelaten in 2026</td><td>18% tot € 30.000, daarboven 22%</td></tr>
+          <tr><td class="font-semibold text-ink">Elektrisch, toegelaten in 2025</td><td>17% tot € 30.000, daarboven 22%</td></tr>
+          <tr><td class="font-semibold text-ink">Elektrisch, toegelaten in 2023 of 2024</td><td>16% tot € 30.000, daarboven 22%</td></tr>
+          <tr><td class="font-semibold text-ink">Elektrisch, toegelaten in 2022</td><td>16% tot € 35.000, daarboven 22%, zolang de 60 maanden lopen</td></tr>
+          <tr><td class="font-semibold text-ink">Youngtimer, ouder dan 17 jaar</td><td>35% van de waarde die de auto nu heeft</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Elektrische auto: 60 maanden hetzelfde percentage</h2>
+      <p>
+        Het percentage van een elektrische auto staat vast voor 60 maanden, geteld vanaf de maand na de eerste toelating.
+        Daarna geldt het percentage van dat moment. Een auto van maart 2022 rekent dus tot en met maart 2027 met 16%, en vanaf
+        april met de regels van 2027. De rekenhulp houdt daar per maand rekening mee. Een elektrische auto die in 2028 voor het
+        eerst wordt toegelaten, krijgt volgens de <a href={BRON.anwbEv} target="_blank" rel="noopener">ANWB</a> geen korting
+        meer: dan is het 22%.
+      </p>
+
+      <h2>Youngtimer: in 2027 pas vanaf 17 jaar</h2>
+      <p>
+        Bij een youngtimer reken je niet met de cataloguswaarde, maar met 35% van de waarde die de auto nu heeft. De
+        leeftijdsgrens schuift op: in 2026 was die 16 jaar, in 2027 is het 17 jaar. Wordt jouw auto in 2027 zeventien, dan gelden
+        er in één jaar twee regels. De rekenhulp noemt dan geen bedrag. Had je de youngtimer al in 2025, dan kan er
+        overgangsrecht gelden. De Belastingdienst beschrijft dat in de
+        <a href={BRON.nieuwsbrief} target="_blank" rel="noopener">Nieuwsbrief Loonheffingen 2027</a>.
+      </p>
+
+      <h2>Geen bijtelling onder de 500 kilometer</h2>
+      <p>
+        Rijd je in een kalenderjaar niet meer dan 500 kilometer privé, dan is er geen bijtelling. Je moet dat wel kunnen
+        aantonen met een <a href={BRON.sluitend} target="_blank" rel="noopener">sluitende rittenregistratie</a>. Bij een auto van
+        € 40.000 gaat het om € 8.800 bijtelling per jaar. Dat is de reden om elke rit vast te leggen, ook de rit naar de
+        supermarkt.
+      </p>
+      <ul>
+        <li>Werknemers vragen een <a href="/verklaring-geen-privegebruik-auto/">Verklaring geen privégebruik auto</a> aan.</li>
+        <li>Zzp’ers tonen het aan met de registratie zelf. Lees meer bij <a href="/voor-zzp/">rittenregistratie voor zzp’ers</a>.</li>
+        <li>Wat er per rit in moet staan, lees je bij <a href="/rittenregistratie-belastingdienst/">rittenregistratie en de Belastingdienst</a>.</li>
+      </ul>
+      <p>
+        De <a href="/functies/#controleren">app</a> telt je privékilometers op en laat zien hoeveel ruimte je nog hebt.
+        Ben je werkgever, kijk dan ook naar de <a href="/pseudo-eindheffing-berekenen/">pseudo-eindheffing van 12%</a>. Die staat
+        los van de bijtelling en vervalt niet onder de 500 kilometer.
+      </p>
+
+      <h2 id="vragen">Veelgestelde vragen</h2>
+      <div class="mt-6"><Faq vragen={vragen} /></div>
+
+      <h2>Bronnen</h2>
+      <ul>
+        <li><a href={BRON.nieuwsbrief} target="_blank" rel="noopener">Belastingdienst: Nieuwsbrief Loonheffingen 2027, over youngtimers</a></li>
+        <li><a href={BRON.bijtelling26} target="_blank" rel="noopener">Belastingdienst: Bijtelling privégebruik auto 2026</a></li>
+        <li><a href={BRON.anwbEv} target="_blank" rel="noopener">ANWB: Bijtelling elektrische auto</a></li>
+        <li><a href={BRON.anwb} target="_blank" rel="noopener">ANWB: Bijtelling</a></li>
+      </ul>
+    </article>
+  </div>
+
+  <Verder links={verwant(Astro.url.pathname)} />
+  <CtaBand />
+</Layout>
+
+<script>
+  import { bereken, isYoungtimer, type Invoer } from '../lib/bijtelling';
+  import { leesRdw, MAANDEN } from '../lib/eindheffing';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const invoer = (id: string) => $<HTMLInputElement>(id);
+  const keuze = (id: string) => $<HTMLSelectElement>(id);
+  const geld = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
+  /** "40.000", "40.000,50" en "40000" worden een getal. */
+  const getal = (t: string) => Number(t.replace(/[^\d.,]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
+
+  function toon() {
+    const i: Invoer = {
+      brandstof: keuze('brandstof').value as Invoer['brandstof'],
+      jaar: Number(keuze('jaar').value),
+      maand: Number(keuze('maand').value),
+      waarde: getal(invoer('waarde').value),
+    };
+    const jong = isYoungtimer(i.jaar);
+    $('waarde-naam').textContent = jong ? 'Waarde van de auto nu' : 'Cataloguswaarde';
+    $('waarde-uitleg').textContent = jong
+      ? 'In euro. Kijk bijvoorbeeld in een koerslijst of laat de auto taxeren.'
+      : 'In euro, inclusief btw en bpm.';
+    const u = bereken(i);
+    const geen = u.geenBedrag || i.waarde <= 0;
+    const eind = u.maanden[11];
+    const begin = u.maanden[0];
+
+    $('uit-totaal').textContent = geen ? 'Geen bedrag' : geld(u.totaal);
+    $('uit-onder').textContent = geen ? '' : 'komt dit jaar bij je inkomen';
+    $('uit-maand').textContent = geen ? 'n.v.t.' : u.wisselt ? `${geld(begin)}, later ${geld(eind)}` : geld(eind);
+    $('uit-netto').textContent = geen ? 'n.v.t.' : geld((u.totaal * Math.min(getal(invoer('tarief').value), 100)) / 100);
+    $('uit-waarom').textContent =
+      u.geenBedrag === 'wordt-youngtimer'
+        ? 'Deze auto wordt in 2027 zeventien jaar. Dan gaat hij over naar de regels voor youngtimers en gelden er in één jaar twee berekeningen. Vraag je boekhouder wat voor jou geldt.'
+        : u.geenBedrag === 'oud-elektrisch'
+          ? 'Voor elektrische auto’s van vóór 2017 gelden oude regels die we hier niet uitrekenen. Vraag je boekhouder of werkgever naar het percentage.'
+          : i.waarde <= 0
+            ? `Vul de ${jong ? 'waarde van de auto' : 'cataloguswaarde'} in om het bedrag te zien.`
+            : u.youngtimer
+              ? '35% van de waarde die de auto nu heeft.'
+              : i.brandstof === 'fossiel'
+                ? `${i.jaar < 2017 ? 25 : 22}% van de cataloguswaarde.` + (i.jaar === 2027 && i.maand > 1 ? ` Geteld vanaf ${MAANDEN[i.maand - 1]}.` : '')
+                : `Ongeveer ${((eind * 12) / i.waarde * 100).toLocaleString('nl-NL', { maximumFractionDigits: 1 })}% van de cataloguswaarde.` +
+                  (u.wisselt ? ` Vanaf ${MAANDEN[u.wisselt - 1]} zijn de 60 maanden om en geldt het percentage van 2027.` : '') +
+                  (i.jaar === 2027 && i.maand > 1 ? ` Geteld vanaf ${MAANDEN[i.maand - 1]}.` : '');
+  }
+
+  async function ophalen() {
+    const status = $('rdw');
+    const plaat = invoer('kenteken').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (plaat.length !== 6) {
+      status.textContent = 'Een Nederlands kenteken heeft zes letters en cijfers.';
+      return;
+    }
+    status.textContent = 'Bezig met ophalen…';
+    const knop = $<HTMLButtonElement>('ophalen');
+    knop.disabled = true;
+    try {
+      const vraag = async (set: string) => {
+        const r = await fetch(`https://opendata.rdw.nl/resource/${set}.json?kenteken=${plaat}`);
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      };
+      const [[auto], brandstoffen] = await Promise.all([vraag('m9d7-ebf2'), vraag('8ys7-d773')]);
+      if (!auto) {
+        status.textContent = 'De RDW kent dit kenteken niet. Vul de gegevens zelf in.';
+        return;
+      }
+      const g = leesRdw(auto, brandstoffen);
+      const zelf: string[] = [];
+      if (g.brandstof) keuze('brandstof').value = g.brandstof; else zelf.push('de brandstof');
+      // De RDW schrijft de datum als JJJJMMDD.
+      const datum = /^(\d{4})(\d{2})/.exec(String(auto.datum_eerste_toelating ?? ''));
+      const jaar = datum ? Number(datum[1]) : 0;
+      if (datum && jaar <= 2027) {
+        keuze('jaar').value = String(Math.max(jaar, 2005));
+        keuze('maand').value = String(Number(datum[2]));
+      } else zelf.push('de datum van eerste toelating');
+      const jong = jaar > 0 && isYoungtimer(jaar);
+      const prijs = jong ? null : g.catalogusprijs;
+      invoer('waarde').value = prijs ? prijs.toLocaleString('nl-NL') : '';
+      if (!prijs) zelf.push(jong ? 'de waarde van de auto nu' : 'de cataloguswaarde');
+      status.textContent =
+        `${[auto.merk, auto.handelsbenaming].filter(Boolean).join(' ')} gevonden en ingevuld.` +
+        (zelf.length ? ` Vul zelf nog in: ${zelf.join(', ')}.` : '');
+      toon();
+    } catch {
+      status.textContent = 'De RDW is nu niet bereikbaar. Vul de gegevens zelf in.';
+    } finally {
+      knop.disabled = false;
+    }
+  }
+
+  $('bijtelling').addEventListener('submit', (e) => e.preventDefault());
+  $('bijtelling').addEventListener('input', (e) => {
+    if ((e.target as HTMLElement).id !== 'kenteken') toon();
+  });
+  $('ophalen').addEventListener('click', ophalen);
+  invoer('kenteken').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); ophalen(); }
+  });
+  toon();
+</script>

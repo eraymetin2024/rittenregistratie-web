@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { SITE, PRIJZEN, RELEASE } from '../consts';
+import { SITE, PRIJZEN, IN_PLAY } from '../consts';
 
 // Eén tabel met de harde feiten, voor lezers die snel willen weten wat dit is.
 const feiten: [string, string][] = [
@@ -13,7 +13,7 @@ const feiten: [string, string][] = [
   ['Gratis versie', 'Onbeperkt zelf ritten invoeren, tien automatische ritten per maand, Excel-export, één voertuig'],
   ['Premium', `${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar, inclusief btw`],
   ['Talen', 'Negen, waaronder Nederlands, Engels en Duits'],
-  ['Huidige versie', `${RELEASE.versie}, ${RELEASE.datum}`],
+  ['Huidige versie', `${IN_PLAY.versie}, ${IN_PLAY.datum}`],
   ['Keurmerk', 'Geen. De app is onafhankelijk en niet verbonden aan de Belastingdienst'],
 ];
 

@@ -25,6 +25,7 @@ export const NAV = [
   { label: 'Voor bedrijven', href: '/voor-bedrijven/' },
   { label: 'Kennisbank', href: '/kennisbank/' },
   { label: 'FAQ', href: '/faq/' },
+  { label: 'Updates', href: '/updates/' },
 ];
 
 // SEO-pillarpagina's (voor interne links in footer + home).
@@ -42,6 +43,7 @@ export const TOPICS = [
   { label: 'Beste rittenregistratie app', href: '/beste-rittenregistratie-app/' },
   { label: 'Verklaring geen privégebruik auto', href: '/verklaring-geen-privegebruik-auto/' },
   { label: 'Kilometervergoeding berekenen', href: '/kilometervergoeding-berekenen/' },
+  { label: 'Bijtelling berekenen', href: '/bijtelling-berekenen/' },
   { label: 'Pseudo-eindheffing berekenen', href: '/pseudo-eindheffing-berekenen/' },
 ];
 
@@ -60,27 +62,32 @@ export const BEACON_OP_VOORRAAD = false;
 // Onbelaste kilometervergoeding per jaar (bron: Belastingdienst).
 export const KM_TARIEF = { 2024: 0.23, 2025: 0.23, 2026: 0.25, 2027: 0.25 } as const;
 
-// Welke schermafbeeldingen de site toont. 'v15' is het ontwerp van versie 1.5.0,
-// 'v14' dat van 1.4.0. Phone.astro kiest hiermee het juiste bestand.
-export const SCHERMEN: 'v14' | 'v15' = 'v14';
-
-// De laatste versie, voor de aankondiging op de homepage en /updates.
+// De nieuwste versie, voor de aankondiging in de kop van de homepage en op /updates.
+//
+// Staat de versie voor iedereen in Google Play? Zet dan `live` op true en vul bij
+// `datum` de dag in. Verder hoeft er niets: de teksten, de schermafbeeldingen, het
+// deelplaatje en het versienummer voor zoekmachines gaan vanzelf mee.
 export const RELEASE = {
-  versie: '1.4.0',
-  maand: 'december 2026',
-  datum: '21 december 2026',
-  // true = staat in Google Play (sinds 21 december 2026). Bij een volgende versie die nog
-  // wacht op goedkeuring: op false zetten, dan zegt de site "komt eraan".
-  live: true,
+  versie: '1.5.0',
+  maand: 'januari 2027',
+  datum: 'januari 2027',
+  live: false,
   punten: [
-    'Meerdere auto\u2019s: wissel van voertuig vanuit de kop van je rittenlijst',
-    'Postcode staat nu in het adres van nieuwe ritten',
-    'Bijtelling: zie hoe je ervoor staat met je privékilometers',
-    'Maandrapport per mail (Premium): PDF en Excel, vanzelf',
-    'Wachtwoord vergeten? Vraag zelf een nieuwe aan',
-    'Sneller opstarten, en de back-up werkt ook bij een grote administratie',
+    { titel: 'Ritherkenning vernieuwd', tekst: 'Een rit begint pas als je echt rijdt en sluit nadat je hebt geparkeerd.' },
+    { titel: 'Nieuw ontwerp', tekst: 'Een rustiger rittenlijst en je instellingen bij elkaar.' },
+    { titel: 'Klaar voor 2027', tekst: 'Bijtelling met de regels van dit jaar, en een plek voor je kilometerstand van 1 januari.' },
+    { titel: 'Hulp in de app', tekst: 'Meld een fout of stel een vraag. Het antwoord lees je in de app.' },
   ],
 };
+
+// De versie die nu in Google Play te downloaden is.
+export const IN_PLAY = RELEASE.live
+  ? { versie: RELEASE.versie, datum: RELEASE.datum }
+  : { versie: '1.4.0', datum: '21 december 2026' };
+
+// Welke schermafbeeldingen de site toont: wat een bezoeker vandaag kan installeren.
+// 'v15' is het ontwerp van versie 1.5.0, 'v14' dat van 1.4.0. Zie Phone.astro.
+export const SCHERMEN: 'v14' | 'v15' = RELEASE.live ? 'v15' : 'v14';
 
 // Het adres van het beheerpaneel, zonder schuine strepen. Bewust geen /admin,
 // /beheer of /login: daar zoeken scanners als eerste. Nergens naar linken.

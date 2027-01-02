@@ -8,7 +8,7 @@ const groepen = [
   {
     titel: 'De regels',
     tekst: 'Wat de Belastingdienst van een rittenregistratie vraagt, en wanneer je er een nodig hebt.',
-    sleutels: ['jaar', 'belastingdienst', 'verklaring', 'zzp', 'eindheffing'],
+    sleutels: ['jaar', 'belastingdienst', 'verklaring', 'bijtelling', 'zzp', 'eindheffing'],
   },
   {
     titel: 'Kilometervergoeding',
@@ -30,7 +30,7 @@ const groepen = [
 const cijfers = [
   ['€ 0,25', 'per zakelijke kilometer in 2027', '/kilometervergoeding/'],
   ['500 km', 'privé per jaar is de grens voor de bijtelling', '/verklaring-geen-privegebruik-auto/'],
-  ['22%', 'bijtelling in 2027, met een lager percentage voor nieuwe elektrische auto’s', '/rittenregistratie-2027/#bijtelling'],
+  ['22%', 'bijtelling in 2027, met een lager percentage voor nieuwe elektrische auto’s', '/bijtelling-berekenen/'],
   ['7 jaar', 'bewaar je de administratie', '/rittenregistratie-belastingdienst/'],
 ];
 
@@ -59,6 +59,7 @@ const jsonld = [
 <Layout
   title="Kennisbank rittenregistratie"
   description="Alles over rittenregistratie op één plek: de eisen van de Belastingdienst, de verklaring geen privégebruik, de kilometervergoeding van 2027 en apps."
+  gewijzigd="2027-01-02"
   jsonld={jsonld}
 >
   <section class="aurora">
@@ -68,7 +69,7 @@ const jsonld = [
         Rittenregistratie, uitgelegd in gewone taal
       </h1>
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-slate-700">
-        Vijftien artikelen over de regels, de kilometervergoeding en de manieren om je ritten bij te houden.
+        Zestien artikelen over de regels, de kilometervergoeding en de manieren om je ritten bij te houden.
         Geschreven voor zzp’ers en werknemers met een auto van de zaak, met de bedragen van 2027 en een
         verwijzing naar de bron bij de overheid.
       </p>
@@ -121,6 +122,8 @@ const jsonld = [
         <li><a class="text-merk underline underline-offset-4" href="/download/#iphone">Waarom er nog geen iPhone-versie is</a></li>
         <li><a class="text-merk underline underline-offset-4" href="/beacon/">De beacon voor auto’s zonder Bluetooth</a></li>
         <li><a class="text-merk underline underline-offset-4" href="/updates/">Wat er nieuw is in de app</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/over-ons/">Wie de app maakt</a></li>
+        <li><a class="text-merk underline underline-offset-4" href="/voor-bedrijven/">De versie voor bedrijven</a></li>
       </ul>
     </div>
   </section>

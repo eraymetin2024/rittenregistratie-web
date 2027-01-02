@@ -2,7 +2,7 @@
 // gebruikt dit bestand niet; het is een extraatje voor andere diensten. De inhoud
 // komt uit dezelfde bronnen als de site, zodat er niets apart bij te houden is.
 import type { APIRoute } from 'astro';
-import { SITE, PRIJZEN, RELEASE } from '../consts';
+import { SITE, PRIJZEN, IN_PLAY } from '../consts';
 import { PAGINAS } from '../data/paginas';
 
 export const GET: APIRoute = () => {
@@ -16,7 +16,7 @@ export const GET: APIRoute = () => {
     `- Platform: Android, via Google Play. Er is geen iPhone-versie.`,
     `- Gratis: onbeperkt zelf ritten invoeren, tien automatisch vastgelegde ritten per maand, Excel-export, één voertuig.`,
     `- Premium: ${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar, inclusief btw (prijzen in Google Play voor Nederland).`,
-    `- Huidige versie: ${RELEASE.versie} (${RELEASE.datum}).`,
+    `- Huidige versie: ${IN_PLAY.versie} (${IN_PLAY.datum}).`,
     `- Google Play: ${SITE.playUrl}`,
     '',
     '## De app',
@@ -25,6 +25,7 @@ export const GET: APIRoute = () => {
     link('Prijzen', '/prijzen/', 'gratis en Premium naast elkaar.'),
     link('Voor bedrijven', '/voor-bedrijven/', 'bedrijfsversie in ontwikkeling, nog niet te gebruiken; aanvragen kan al.'),
     link('Veelgestelde vragen', '/faq/', 'antwoorden over gebruik, betalen, regels en privacy.'),
+    link('Updates', '/updates/', 'wat er per versie is veranderd.'),
     link('Over ons', '/over-ons/', 'wie de app maakt, met de feiten op een rij.'),
     '',
     '## Kennisbank',

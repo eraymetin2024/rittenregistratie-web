@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../consts';
+import { SITE, RELEASE } from '../consts';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { maakGraph } from '../data/schema';
@@ -14,6 +14,8 @@ export interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  /** Dag waarop de inhoud voor het laatst echt veranderde (JJJJ-MM-DD). Komt ook in de sitemap. */
+  gewijzigd?: string;
   jsonld?: object | object[];
 }
 
@@ -25,8 +27,10 @@ const {
   volledigeTitel: eigenTitel,
   ogType = 'website',
   description = SITE.beschrijving,
-  image = '/og.png',
+  // Het deelplaatje laat het scherm zien van de versie die in Google Play staat.
+  image = RELEASE.live ? '/og-1-5-0.png' : '/og.png',
   noindex = false,
+  gewijzigd,
   jsonld,
 } = Astro.props;
 
@@ -37,7 +41,7 @@ const canonical = new URL(pad, SITE.domein).href;
 const ogImage = new URL(image, SITE.domein).href;
 
 const blokken = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
-const graph = noindex ? null : maakGraph(blokken, { url: canonical, naam: volledigeTitel, beschrijving: description });
+const graph = noindex ? null : maakGraph(blokken, { url: canonical, naam: volledigeTitel, beschrijving: description, gewijzigd });
 ---
 
 <!doctype html>
@@ -50,7 +54,7 @@ const graph = noindex ? null : maakGraph(blokken, { url: canonical, naam: volled
     <link rel="canonical" href={canonical} />
     <!-- Eigendomsbewijs voor Google Search Console. Laten staan: zonder deze regel vervalt de verificatie. -->
     <meta name="google-site-verification" content="q3n53D04jyViwwl47XBzSa5B2unzjY40tJJRX6tFIas" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
     <meta name="theme-color" content="#0B1020" />
     <meta name="generator" content={Astro.generator} />
     <!-- Markeer dat JS beschikbaar is (zo blijft content zichtbaar zonder JS). -->
@@ -65,6 +69,8 @@ const graph = noindex ? null : maakGraph(blokken, { url: canonical, naam: volled
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="nl_NL" />
 
     <!-- Twitter -->

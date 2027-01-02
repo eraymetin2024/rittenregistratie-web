@@ -4,14 +4,14 @@ import CtaBand from '../components/CtaBand.astro';
 import Phone from '../components/Phone.astro';
 import Faq from '../components/Faq.astro';
 import Verder from '../components/Verder.astro';
-import { SITE, PRIJZEN, BEACON_OP_VOORRAAD } from '../consts';
+import { SITE, PRIJZEN, RELEASE, IN_PLAY, BEACON_OP_VOORRAAD } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
 import { appSchema } from '../data/schema';
 import { verwant } from '../data/paginas';
 
-// Alles wat de app vandaag doet, per onderdeel. Bij elke functie staat in welke
+// Alles wat de app doet, per onderdeel. Bij elke functie staat in welke
 // versie hij zit. "gratis" betekent: in de gratis versie, en dus ook in Premium.
-type Versie = 'gratis' | 'premium' | 'los';
+type Versie = 'gratis' | 'premium' | 'los' | 'nieuw';
 
 interface Functie {
   titel: string;
@@ -35,6 +35,7 @@ const lnk = (href: string, tekst: string) =>
 
 const GRATIS: [Versie, string] = ['gratis', 'Gratis'];
 const PREMIUM: [Versie, string] = ['premium', 'Premium'];
+const NIEUW: [Versie, string] = ['nieuw', `${RELEASE.live ? 'Nieuw in' : 'Vanaf'} versie ${RELEASE.versie}`];
 
 const groepen: Groep[] = [
   {
@@ -52,7 +53,7 @@ const groepen: Groep[] = [
         titel: 'Automatisch vastleggen',
         tekst:
           'Je telefoon herkent aan beweging en gps dat je rijdt. De rit start kort na het wegrijden en wordt ' +
-          'afgerond als je parkeert. De app hoeft daarvoor niet open te staan.',
+          `afgerond als je parkeert. De app hoeft daarvoor niet open te staan. In versie 1.5.0 is de herkenning ${lnk('/updates/', 'vernieuwd')}.`,
         in: [
           ['gratis', 'Gratis: 10 ritten per maand'],
           ['premium', 'Premium: onbeperkt'],
@@ -86,6 +87,18 @@ const groepen: Groep[] = [
           'of locatie op “Altijd toestaan” staat, of de batterij-instelling klopt en of meldingen aan staan, en ' +
           'zegt per punt wat je moet aanpassen.',
         in: [GRATIS],
+      },
+      {
+        titel: 'Zelf starten, in de app of vanaf je beginscherm',
+        tekst:
+          'Met Rit nu opnemen start je een rit met één tik. Zet je de widget op je beginscherm, dan hoef je de app ' +
+          'daar niet voor te openen.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Was dit op de fiets?',
+        tekst: 'Lijkt een rit op een fietstocht, dan vraagt de app dat. Eén tik en hij is uit je administratie.',
+        in: [GRATIS, NIEUW],
       },
       {
         titel: 'Werkt zonder internet',
@@ -188,10 +201,30 @@ const groepen: Groep[] = [
         in: [GRATIS],
       },
       {
+        titel: 'Kilometerstand van 1 januari',
+        tekst:
+          'De app vraagt aan het begin van het jaar naar de stand van je teller en bewaart die bij je auto. Later ' +
+          `is die stand lastig aan te tonen. Waarom hij telt, lees je bij ${lnk('/rittenregistratie-2027/', 'rittenregistratie 2027')}.`,
+        in: [GRATIS, NIEUW],
+      },
+      {
+        titel: 'Inzichten',
+        tekst:
+          'Een grafiek met je kilometers per maand, je vergoeding naast je uitgaven en de klanten waar je het ' +
+          'meest naartoe reed.',
+        in: [GRATIS],
+      },
+      {
+        titel: 'Uitgaven bijhouden',
+        tekst: 'Noteer wat je uitgeeft aan brandstof, laden en parkeren. Je ziet het totaal per jaar.',
+        in: [GRATIS],
+      },
+      {
         titel: 'Bijtelling- en vergoedingsoverzicht',
         tekst:
           'Bij een auto van de zaak: een schatting van de bijtelling, met het percentage dat voor jouw auto ' +
-          'geldt. Bij zakelijke kilometers met je eigen auto: het bedrag van de ' +
+          `geldt. Zelf narekenen kan bij ${lnk('/bijtelling-berekenen/', 'bijtelling berekenen')}. ` +
+          'Bij zakelijke kilometers met je eigen auto: het bedrag van de ' +
           `${lnk('/kilometervergoeding/', 'kilometervergoeding')}, in 2026 en 2027 € 0,25 per kilometer.`,
         in: [PREMIUM],
       },
@@ -250,7 +283,7 @@ const groepen: Groep[] = [
       {
         titel: 'Meerdere voertuigen',
         tekst:
-          'Voeg een tweede of derde auto toe onder Instellingen, Voertuigen. Elke auto heeft zijn eigen ritten ' +
+          'Voeg een tweede of derde auto toe bij Instellingen. Elke auto heeft zijn eigen ritten ' +
           'en zijn eigen rapport.',
         in: [PREMIUM],
       },
@@ -308,6 +341,13 @@ const groepen: Groep[] = [
         in: [PREMIUM],
       },
       {
+        titel: 'Hulp in de app',
+        tekst:
+          'Meld een fout of stel een vraag zonder de app te verlaten. Ons antwoord komt binnen bij het belletje, en je ' +
+          'schrijft daar gewoon terug.',
+        in: [GRATIS, NIEUW],
+      },
+      {
         titel: 'Geen advertenties',
         tekst: 'In de app staan geen advertenties en we verkopen je gegevens niet.',
         in: [GRATIS],
@@ -327,6 +367,7 @@ const kleur: Record<Versie, string> = {
   gratis: 'bg-groen/10 text-green-700',
   premium: 'bg-merk/10 text-merk-dark',
   los: 'bg-oranje/10 text-orange-700',
+  nieuw: 'bg-geel text-ink',
 };
 
 // Wat de app niet doet. Liever hier dan dat je het na het installeren merkt.
@@ -337,7 +378,7 @@ const niet = [
   },
   {
     titel: 'Geen kastje in de auto',
-    tekst: `De app gebruikt je telefoon. Er is geen OBD-kastje en geen tankpas.${lnk('/rittenregistratie-kastje/', 'Kastje of app: de verschillen')}.`,
+    tekst: `De app gebruikt je telefoon. Er is geen OBD-kastje en geen tankpas. ${lnk('/rittenregistratie-kastje/', 'Kastje of app: de verschillen')}.`,
   },
   {
     titel: 'Geen koppeling met een boekhoudpakket',
@@ -364,6 +405,7 @@ const jsonld = [
 <Layout
   title="Functies van de rittenregistratie app"
   description="Alle functies van de rittenregistratie app voor Android: ritten vastleggen, indelen, controleren en exporteren. Per functie staat erbij: gratis of Premium."
+  gewijzigd="2027-01-02"
   jsonld={jsonld}
 >
   <section class="aurora">
@@ -372,8 +414,9 @@ const jsonld = [
         <p class="eyebrow">Functies</p>
         <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">Functies van de rittenregistratie app</h1>
         <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
-          Dit is wat de app vandaag doet, per onderdeel. Bij elke functie staat of hij in de gratis versie zit
-          of in Premium. De app is er voor Android en staat in Google Play.
+          Dit is wat de app doet, per onderdeel. Bij elke functie staat of hij in de gratis versie zit
+          of in Premium. De app is er voor Android en staat in Google Play. Wat er met
+          versie {RELEASE.versie} bij komt, is geel gemarkeerd.{!RELEASE.live && ` In Google Play staat nu versie ${IN_PLAY.versie}.`}
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href="/download/" class="btn-primary">Download voor Android</a>

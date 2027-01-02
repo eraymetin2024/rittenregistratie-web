@@ -13,7 +13,7 @@ const gewijzigd = (url) => {
   const naam = new URL(url).pathname.replace(/^\/|\/$/g, '') || 'index';
   const bestand = new URL(`./src/pages/${naam}.astro`, import.meta.url);
   if (!existsSync(bestand)) return undefined;
-  return readFileSync(bestand, 'utf8').match(/dateModified: '(\d{4}-\d{2}-\d{2})'/)?.[1];
+  return readFileSync(bestand, 'utf8').match(/(?:dateModified: '|gewijzigd=")(\d{4}-\d{2}-\d{2})/)?.[1];
 };
 
 // https://astro.build/config

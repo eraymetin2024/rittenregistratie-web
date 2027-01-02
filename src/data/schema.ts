@@ -5,7 +5,7 @@
 //
 // Regel: hier staat alleen wat ook echt zo is en wat de bezoeker kan zien. Dus
 // geen sterren, beoordelingen of aantallen gebruikers zonder bron.
-import { SITE, RELEASE } from '../consts';
+import { SITE, IN_PLAY } from '../consts';
 
 type Knoop = Record<string, any>;
 
@@ -75,7 +75,7 @@ export const appSchema = ({ premium = false, ...extra }: { premium?: boolean } &
     description: SITE.beschrijving,
     operatingSystem: 'Android',
     applicationCategory: 'BusinessApplication',
-    softwareVersion: RELEASE.versie,
+    softwareVersion: IN_PLAY.versie,
     author: { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
     offers: premium
@@ -91,10 +91,11 @@ interface Pagina {
   url: string;
   naam: string;
   beschrijving: string;
+  gewijzigd?: string;
 }
 
 /** Voegt de losse blokken van een pagina samen tot één graph met de vaste knopen. */
-export function maakGraph(blokken: object[], { url, naam, beschrijving }: Pagina) {
+export function maakGraph(blokken: object[], { url, naam, beschrijving, gewijzigd }: Pagina) {
   const paginaId = `${url}#pagina`;
   const knopen = blokken.map((b) => {
     const { '@context': _, ...rest } = b as Knoop;
@@ -135,6 +136,7 @@ export function maakGraph(blokken: object[], { url, naam, beschrijving }: Pagina
   pagina.publisher = { '@id': ORG_ID };
   if (artikel?.datePublished) pagina.datePublished ??= artikel.datePublished;
   if (artikel?.dateModified) pagina.dateModified ??= artikel.dateModified;
+  if (gewijzigd) pagina.dateModified ??= gewijzigd;
   if (kruimels) pagina.breadcrumb = { '@id': kruimels['@id'] };
   if (app) pagina.about = { '@id': APP_ID };
   if (pagina['@type'] === 'AboutPage') pagina.mainEntity = { '@id': ORG_ID };

@@ -56,7 +56,7 @@ export const VRAGEN: Vraag[] = [
     groep: 'app',
     v: 'Hoe voeg ik een tweede auto toe en hoe wissel ik?',
     a:
-      'Ga naar Instellingen, Voertuigen, en tik op Voertuig toevoegen. Vul je het kenteken in, dan haalt ' +
+      'Ga naar Instellingen en tik op Voertuig toevoegen. Vul je het kenteken in, dan haalt ' +
       'de app merk, type, brandstof en APK-datum op bij de RDW. Wisselen doe je in de kop van je ' +
       'rittenlijst: tik op de naam van de auto en kies een andere. Meerdere voertuigen zit in Premium. ' +
       'Geef je elke auto zijn eigen Bluetooth, dan zet de app een rit vanzelf op de juiste auto. ' +
@@ -118,6 +118,16 @@ export const VRAGEN: Vraag[] = [
       'De app is gemaakt voor Nederland en werkt daarnaast in veertien andere landen, in negen talen. ' +
       'Je kiest je land bij de start; de app rekent dan met het kilometertarief van dat land en ' +
       'toont de officiële bron erbij.',
+  },
+
+  {
+    id: 'versie',
+    groep: 'app',
+    v: 'Hoe krijg ik de nieuwste versie van de app?',
+    a:
+      'Open Google Play, zoek Rittenregistratie en tik op Bijwerken. Staat automatisch bijwerken aan, dan gebeurt ' +
+      'het vanzelf. Een update komt niet bij iedereen op hetzelfde moment aan. Je ritten en je abonnement blijven ' +
+      'gewoon staan. Wat er per versie is veranderd, lees je op de pagina Updates.',
   },
 
   // ---------- Abonnement, betalen en factuur ----------
@@ -251,6 +261,14 @@ export const VRAGEN: Vraag[] = [
       'De app controleert ook of de kilometerstanden op elkaar aansluiten. Wij zijn een onafhankelijke ' +
       'app en geen dienst van de Belastingdienst; of jouw administratie wordt geaccepteerd, beoordeelt ' +
       'de Belastingdienst zelf.',
+  },
+  {
+    id: 'hulp-in-app',
+    groep: 'app',
+    v: 'Hoe meld ik een fout of stel ik een vraag?',
+    a:
+      'In de app onder Instellingen, Contact & support. Vanaf versie 1.5.0 staat er ook een knop Fout melden naast ' +
+      'het belletje boven je ritten, en lees je ons antwoord in de app. Mailen kan altijd, naar hello@raysel.nl.',
   },
   {
     id: '500km',

@@ -2,63 +2,83 @@
 import Layout from '../layouts/Layout.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Phone from '../components/Phone.astro';
-import { SITE, RELEASE, BEACON_OP_VOORRAAD } from '../consts';
+import { SITE, RELEASE, IN_PLAY, BEACON_OP_VOORRAAD } from '../consts';
 
-// Wat er in 1.4.0 nieuw is, met per punt de reden. De meeste punten komen
-// rechtstreeks uit mails van gebruikers.
+// Bij een nieuwe versie: RELEASE in consts.ts bijwerken, hier de punten van die
+// versie zetten en de vorige versie bovenaan `eerder` toevoegen.
 const nieuw = [
   {
-    titel: 'Wisselen tussen auto’s, vanuit je rittenlijst',
+    titel: 'Automatische ritherkenning vernieuwd',
     tekst:
-      'Rijd je in meer dan één auto, dan tik je in de kop van je rittenlijst op de naam van de auto en kies je een andere. ' +
-      'Een tweede of derde voertuig toevoegen lukte bij een aantal gebruikers niet; dat is opgelost. Staat er nog een rit ' +
-      'te wachten bij een andere auto, dan zegt de app dat erbij.',
+      'Merkt je telefoon dat je in een auto zit, dan wacht de app tot je echt op snelheid bent. Blijft je telefoon na het ' +
+      'parkeren op dezelfde plek, dan sluit de rit, ook als de gps binnenshuis wat heen en weer springt. ' +
+      'De telefoon wordt daarbij niet meer de hele tijd wakker gehouden.',
   },
   {
-    titel: 'Postcode in het adres',
+    titel: 'Nieuw ontwerp',
     tekst:
-      'Nieuwe ritten krijgen het volledige adres met postcode, ook in het PDF-rapport en in Excel. ' +
-      'Dat scheelt zoekwerk voor wie zijn kilometers per klant of per opdracht moet verantwoorden.',
+      'De rittenlijst is rustiger, met het bedrag, je maanden en je privékilometers in de kop. De instellingen staan ' +
+      'als tegels bij elkaar, zodat je niet meer door een lange lijst hoeft.',
   },
   {
-    titel: 'Bijtelling: waar sta je dit jaar?',
+    titel: 'Klaar voor 2027',
     tekst:
-      'Het overzicht laat zien hoeveel privékilometers je reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer. ' +
-      'Bij een auto van de zaak zie je ook welk percentage bijtelling geldt, met de bron van de Belastingdienst erbij.',
+      'De bijtelling rekent met de regels van 2027, ook voor elektrische auto’s en youngtimers. Je kunt de ' +
+      'kilometerstand van 1 januari in de app vastleggen. Later is die lastig aan te tonen.',
   },
   {
-    titel: 'Maandrapport per mail (Premium)',
+    titel: 'Belletje met berichten',
     tekst:
-      'Aan het begin van elke maand krijg je het rapport van de maand ervoor in je mailbox, als PDF en als Excel. ' +
-      'Vul je het adres van je boekhouder in, dan gaat het rechtstreeks daarheen. Per voertuig een eigen rapport.',
+      'Linksboven in je rittenlijst staat een belletje. Daar vind je ons antwoord op je vraag en nieuws over de app.',
   },
   {
-    titel: 'Wachtwoord vergeten',
+    titel: 'Fout melden in de app',
     tekst:
-      'Op het inlogscherm staat nu “Wachtwoord vergeten?”. Je krijgt een mail met een link en kiest zelf een nieuw wachtwoord. ' +
-      'Mailen met ons is daar niet meer voor nodig.',
+      'Werkt er iets niet, dan tik je naast het belletje op het insect en schrijf je kort wat er gebeurt. Je melding wordt een ' +
+      'gesprek: ons antwoord lees je in de app en je schrijft daar ook terug.',
   },
   {
-    titel: 'De app zegt of de detectie echt werkt',
+    titel: 'Korte ritten apart, en een vraag over de fiets',
     tekst:
-      'Android-telefoons sluiten apps op de achtergrond af, het ene merk strenger dan het andere. De app controleert nu zelf ' +
-      'of locatie, batterij-instelling en meldingen goed staan en zegt per punt wat je moet aanpassen.',
+      'Twee korte ritten vlak na elkaar worden apart bewaard. Lijkt een rit op een fietstocht, dan vraagt de app dat ' +
+      'even. Eén tik en hij is weg.',
   },
   {
-    titel: 'Sneller, en een back-up die altijd lukt',
+    titel: 'Back-up start vanzelf (Premium)',
     tekst:
-      'De app start merkbaar sneller op. De back-up wordt nu als bestand gemaakt, zodat hij ook werkt bij een administratie ' +
-      'van een paar jaar. Het PDF-rapport toont weer het juiste percentage automatisch vastgelegde ritten.',
+      'De back-up in de cloud begint nu zodra je de app opent en bent ingelogd. Voorheen kon hij na een herstart stil blijven ' +
+      'staan tot je het accountscherm opende.',
   },
   {
-    titel: 'Alle bronnen in de app',
+    titel: 'Sneller bij veel ritten, beter leesbaar',
     tekst:
-      'Onder Instellingen, Over de app, staan de officiële bronnen van alle vijftien landen waarmee de app rekent, ' +
-      'met de verklaring dat we een onafhankelijke app zijn en geen dienst van de overheid.',
+      'De app loopt soepeler bij een grote administratie. Op kleine schermen en met grote letters blijft de tekst ' +
+      'goed leesbaar.',
   },
 ];
 
+const schermen = [
+  { img: '/screenshots/v15_ritten.webp', tekst: 'Rit bevestigen met één tik' },
+  { img: '/screenshots/v15_overzicht.webp', tekst: 'Overzicht met bijtelling' },
+  { img: '/screenshots/v15_instellingen.webp', tekst: 'Instellingen als tegels' },
+  { img: '/screenshots/v15_gesprek.webp', tekst: 'Antwoord van support in de app' },
+];
+
 const eerder = [
+  {
+    versie: '1.4.0',
+    datum: 'december 2026',
+    items: [
+      'Wisselen tussen auto’s vanuit de kop van je rittenlijst. Staat er nog een rit te wachten bij een andere auto, dan zegt de app dat erbij.',
+      'Nieuwe ritten krijgen het volledige adres met postcode, ook in het PDF-rapport en in Excel.',
+      'Bijtelling in beeld: hoeveel privékilometers je reed en hoeveel ruimte je nog hebt tot 500 kilometer.',
+      'Maandrapport per mail (Premium): aan het begin van de maand, als PDF en als Excel, per voertuig.',
+      '“Wachtwoord vergeten?” op het inlogscherm: je kiest zelf een nieuw wachtwoord.',
+      'De app controleert of locatie, batterij-instelling en meldingen goed staan en zegt per punt wat je moet aanpassen.',
+      'Sneller opstarten, en een back-up die ook werkt bij een administratie van een paar jaar.',
+      'De officiële bronnen van alle vijftien landen onder Instellingen, Over de app.',
+    ],
+  },
   {
     versie: '1.3.1',
     datum: 'september 2026',
@@ -99,47 +119,67 @@ const eerder = [
   },
 ];
 
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: `Rittenregistratie ${RELEASE.versie}: wat is er nieuw`,
-  datePublished: '2026-12-21',
-  dateModified: '2026-12-21',
-  author: { '@type': 'Organization', name: SITE.bedrijf },
-  publisher: { '@type': 'Organization', name: SITE.bedrijf },
-  mainEntityOfPage: `${SITE.domein}/updates/`,
-};
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: `Rittenregistratie ${RELEASE.versie}: wat is er nieuw`,
+    datePublished: '2027-01-02',
+    dateModified: '2027-01-02',
+    author: { '@type': 'Organization', name: SITE.bedrijf },
+    publisher: { '@type': 'Organization', name: SITE.bedrijf },
+    mainEntityOfPage: `${SITE.domein}/updates/`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.domein + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Updates', item: SITE.domein + '/updates/' },
+    ],
+  },
+];
 ---
 
 <Layout
   title={`Nieuw in versie ${RELEASE.versie} van de rittenregistratie app`}
-  description={`Nieuw in Rittenregistratie ${RELEASE.versie}: wisselen tussen auto’s, postcode in het adres, bijtelling in beeld, maandrapport per mail en wachtwoord vergeten.`}
+  description={`Nieuw in Rittenregistratie ${RELEASE.versie}: vernieuwde ritherkenning, nieuw ontwerp, bijtelling van 2027 en hulp in de app. Met alle eerdere versies.`}
   ogType="article"
+  image="/og-1-5-0.png"
   jsonld={jsonld}
 >
   <section class="aurora">
-    <div class="container-x grid items-center gap-10 py-16 lg:grid-cols-[1.4fr_0.6fr] lg:py-20">
-      <div>
-        <p class="eyebrow">Updates</p>
-        <h1 class="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">
-          Versie {RELEASE.versie}: gemaakt van jullie mails
-        </h1>
-        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
-          Een tweede auto toevoegen, de postcode bij het adres, een wachtwoord dat je vergeten bent. Het waren
-          de vragen die we de afgelopen maanden het vaakst kregen. In deze versie zijn ze opgelost, samen met
-          een paar dingen waar we zelf niet tevreden over waren.
-        </p>
-        <p class="mt-5 inline-block rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-700">
-          {RELEASE.live ? (
-            <span><strong>Sinds {RELEASE.datum} in Google Play.</strong> Staat automatisch bijwerken aan, dan heb je hem al. Anders <a href={SITE.playUrl} target="_blank" rel="noopener" class="font-semibold text-merk underline underline-offset-2">werk je hem bij in Google Play</a>.</span>
-          ) : (
-            <span><strong>Status:</strong> ingediend bij Google Play. Zodra Google de versie heeft goedgekeurd, krijg je de update vanzelf.</span>
-          )}
-        </p>
-      </div>
-      <div class="mx-auto hidden w-[210px] lg:block">
-        <Phone src="/screenshots/v14_voertuig.webp" alt="Voertuig kiezen in de kop van de rittenlijst" eager />
-      </div>
+    <div class="container-x py-14 lg:py-20">
+      <nav aria-label="Kruimelpad" class="text-sm text-zacht">
+        <a href="/" class="hover:text-merk">Home</a> ›
+        <span class="text-slate-700">Updates</span>
+      </nav>
+      <h1 class="mt-5 max-w-4xl text-4xl font-extrabold leading-tight sm:text-5xl">
+        Versie {RELEASE.versie}: nieuwe ritherkenning, nieuw ontwerp
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-700">
+        Dit is de grootste update tot nu toe. We hebben het herkennen van ritten opnieuw gebouwd, de schermen
+        opgeruimd en de berekeningen bijgewerkt voor 2027.
+      </p>
+      <p class="mt-6 inline-block max-w-2xl rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-700">
+        {RELEASE.live ? (
+          <span><strong>Staat in Google Play.</strong> Is automatisch bijwerken aan, dan krijg je hem vanzelf. Anders <a href={SITE.playUrl} target="_blank" rel="noopener" class="font-semibold text-merk underline underline-offset-2">werk je hem bij in Google Play</a>.</span>
+        ) : (
+          <span><strong>Komt eraan.</strong> Zodra versie {RELEASE.versie} in Google Play staat, krijg je hem vanzelf als automatisch bijwerken aan staat. Nu te downloaden: <a href={SITE.playUrl} target="_blank" rel="noopener" class="font-semibold text-merk underline underline-offset-2">versie {IN_PLAY.versie}</a>.</span>
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="container-x pt-16">
+    <h2 class="text-3xl font-extrabold">Zo ziet versie {RELEASE.versie} eruit</h2>
+    <div class="mt-9 grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-4 lg:gap-x-10">
+      {schermen.map((x, i) => (
+        <figure>
+          <Phone src={x.img} alt={`${x.tekst} in versie ${RELEASE.versie}`} class="mx-auto w-full max-w-[250px]" eager={i < 2} />
+          <figcaption class="mt-4 text-center text-[15px] font-semibold text-slate-700">{x.tekst}</figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 
@@ -156,7 +196,7 @@ const jsonld = {
     </div>
     <p class="mt-8 max-w-2xl text-[16px] leading-relaxed text-slate-700">
       Loop je ergens tegenaan, of mis je iets? Kijk eerst bij de <a class="font-bold text-merk underline underline-offset-4" href="/faq/">veelgestelde vragen</a>,
-      of <a class="font-bold text-merk underline underline-offset-4" href="/support/">stuur ons een bericht</a>. Zo is deze versie ook ontstaan.
+      of <a class="font-bold text-merk underline underline-offset-4" href="/support/">stuur ons een bericht</a>.
     </p>
   </section>
 
@@ -198,9 +238,9 @@ const jsonld = {
     <h2 class="text-3xl font-extrabold">Eerdere versies</h2>
     <div class="mt-8 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
       {eerder.map((u) => (
-        <div class="grid gap-3 py-6 sm:grid-cols-[150px_1fr]">
+        <div id={`versie-${u.versie.replaceAll('.', '-')}`} class="grid scroll-mt-24 gap-3 py-6 sm:grid-cols-[150px_1fr]">
           <div>
-            <p class="text-lg font-extrabold">Versie {u.versie}</p>
+            <h3 class="text-lg font-extrabold">Versie {u.versie}</h3>
             <p class="text-sm text-zacht">{u.datum}</p>
           </div>
           <ul class="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-slate-700">

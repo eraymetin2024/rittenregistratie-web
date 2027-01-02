@@ -5,7 +5,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Auto from '../components/Auto.astro';
 import StoreBadges from '../components/StoreBadges.astro';
 import Faq from '../components/Faq.astro';
-import { SITE, PRIJZEN, TOPICS, RELEASE, BEACON_OP_VOORRAAD, KM_TARIEF } from '../consts';
+import { SITE, PRIJZEN, TOPICS, RELEASE, KM_TARIEF } from '../consts';
 import { vragenVan, faqSchema } from '../data/vragen';
 import { appSchema } from '../data/schema';
 
@@ -15,7 +15,7 @@ const functies = [
   { titel: 'Controle op gaten', tekst: 'De app kijkt of je kilometerstanden op elkaar aansluiten en wijst aan waar een rit ontbreekt, vóórdat je boekhouder het ziet.', href: '/rittenregistratie-belastingdienst/' },
   { titel: 'Meerdere auto’s', tekst: 'Vul het kenteken in en de app haalt merk, type en APK-datum op bij de RDW. Wisselen doe je in de kop van je rittenlijst.', href: '/functies/' },
   { titel: 'Excel en PDF', tekst: 'Excel is gratis, per maand of per jaar. Het PDF-rapport en het maandrapport per mail naar jou of je boekhouder zitten in Premium.', href: '/rittenregistratie-excel/' },
-  { titel: 'Bijtelling in beeld', tekst: 'Zie hoeveel privékilometers je dit jaar reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer.', href: '/verklaring-geen-privegebruik-auto/' },
+  { titel: 'Bijtelling in beeld', tekst: 'Zie hoeveel privékilometers je dit jaar reed en hoeveel ruimte je nog hebt onder de grens van 500 kilometer.', href: '/bijtelling-berekenen/' },
 ];
 
 const schermen = [
@@ -41,7 +41,7 @@ const vergelijk: [string, string, string, string][] = [
   ['Kwijtraken', 'Boekje weg is alles weg', 'Hangt af van je back-up', 'Back-up met een account'],
 ];
 
-const thuisVragen = vragenVan('android-iphone', 'kosten', 'gratis', 'factuur', 'eisen', 'tweede-auto', 'wachtwoord', 'gegevens');
+const thuisVragen = vragenVan('android-iphone', 'kosten', 'gratis', 'factuur', 'eisen', 'tweede-auto', 'beacon', 'wachtwoord', 'gegevens');
 
 const jsonld = [
   appSchema({ premium: true }),
@@ -58,12 +58,18 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
 <Layout
   volledigeTitel="Rittenregistratie app: automatisch je kilometers bijhouden"
   description="Rittenregistratie app voor Android die je ritten vanzelf vastlegt, met de gegevens die de Belastingdienst vraagt. Gratis te gebruiken, met Excel-export."
+  gewijzigd="2027-01-02"
   jsonld={jsonld}
 >
   <!-- HERO: de koplampen verlichten de app -->
   <section class="held relative flex flex-col overflow-hidden bg-ink text-white">
     <div class="container-x relative z-10 pt-8 sm:pt-16 lg:my-auto lg:py-12">
       <div class="lg:w-[56%] xl:w-[62%]">
+        <a href="#nieuw" class="group mb-5 inline-flex max-w-full items-center gap-3 rounded-full border border-white/20 bg-ink/70 py-1.5 pl-1.5 pr-4 text-[14px] font-semibold leading-snug text-white transition-colors hover:border-geel sm:mb-7 sm:text-[15.5px]">
+          <span class="flex-none rounded-full bg-geel px-3 py-1 font-bold text-ink">{RELEASE.live ? 'Nieuw' : 'Binnenkort'}</span>
+          <span>Versie {RELEASE.versie}<span class="hidden sm:inline">: nieuwe ritherkenning, nieuw ontwerp</span><span class="sm:hidden">, met nieuw ontwerp</span></span>
+          <svg class="h-4 w-4 flex-none text-geel transition-transform group-hover:translate-y-0.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </a>
         <h1 class="kop-home text-[clamp(2.1rem,10.4vw,4.4rem)] leading-none lg:text-[clamp(3.4rem,5.75vw,5.4rem)]">
           Je rittenregistratie houdt zichzelf bij
         </h1>
@@ -72,11 +78,6 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
         </p>
         <StoreBadges dark class="mt-6 sm:mt-8" />
         <p class="mt-4 text-[15px] text-slate-300 sm:mt-5">Gratis te gebruiken, zonder account of betaalgegevens.</p>
-        <p class="mt-3 text-[15px]">
-          <a href="#nieuw" class="font-semibold text-geel underline underline-offset-4">
-            Nieuw: versie {RELEASE.versie} {RELEASE.live ? 'staat in Google Play' : 'komt eraan'}
-          </a>
-        </p>
       </div>
     </div>
     <div class="toneel">
@@ -105,6 +106,34 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
         <div class="toneel-telefoon">
           <Phone src="/screenshots/v14_ritten.webp" alt="Rittenlijst in de Rittenregistratie app met datum, adressen en kilometerstanden" w={312} eager />
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIEUW: de aankondiging van de laatste versie. Tekst en status: RELEASE in consts.ts -->
+  <section id="nieuw" class="scroll-mt-20 overflow-hidden bg-white py-16 lg:py-24">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+      <div>
+        <p class="eyebrow">Nieuw in de app</p>
+        <h2 class="mt-3 text-4xl leading-[1.06] lg:text-[3.3rem]">Versie {RELEASE.versie} {RELEASE.live ? 'is er' : 'komt eraan'}</h2>
+        <p class="mt-4 max-w-[560px] text-[17px] leading-relaxed text-zacht">
+          {RELEASE.live
+            ? 'Staat in Google Play. Is automatisch bijwerken aan, dan krijg je hem vanzelf.'
+            : 'De grootste update tot nu toe. Zodra hij in Google Play staat, krijg je hem vanzelf als automatisch bijwerken aan staat.'}
+        </p>
+        <ul class="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          {RELEASE.punten.map((p) => (
+            <li class="border-t-2 border-geel pt-4">
+              <h3 class="text-xl">{p.titel}</h3>
+              <p class="mt-2 text-[16px] leading-relaxed text-zacht">{p.tekst}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-9"><a href="/updates/" class="text-lg font-bold text-merk-dark underline underline-offset-4">Alles over versie {RELEASE.versie}</a></p>
+      </div>
+      <div class="mx-auto grid w-full max-w-[460px] grid-cols-2 items-start gap-5 sm:gap-7">
+        <Phone src="/screenshots/v15_ritten.webp" alt={`Het nieuwe rittenscherm in versie ${RELEASE.versie}, met twee ritten om te bevestigen`} class="w-full" />
+        <Phone src="/screenshots/v15_instellingen.webp" alt={`De nieuwe instellingen in versie ${RELEASE.versie}, als tegels bij elkaar`} class="mt-12 w-full" />
       </div>
     </div>
   </section>
@@ -169,7 +198,7 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
           </div>
           <div class="mx-auto -mb-16 mt-8 w-[250px] rotate-[5deg] rounded-[10px] bg-white p-6 shadow-2xl sm:absolute sm:-bottom-10 sm:right-10 sm:mb-0" aria-hidden="true">
             <b class="text-[17px] text-ink">Rittenregistratie</b>
-            <div class="mb-4 mt-1 text-sm text-zacht">december 2026, GT-000-X</div>
+            <div class="mb-4 mt-1 text-sm text-zacht">januari 2027, GT-000-X</div>
             {[1, 2, 3, 4, 5, 6].map(() => (
               <div class="grid grid-cols-[1fr_1.5fr_.7fr] gap-2.5 border-t border-slate-200 py-2.5">
                 <i class="h-[7px] rounded bg-slate-300"></i><i class="h-[7px] rounded bg-slate-200"></i><i class="h-[7px] rounded bg-[#2A62F5]"></i>
@@ -242,53 +271,6 @@ const euro = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
         ))}
       </ol>
       <p class="mt-12"><a href="/hoe-het-werkt/" class="text-lg font-bold text-geel underline underline-offset-4">Uitgebreide uitleg, stap voor stap</a></p>
-    </div>
-  </section>
-
-  <!-- NIEUW: de aankondiging van de laatste versie, met de drie vragen die we het vaakst krijgen -->
-  <section id="nieuw" class="container-x scroll-mt-24 py-20 lg:py-24">
-    <div class="grid gap-12 lg:grid-cols-[1.2fr_1fr]">
-      <div>
-        <p class="eyebrow">Nieuw</p>
-        <h2 class="mt-3 text-4xl lg:text-5xl">Versie {RELEASE.versie} {RELEASE.live ? 'is er' : 'komt eraan'}</h2>
-        <p class="mt-3 text-zacht">
-          {RELEASE.live
-            ? 'Sinds ' + RELEASE.datum + ' in Google Play. Staat automatisch bijwerken aan, dan heb je hem al.'
-            : 'Ingediend bij Google Play. Na goedkeuring krijg je de update vanzelf.'}
-        </p>
-        <ul class="mt-6 grid gap-x-8 gap-y-3 text-[16px] text-slate-700 sm:grid-cols-2">
-          {RELEASE.punten.map((p) => (
-            <li class="flex gap-2.5"><span class="mt-[10px] h-1.5 w-1.5 flex-none rounded-full bg-merk"></span><span>{p}</span></li>
-          ))}
-        </ul>
-        <p class="mt-7"><a href="/updates/" class="font-bold text-merk underline underline-offset-4">Alles over deze versie</a></p>
-      </div>
-
-      <dl class="divide-y divide-slate-200 self-start rounded-[22px] bg-mist px-3 text-[15px] leading-relaxed">
-        <div class="p-5">
-          <dt class="font-bold text-ink">Is er een iPhone-versie?</dt>
-          <dd class="mt-1 text-zacht">
-            Nog niet. We brengen hem uit zodra ritten daar net zo betrouwbaar vanzelf worden vastgelegd.
-            <a href="/download/#iphone" class="font-semibold text-merk underline underline-offset-2">Lees waarom</a>
-          </dd>
-        </div>
-        {!BEACON_OP_VOORRAAD && (
-          <div class="p-5">
-            <dt class="font-bold text-ink">Kan ik een beacon bestellen?</dt>
-            <dd class="mt-1 text-zacht">
-              Op dit moment niet, hij is uitverkocht. Zodra er voorraad is, staat hij weer op de
-              <a href="/beacon/" class="font-semibold text-merk underline underline-offset-2">beaconpagina</a>.
-            </dd>
-          </div>
-        )}
-        <div class="p-5">
-          <dt class="font-bold text-ink">Waar vind ik mijn factuur?</dt>
-          <dd class="mt-1 text-zacht">
-            De btw-factuur van je abonnement download je bij Google.
-            <a href="/faq/#factuur" class="font-semibold text-merk underline underline-offset-2">Zo werkt het</a>
-          </dd>
-        </div>
-      </dl>
     </div>
   </section>
 

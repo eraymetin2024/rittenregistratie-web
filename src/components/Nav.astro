@@ -16,7 +16,7 @@ const pad = Astro.url.pathname.replace(/\/+$/, '') + '/';
             href={item.href}
             aria-current={pad === item.href ? 'page' : undefined}
             class:list={[
-              'whitespace-nowrap rounded-lg px-3.5 py-2.5 text-[15.5px] font-semibold transition-colors',
+              'whitespace-nowrap rounded-lg px-3 py-2.5 text-[15.5px] font-semibold transition-colors',
               pad === item.href ? 'text-geel' : 'text-slate-200 hover:text-white',
             ]}
           >
@@ -36,7 +36,7 @@ const pad = Astro.url.pathname.replace(/\/+$/, '') + '/';
 
   <div id="mobile-menu" class="hidden max-h-[calc(100vh-72px)] overflow-y-auto border-t border-white/10 bg-ink xl:hidden">
     <div class="container-x flex flex-col py-3">
-      {[...NAV, { label: 'Beacon', href: '/beacon/' }, { label: 'Updates', href: '/updates/' }, { label: 'Support', href: '/support/' }, { label: 'Contact', href: '/contact/' }].map((item) => (
+      {[...NAV, { label: 'Beacon', href: '/beacon/' }, { label: 'Support', href: '/support/' }, { label: 'Contact', href: '/contact/' }].map((item) => (
         <a href={item.href} class="border-b border-white/10 py-3.5 text-[17px] font-semibold text-slate-100 last:border-0">{item.label}</a>
       ))}
     </div>

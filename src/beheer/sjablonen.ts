@@ -5,7 +5,7 @@
 // De namen zijn Turks (die leest de beheerder), de teksten Nederlands (die leest
 // de klant).
 
-import { PRIJZEN, RELEASE } from '../consts';
+import { PRIJZEN } from '../consts';
 
 export interface Sjabloon {
   id: string;
@@ -29,7 +29,7 @@ export const SJABLONEN: Sjabloon[] = [
     tekst:
       `Meer dan een voertuig hoort bij Premium (${PRIJZEN.maand} per maand of ${PRIJZEN.jaar} per jaar). Met Premium voeg je een voertuig toe via Instellingen, Voertuigen. ` +
       'Daarna wissel je van voertuig door bovenaan het scherm op de naam van het voertuig te tikken.\n\n' +
-      `Lukt dat niet, controleer dan of je versie ${RELEASE.versie} of nieuwer hebt (Google Play, Mijn apps). In oudere versies was het tweede voertuig niet goed te kiezen.`,
+      `Lukt dat niet, controleer dan of je versie 1.4.0 of nieuwer hebt (Google Play, Mijn apps). In oudere versies was het tweede voertuig niet goed te kiezen.`,
   },
   {
     id: 'wachtwoord',
@@ -37,7 +37,7 @@ export const SJABLONEN: Sjabloon[] = [
     tekst:
       'In het inlogscherm van de app staat onder het wachtwoordveld "Wachtwoord vergeten". Vul je e-mailadres in en je krijgt een mail met een link om een nieuw wachtwoord te kiezen. ' +
       'Kijk ook in je map met ongewenste mail als hij er na een paar minuten niet is.\n\n' +
-      `Zie je de knop niet, werk de app dan bij naar versie ${RELEASE.versie} of nieuwer.`,
+      `Zie je de knop niet, werk de app dan bij naar versie 1.4.0 of nieuwer.`,
   },
   {
     id: 'inloggen',
@@ -46,7 +46,7 @@ export const SJABLONEN: Sjabloon[] = [
       'Vervelend dat inloggen niet lukt. Wil je deze drie dingen nalopen?\n\n' +
       '1. Gebruik hetzelfde e-mailadres als bij het aanmaken van je account, zonder spatie erachter.\n' +
       '2. Tik op "Wachtwoord vergeten" in het inlogscherm en kies een nieuw wachtwoord.\n' +
-      `3. Werk de app bij naar versie ${RELEASE.versie} of nieuwer.\n\n` +
+      `3. Werk de app bij naar versie 1.4.0 of nieuwer.\n\n` +
       'Je ritten staan op je toestel en blijven bewaard, ook als je even niet kunt inloggen. Lukt het daarna nog niet, stuur dan de melding die je in beeld krijgt.',
   },
   {
@@ -67,7 +67,7 @@ export const SJABLONEN: Sjabloon[] = [
     id: 'adres',
     naam: 'Adres veya posta kodu',
     tekst:
-      `Vanaf versie ${RELEASE.versie} staat de postcode bij het vertrek- en aankomstadres van nieuwe ritten. Werk de app bij via Google Play als je die versie nog niet hebt. ` +
+      `Vanaf versie 1.4.0 staat de postcode bij het vertrek- en aankomstadres van nieuwe ritten. Werk de app bij via Google Play als je die versie nog niet hebt. ` +
       'Een adres van een bestaande rit pas je aan door de rit te openen en op het adres te tikken.',
   },
   {
